@@ -762,7 +762,8 @@
       },
       "item": {
         "checking": "Checking Item: <blue>{{name}}</blue> <blue>{{current}}</blue>/<blue>{{total}}</blue>",
-        "deleted": "Deleting Orders: <blue>{{current}}</blue>/<blue>{{total}}</blue>"
+        "deleted": "Deleting Orders: <blue>{{current}}</blue>/<blue>{{total}}</blue>",
+        "idle": "No items to update this pass"
       },
       "riven": {
         "cooldown": "Riven Cooldown: <blue>{{seconds}}</blue> seconds remaining",

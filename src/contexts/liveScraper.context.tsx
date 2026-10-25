@@ -40,6 +40,10 @@ export function LiveScraperContextProvider({ children }: LiveScraperContextProvi
 
   const handleRunningState = (isRunning: boolean) => {
     setIsRunning(isRunning);
+    // A previous pass can leave "Riven Cooldown" on screen. Item mode often
+    // sends no status of its own, so drop the old line whenever the run starts
+    // or stops. The next pass fills it in again if there is something to say.
+    setMessage(undefined);
   };
 
   // Hook on tauri events from rust side

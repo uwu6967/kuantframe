@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "Kuantframe"
-version = "1.6.28+3"
+version = "1.6.28+4"
 dependencies = [
  "aes",
  "cbc",

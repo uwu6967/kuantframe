@@ -32,33 +32,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Use the pushed git tag (v1.6.28.3), not Cargo/npm's 1.6.28+3 SemVer.
+          # Use the pushed git tag (v1.6.28.4), not Cargo/npm's 1.6.28+4 SemVer.
           tagName: ${{ github.ref_name }}
           releaseName: "Kuantframe ${{ github.ref_name }}"
           releaseBody: |
-            Windows installers for **Kuantframe** v1.6.28.3 (Quantframe fork).
+            Windows installers for **Kuantframe** v1.6.28.4 (Quantframe fork).
 
-            App/Cargo version is `1.6.28+3` (valid SemVer). Windows file version and this release tag are **1.6.28.3**.
+            App/Cargo version is `1.6.28+4` (valid SemVer). Windows file version and this release tag are **1.6.28.4**.
 
             ### Download
-            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+3_x64-setup.exe`
-            - **MSI** installer if you prefer: `Kuantframe_1.6.28+3_x64_en-US.msi`
+            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+4_x64-setup.exe`
+            - **MSI** installer if you prefer: `Kuantframe_1.6.28+4_x64_en-US.msi`
 
             Install, then open Kuantframe from the Start Menu / Desktop shortcut.
 
             Windows SmartScreen may warn because the installer isn't signed. More info, then Run anyway, if you trust this repo.
 
             ### What's new
-            I pulled in Quantframe 1.6.29 and 1.6.30, and two trade fixes that are still open upstream.
-            - Bulk quantities on stock and the wish list
-            - A plain JSON file as a Warframe inventory source (Settings → Advanced → WF Inventory)
-            - A chart on Trading Analytics → Transactions
-            - The ban screen shows when the account is banned
-            - API error logs hide passwords, tokens, and webhooks
-            - Trades were being saved twice. Purchases land in stock once
-            - Selling something that is also on your wish list no longer deletes the wish list row (Tom-Hartmann, upstream PR #132)
-            - Order cards stay filled in after the live scraper refetches them (ponpoko094, upstream PR #130)
-            - Kuantframe-only pieces stay: separate app data (`dev.kuantframe`), updater off, Copy Quantframe save, Catppuccin Mocha, Min Buy % of Lowest Sell, scraper speedups
+            I looked at Quantframe 1.6.31. The new riven price model is switched off in that release, and the rest is a Mantine bump and button CSS, so none of that is in this build.
+
+            What I did fix: with Stock Mode set to Item, the Live Scraper could sit on "Riven Cooldown" when there was nothing to update. An empty pass now says "No items to update this pass", and starting or stopping clears the old line. Same report as upstream issue #133.
+
+            Still here from 1.6.28.3: Quantframe 1.6.29 and 1.6.30, Tom-Hartmann's wish-list sale fix (upstream PR #132, merged 19 Oct 2026), and ponpoko094's order-card fix (upstream PR #130, still open). Kuantframe keeps its own app id (`dev.kuantframe`), the updater stays off, and Copy Quantframe save is unchanged.
 
             ### Important
             Do **not** run `src-tauri\target\debug\Kuantframe.exe` from a source checkout. That debug build expects Vite on localhost and shows a blank window / `localhost refused to connect`. Use this installer (or `pnpm run tauri:dev` when developing).

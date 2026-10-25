@@ -122,6 +122,13 @@ impl ItemModule {
         // Collect interesting items
         let interesting_items = collect_interesting_items(&app, COMPONENT, &app.settings).await?;
 
+        // An empty pass used to leave the previous status up. With Stock Mode
+        // set to items, that previous line was often "Riven Cooldown", and it
+        // never counted down because this pass does not touch rivens.
+        if interesting_items.is_empty() {
+            self.send_event("idle", None);
+        }
+
         // Process interesting items
         self.process_items(interesting_items, &app).await?;
         Ok(())
