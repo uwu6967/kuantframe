@@ -41,6 +41,8 @@
         "title": "Kuantframe",
         "width": 1455,
         "height": 912,
+        "minWidth": 1024,
+        "minHeight": 680,
         "useHttpsScheme": true
       }
     ],
