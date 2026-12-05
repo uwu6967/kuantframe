@@ -32,28 +32,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Use the pushed git tag (v1.6.28.4), not Cargo/npm's 1.6.28+4 SemVer.
+          # Use the pushed git tag (v1.6.28.5), not Cargo/npm's 1.6.28+5 SemVer.
           tagName: ${{ github.ref_name }}
           releaseName: "Kuantframe ${{ github.ref_name }}"
           releaseBody: |
-            Windows installers for **Kuantframe** v1.6.28.4 (Quantframe fork).
+            Windows installers for **Kuantframe** v1.6.28.5 (Quantframe fork).
 
-            App/Cargo version is `1.6.28+4` (valid SemVer). Windows file version and this release tag are **1.6.28.4**.
+            App/Cargo version is `1.6.28+5` (valid SemVer). Windows file version and this release tag are **1.6.28.5**.
 
             ### Download
-            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+4_x64-setup.exe`
-            - **MSI** installer if you prefer: `Kuantframe_1.6.28+4_x64_en-US.msi`
+            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+5_x64-setup.exe`
+            - **MSI** installer if you prefer: `Kuantframe_1.6.28+5_x64_en-US.msi`
 
             Install, then open Kuantframe from the Start Menu / Desktop shortcut.
 
             Windows SmartScreen may warn because the installer isn't signed. More info, then Run anyway, if you trust this repo.
 
             ### What's new
-            I looked at Quantframe 1.6.31. The new riven price model is switched off in that release, and the rest is a Mantine bump and button CSS, so none of that is in this build.
+            - Turning Buy off in Trade Mode now actually takes your buy orders down (wish list items stay). Turning Sell off takes sell orders down. Needs Delete conflicting orders or Auto delete ticked.
+            - Trade Mode sits next to the Start button on the Live Scraper page.
+            - Riven price model from Quantframe 1.6.31, switched back on upstream. Turn on Use Price Prediction under Live Trading, Riven.
+            - From upstream development: overfilled buy orders no longer crash trade processing (#140), Portuguese (Brazil) works (#139), and xzybus's login form fixes (PR #134, PR #136).
 
-            What I did fix: with Stock Mode set to Item, the Live Scraper could sit on "Riven Cooldown" when there was nothing to update. An empty pass now says "No items to update this pass", and starting or stopping clears the old line. Same report as upstream issue #133.
-
-            Still here from 1.6.28.3: Quantframe 1.6.29 and 1.6.30, Tom-Hartmann's wish-list sale fix (upstream PR #132, merged 19 Oct 2026), and ponpoko094's order-card fix (upstream PR #130, still open). Kuantframe keeps its own app id (`dev.kuantframe`), the updater stays off, and Copy Quantframe save is unchanged.
+            Still here: Tom-Hartmann's wish-list sale fix, ponpoko094's order-card fix (upstream PR #130, still open), its own app id (`dev.kuantframe`), the updater off, and Copy Quantframe save.
 
             ### Important
             Do **not** run `src-tauri\target\debug\Kuantframe.exe` from a source checkout. That debug build expects Vite on localhost and shows a blank window / `localhost refused to connect`. Use this installer (or `pnpm run tauri:dev` when developing).
