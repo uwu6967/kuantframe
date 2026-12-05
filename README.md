@@ -8,8 +8,8 @@ Releases are Windows only. That's what I run and what the installers are built f
 
 ## Install
 
-1. Go to [Releases](https://github.com/uwu6967/kuantframe/releases). The latest is [v1.6.28.4](https://github.com/uwu6967/kuantframe/releases/tag/v1.6.28.4).
-2. Download `Kuantframe_1.6.28+4_x64-setup.exe` and run it. There's an `.msi` too if you'd rather have that.
+1. Go to [Releases](https://github.com/uwu6967/kuantframe/releases). The latest is [v1.6.28.5](https://github.com/uwu6967/kuantframe/releases/tag/v1.6.28.5).
+2. Download `Kuantframe_1.6.28+5_x64-setup.exe` and run it. There's an `.msi` too if you'd rather have that.
 3. Windows will probably show a SmartScreen warning, because the installer isn't signed. Click "More info", then "Run anyway".
 4. Open Kuantframe from the Start Menu and log in with your warframe.market email and password.
 
@@ -43,7 +43,7 @@ Two things to keep in mind. Keep the official Quantframe closed while Kuantframe
 
 ## What's different from Quantframe
 
-This build follows official Quantframe through v1.6.30. I looked at [v1.6.31](https://github.com/Kenya-DK/quantframe-react/releases/tag/v1.6.31) and left it: the new riven price model is switched off in that release (`load` returns immediately), and the rest is a Mantine bump plus button CSS. The wish-list sale fix has since merged upstream. The order-card fix is still an open pull request. The Kuantframe changes are below.
+This build follows official Quantframe through v1.6.31, plus the riven price model Kenya-DK switched back on in `main` on 3 Nov 2026, plus a few fixes from upstream `development` that haven't been released yet. I left out the Linux AppImage CLI bump (releases here are Windows only) and the syndicate tab switch (still unreleased upstream). The order-card fix is still an open pull request. The Kuantframe changes are below.
 
 ### Rebrand
 
@@ -63,6 +63,10 @@ This build follows official Quantframe through v1.6.30. I looked at [v1.6.31](ht
 | **Min Buy % of Lowest Sell** | WTB setting that floors your bids at a percentage of the cheapest sell listing. Off by default (`-1`), and floored bids no longer get wiped by the Overpriced check | Asked for by Hit2Skill in [upstream issue #109](https://github.com/Kenya-DK/quantframe-react/issues/109), built here |
 | **Quantframe 1.6.29 and 1.6.30** | Bulk quantities on stock and the wish list, a plain JSON inventory file, a chart on the Trading Analytics transaction tab, the ban screen actually showing, secrets stripped from API error logs, and trades no longer written twice | [Kenya-DK](https://github.com/Kenya-DK/quantframe-react), [v1.6.29](https://github.com/Kenya-DK/quantframe-react/releases/tag/v1.6.29) and [v1.6.30](https://github.com/Kenya-DK/quantframe-react/releases/tag/v1.6.30) |
 | **Wish list left alone on a sale** | Selling something that is also on your wish list no longer deletes the wish list row. Empty sub-types match items with no sub-type, and Process Trade saves the full price. Already in Kuantframe 1.6.28.3; merged upstream on 19 Oct 2026 | [Tom-Hartmann, PR #132](https://github.com/Kenya-DK/quantframe-react/pull/132) |
+| **Riven price model** | `price_model.onnx` from the cache prices riven listings when **Use Price Prediction** is on under Live Trading → Riven, and WF Inventory riven cards get a price button. If the model isn't in the cache, the app logs a warning and prices rivens the old way | [Kenya-DK](https://github.com/Kenya-DK/quantframe-react), v1.6.31 plus [main on 3 Nov 2026](https://github.com/Kenya-DK/quantframe-react/commit/a37a9885) |
+| **Overfilled buy orders** | A trade that delivers more than your buy order asked for (2 against a quantity-1 order) no longer crashes trade processing or drops the purchase from history. A failed warframe.market sync is logged and the trade is still recorded | [Kenya-DK, #140](https://github.com/Kenya-DK/quantframe-react/issues/140), upstream `development` |
+| **Login form fixes** | "Email is required" and "Password is required" instead of the field name, a fixed-width login card, and a minimum window size of 1024 × 680 | [xzybus, PR #134](https://github.com/Kenya-DK/quantframe-react/pull/134) and [PR #136](https://github.com/Kenya-DK/quantframe-react/pull/136) |
+| **Portuguese (Brazil)** | Picking it in Settings now works. The language file was missing, so the app stayed in the old language. Other languages pick up keys they were missing | [Kenya-DK, #139](https://github.com/Kenya-DK/quantframe-react/issues/139), upstream `development` |
 | **Orders keep their item card** | A live-scraper refetch no longer turns your orders into "Unknown Item" with a blank image | [ponpoko094, PR #130](https://github.com/Kenya-DK/quantframe-react/pull/130) |
 | **Earlier upstream development** | Syndicate trading, minimum sell-profit percent, Warframe profile or AlecaFrame inventory, and order cooldown (off until `ORDER_COOLDOWN_ENABLED` is turned on). These shipped in Quantframe 1.6.29; they were already in Kuantframe 1.6.28.2 | [Kenya-DK](https://github.com/Kenya-DK/quantframe-react) |
 
@@ -79,6 +83,8 @@ This build follows official Quantframe through v1.6.30. I looked at [v1.6.31](ht
 | **Knapsack fast path** | The buy-order picker skips the full table when everything already fits under your price cap |
 | **Alerts timer cleanup** | A leaked 10-minute interval now gets cleared |
 | **Item-mode status** | With Stock Mode set to Item, an empty pass says "No items to update this pass", and starting or stopping clears the old line. Same report as [upstream issue #133](https://github.com/Kenya-DK/quantframe-react/issues/133) |
+| **Trade Mode on the Live Scraper page** | The Buy / Sell / Wish List picker sits next to Start and saves as soon as you change it. It's no longer in Settings |
+| **Turning Buy off removes buy orders** | With Wish List on, turning Buy off used to leave every buy order up. Now buy orders are deleted unless the item is on your wish list, and turning Sell off deletes sell orders whatever else is on. Needs **Delete conflicting orders** or **Auto delete** ticked |
 
 Kuantframe still depends on Kenya-DK's backend at `api.quantframe.app` for login, prices, the item cache and everything else Quantframe does in the cloud. I don't run a server.
 
@@ -105,7 +111,7 @@ The `.exe` and `.msi` land in `src-tauri\target\release\bundle\nsis\` and `src-t
 
 `pnpm run lint` and `pnpm run build` check the frontend. `cargo test` inside `src-tauri` runs the Rust tests. Pushing a `v*` tag kicks off `.github/workflows/build.yml`, which builds the installers on `windows-latest` and attaches them to a GitHub Release. No signing keys needed. The code compiles on Linux as well and CI checks that on pull requests, but I don't use or test it there.
 
-One quirk: Cargo and npm won't accept a four-part version, so the app reports itself as `1.6.28+4` while the release tag is `v1.6.28.4`. Same build.
+One quirk: Cargo and npm won't accept a four-part version, so the app reports itself as `1.6.28+5` while the release tag is `v1.6.28.5`. Same build.
 
 ## Contact
 
