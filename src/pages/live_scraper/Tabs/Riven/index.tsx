@@ -1,12 +1,12 @@
 import { TauriTypes } from "$types";
 import { HasPermission } from "@api/index";
+import { ItemHoverCard } from "@components/DataDisplay/ItemHoverCard";
 import { ItemName } from "@components/DataDisplay/ItemName";
 import { RivenAttribute } from "@components/DataDisplay/RivenAttribute";
 import { SearchField } from "@components/Forms/SearchField";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { ColorInfo } from "@components/Shared/ColorInfo";
 import { StatsWithSegments } from "@components/Shared/StatsWithSegments";
-import { useLiveScraperContext } from "@contexts/liveScraper.context";
 import { faDownload, faEdit, faInfo, faMessage, faRobot, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
@@ -31,7 +31,6 @@ export type RivenPanelProps = {
 export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
   // Responsive
   // Contexts
-  const { is_running } = useLiveScraperContext();
   // States For DataGrid
   const [queryData, setQueryData] = useLocalStorage<TauriTypes.StockItemControllerGetListParams>({
     key: "stock_riven_query_key",
@@ -185,7 +184,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
         }
       />
       <DataTable
-        className={`${classes.databaseStockRivens} ${useHasAlert() ? classes.alert : ""} ${is_running ? classes.running : ""}`}
+        className={`${classes.databaseStockRivens} ${useHasAlert() ? classes.alert : ""}`}
         customRowAttributes={(record) => {
           return {
             "data-color-mode": "box-shadow",
@@ -231,7 +230,11 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
             title: useTranslateCommon("item_name.title"),
             sortable: true,
             width: "auto",
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => (
+              <ItemHoverCard value={row}>
+                <ItemName color="gray.4" size="md" value={row} />
+              </ItemHoverCard>
+            ),
           },
           {
             accessor: "attributes",

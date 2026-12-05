@@ -1,11 +1,11 @@
 import { TauriTypes } from "$types";
 import api, { HasPermission } from "@api/index";
+import { ItemHoverCard } from "@components/DataDisplay/ItemHoverCard";
 import { ItemName } from "@components/DataDisplay/ItemName";
 import { SearchField } from "@components/Forms/SearchField";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { ColorInfo } from "@components/Shared/ColorInfo";
 import { StatsWithSegments } from "@components/Shared/StatsWithSegments";
-import { useLiveScraperContext } from "@contexts/liveScraper.context";
 import { faDownload, faEdit, faPlay, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
@@ -30,7 +30,6 @@ interface SyndicatePanelProps {
 
 export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
   // Contexts
-  const { is_running } = useLiveScraperContext();
   // States For DataGrid
   const [queryData, setQueryData] = useLocalStorage<TauriTypes.SyndicateItemControllerGetListParams>({
     key: "syndicate_item_query_key",
@@ -214,7 +213,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
         }
       />
       <DataTable
-        className={`${classes.databaseSyndicateItems} ${useHasAlert() ? classes.alert : ""} ${is_running ? classes.running : ""}`}
+        className={`${classes.databaseSyndicateItems} ${useHasAlert() ? classes.alert : ""}`}
         customRowAttributes={(record) => {
           return {
             "data-color-mode": "box-shadow",
@@ -260,7 +259,11 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
             accessor: "item_name",
             title: useTranslateCommon("item_name.title"),
             sortable: true,
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => (
+              <ItemHoverCard value={row}>
+                <ItemName color="gray.4" size="md" value={row} />
+              </ItemHoverCard>
+            ),
           },
           {
             accessor: "syndicate_name",

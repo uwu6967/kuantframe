@@ -769,7 +769,13 @@
         "cooldown": "Riven Cooldown: <blue>{{seconds}}</blue> seconds remaining",
         "checking": "Checking Riven: <blue>{{name}}</blue> <blue>{{mod_name}}</blue> <blue>{{current}}</blue>/<blue>{{total}}</blue>",
         "rate_limited": "Rate Limited: Waiting for <blue>{{seconds}}</blue> seconds before continuing"
-      }
+      },
+      "title": "Live Scraper",
+      "status": {
+        "running": "Running",
+        "stopped": "Stopped"
+      },
+      "trade_modes_locked": "Set Stock Mode to Item or All in Settings to change trade modes"
     },
     "searchfield": {
       "label": "Search",
@@ -2174,6 +2180,18 @@
     "price_history_popover": {
       "labels": {
         "price_history": "Price History"
+      }
+    },
+    "item_hover_card": {
+      "rank": "Rank {{rank}} / {{max}}",
+      "mastery": "MR {{mr}}",
+      "trade_tax": "Trade tax {{tax}}",
+      "rarity": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "legendary": "Legendary",
+        "prime": "Prime"
       }
     }
   },

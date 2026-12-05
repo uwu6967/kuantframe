@@ -1,6 +1,8 @@
 import { LiveScraperControl } from "@components/Forms/LiveScraperControl";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
+import { faBoxesStacked, faDice, faHandshake, faHeart } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Box, Container, Tabs } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import classes from "./LiveScraper.module.css";
@@ -17,22 +19,26 @@ export default function LiveScraperPage() {
     {
       label: useTranslateTabs("item.title"),
       component: (isActive: boolean) => <ItemPanel isActive={isActive} />,
+      icon: faBoxesStacked,
       id: "item",
     },
     {
       label: useTranslateTabs("riven.title"),
       component: (isActive: boolean) => <RivenPanel isActive={isActive} />,
+      icon: faDice,
       id: "riven",
     },
     {
       label: useTranslateTabs("wish_list.title"),
       component: (isActive: boolean) => <WishListPanel isActive={isActive} />,
+      icon: faHeart,
       id: "wish_list",
     },
     {
       label: useTranslateTabs("syndicate.title"),
       component: (isActive: boolean) => <SyndicatePanel isActive={isActive} />,
       hide: !import.meta.env.DEV,
+      icon: faHandshake,
       id: "syndicate",
     },
   ];
@@ -47,12 +53,17 @@ export default function LiveScraperPage() {
       <Box data-has-alert={useHasAlert()} className={classes.liveScraper}>
         <LiveScraperControl />
       </Box>
-      <Tabs value={activeTab} onChange={(value) => setActiveTab(value || tabs[0].id)}>
+      <Tabs
+        value={activeTab}
+        onChange={(value) => setActiveTab(value || tabs[0].id)}
+        variant="unstyled"
+        classNames={{ list: classes.tabList, tab: classes.tab, panel: classes.tabPanel }}
+      >
         <Tabs.List>
           {tabs
             .filter((tab) => !tab.hide)
             .map((tab) => (
-              <Tabs.Tab value={tab.id} key={tab.id}>
+              <Tabs.Tab value={tab.id} key={tab.id} leftSection={<FontAwesomeIcon icon={tab.icon} />}>
                 {tab.label}
               </Tabs.Tab>
             ))}

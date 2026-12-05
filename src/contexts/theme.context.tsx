@@ -2,7 +2,26 @@ import { createTheme, CSSVariablesResolver } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import React, { createContext, useCallback, useContext } from "react";
-import { defaultTheme, generateCSSVariables, ThemeContextType } from "./static";
+import { defaultTheme, generateCSSVariables, kuantframeBlackTheme, ThemeContextType } from "./static";
+
+// Kuantframe ships with the black theme. Anyone still on the stock Quantframe
+// palette gets moved to it once; a theme they picked or edited is left alone.
+const BLACK_MIGRATION_KEY = "kuantframe.theme.black_default";
+const migrateToBlackTheme = () => {
+  try {
+    if (localStorage.getItem(BLACK_MIGRATION_KEY)) return;
+    localStorage.setItem(BLACK_MIGRATION_KEY, "1");
+    const stored = localStorage.getItem("theme");
+    if (!stored) return;
+    const parsed = JSON.parse(stored);
+    const dark = parsed?.colors?.dark ?? parsed?.properties?.colors?.dark;
+    if (JSON.stringify(dark) === JSON.stringify(defaultTheme.properties.colors.dark))
+      localStorage.setItem("theme", JSON.stringify(kuantframeBlackTheme.properties));
+  } catch {
+    // Unreadable theme: leave it, validateTheme fills the gaps.
+  }
+};
+migrateToBlackTheme();
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
@@ -11,7 +30,8 @@ interface ThemeProviderProps {
 }
 
 const validateTheme = (theme: Record<string, any>) => {
-  const properties = defaultTheme.properties;
+  const properties = kuantframeBlackTheme.properties;
+  if (theme.colors == undefined) theme.colors = {};
   for (const key in properties.colors) if (theme.colors[key] == undefined) theme.colors[key] = properties.colors[key];
   for (const key in properties.other) {
     const typedKey = key as keyof typeof properties.other;
@@ -24,7 +44,7 @@ const validateTheme = (theme: Record<string, any>) => {
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [currentTheme, setCurrentTheme] = useLocalStorage<object>({
     key: "theme",
-    defaultValue: defaultTheme.properties,
+    defaultValue: kuantframeBlackTheme.properties,
   });
 
   const switchTheme = useCallback(
@@ -61,7 +81,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   );
 
   const resetTheme = useCallback(() => {
-    setCurrentTheme(defaultTheme);
+    setCurrentTheme(kuantframeBlackTheme.properties);
   }, [setCurrentTheme]);
 
   const exportTheme = useCallback(() => {

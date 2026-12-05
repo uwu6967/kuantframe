@@ -1,8 +1,57 @@
 .liveScraper {
-  margin-top: 25px;
+  margin-top: 16px;
+  margin-bottom: 14px;
 
   &[data-has-alert="true"] {
-    margin-top: 50px;
+    margin-top: 41px;
+  }
+}
+
+.tabList {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--mantine-color-dark-8);
+  border: 1px solid var(--mantine-color-dark-6);
+  width: fit-content;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dark-2);
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    color: var(--mantine-color-dark-0);
+    background: var(--mantine-color-dark-6);
+  }
+
+  &[data-active] {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(47, 128, 255, 0.9), rgba(91, 157, 255, 0.9));
+    box-shadow: 0 4px 14px rgba(47, 128, 255, 0.3);
+  }
+}
+
+.tabPanel {
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -10,18 +59,13 @@
 .databaseStockRivens,
 .databaseSyndicateItems,
 .databaseStockWishlist {
-  --offset: 400px;
+  --offset: 470px;
   height: calc(100vh - var(--offset)) !important;
+  border-radius: 12px;
+  border: 1px solid var(--mantine-color-dark-6);
+  overflow: hidden;
 
   &.alert {
-    --offset: 419px;
-  }
-
-  &.running {
-    --offset: 425px;
-  }
-
-  &.alert.running {
-    --offset: 445px;
+    --offset: 489px;
   }
 }

@@ -24,7 +24,10 @@
     "core:window:allow-create",
     "shell:allow-open",
     "dialog:allow-open",
-    "http:default",
+    {
+      "identifier": "http:default",
+      "allow": [{ "url": "https://api.warframe.market/v2/item/*" }]
+    },
     "notification:default",
     "fs:allow-read-text-file",
     "fs:allow-resource-read-recursive",
