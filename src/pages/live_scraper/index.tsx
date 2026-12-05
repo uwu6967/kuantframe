@@ -49,7 +49,7 @@ export default function LiveScraperPage() {
   });
 
   return (
-    <Container size={"100%"}>
+    <Container size={"100%"} className="kf-grid">
       <Box data-has-alert={useHasAlert()} className={classes.liveScraper}>
         <LiveScraperControl />
       </Box>
@@ -63,13 +63,13 @@ export default function LiveScraperPage() {
           {tabs
             .filter((tab) => !tab.hide)
             .map((tab) => (
-              <Tabs.Tab value={tab.id} key={tab.id} leftSection={<FontAwesomeIcon icon={tab.icon} />}>
+              <Tabs.Tab value={tab.id} key={tab.id} data-tab={tab.id} leftSection={<FontAwesomeIcon icon={tab.icon} />}>
                 {tab.label}
               </Tabs.Tab>
             ))}
         </Tabs.List>
         {tabs.map((tab) => (
-          <Tabs.Panel value={tab.id} key={tab.id}>
+          <Tabs.Panel value={tab.id} key={tab.id} data-tab={tab.id}>
             {activeTab === tab.id && tab.component(true)}
           </Tabs.Panel>
         ))}

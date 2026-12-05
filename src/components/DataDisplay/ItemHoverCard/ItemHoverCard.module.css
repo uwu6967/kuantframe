@@ -12,8 +12,8 @@
 
 /* Mod-style frame: chamfered top corners, a coloured rim, dark face. */
 .frame {
-  --rim: #5b9dff;
-  --rim-soft: rgba(91, 157, 255, 0.25);
+  --rim: var(--kf-gold);
+  --rim-soft: var(--kf-gold-line);
   --chamfer: 18px;
   width: 240px;
   padding: 2px;
@@ -58,7 +58,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #0d0d10 0%, #050506 100%);
+  background: linear-gradient(180deg, var(--kf-surface-2), var(--kf-surface-0));
   clip-path: inherit;
 }
 
@@ -96,11 +96,25 @@
   position: absolute;
   top: 8px;
   right: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 10px;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--rim);
+
+  /* Rarity LED */
+  &::before {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 5px;
+    background: var(--rim);
+    box-shadow: 0 0 6px var(--rim);
+  }
 }
 
 .body {
@@ -113,11 +127,22 @@
 }
 
 .name {
+  align-self: stretch;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   color: var(--rim);
   text-shadow: 0 0 12px var(--rim-soft);
+
+  /* Hairline rule under the name, fading out to both sides. */
+  &::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-top: 6px;
+    background: linear-gradient(90deg, transparent, var(--rim), transparent);
+    opacity: 0.6;
+  }
 }
 
 .description {
@@ -150,7 +175,9 @@
 
 .rankText {
   font-size: 10px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mantine-color-dark-2);
 }
@@ -161,14 +188,15 @@
   align-items: center;
   gap: 2px;
   padding: 8px 12px 10px;
-  border-top: 1px solid var(--mantine-color-dark-6);
+  border-top: 1px solid var(--kf-line);
   background: rgba(255, 255, 255, 0.02);
 }
 
 .kind {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mantine-color-dark-1);
 }
@@ -176,4 +204,14 @@
 .meta {
   font-size: 11px;
   color: var(--mantine-color-dark-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+  }
+
+  .frame[data-look="legendary"] .art::after {
+    animation: none;
+  }
 }

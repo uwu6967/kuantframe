@@ -1,22 +1,76 @@
+/* Control deck: three zones (status | trade modes | start/stop) on one framed strip. */
 .deck {
-  position: relative;
-  padding: 14px 18px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(91, 157, 255, 0.08), transparent 55%),
-    linear-gradient(180deg, var(--mantine-color-dark-7), var(--mantine-color-dark-8));
-  border: 1px solid var(--mantine-color-dark-5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  min-height: 64px;
+  padding: 0;
+  border-radius: var(--kf-radius);
+  box-shadow: var(--kf-shadow-panel);
+  transition: border-color var(--kf-dur) var(--kf-ease);
 
   &[data-running="true"] {
-    border-color: rgba(61, 220, 132, 0.45);
-    box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
+    --kf-frame: var(--kf-live);
+    border-color: color-mix(in srgb, var(--kf-live) 28%, transparent);
+  }
+
+  /* Scan line along the bottom edge while the scraper runs. */
+  &[data-running="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--kf-live), transparent) no-repeat;
+    background-size: 40% 100%;
+    animation: sweep 3s linear infinite;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+
+  & + .zone {
+    border-left: 1px solid var(--kf-line);
   }
 }
 
 .status {
   min-width: 0;
-  flex: 1 1 0;
+  gap: 16px;
+}
+
+.orb {
+  width: 10px;
+  height: 10px;
+  color: var(--mantine-color-dark-4);
+  transition: color var(--kf-dur) var(--kf-ease);
+
+  &[data-running="true"] {
+    color: var(--kf-live);
+  }
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
 }
 
 .message {
@@ -24,89 +78,111 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  color: var(--kf-text-dim);
 
-.orb {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--mantine-color-dark-3);
-  box-shadow: 0 0 0 3px var(--mantine-color-dark-6);
-
-  &[data-running="true"] {
-    background: #3ddc84;
-    box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.18), 0 0 12px rgba(61, 220, 132, 0.8);
-    animation: pulse 1.8s ease-in-out infinite;
+  &::before {
+    content: "> ";
+    color: var(--kf-text-mute);
   }
-}
 
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px rgba(61, 220, 132, 0.18), 0 0 10px rgba(61, 220, 132, 0.6);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(61, 220, 132, 0.08), 0 0 18px rgba(61, 220, 132, 0.9);
+  /* The line is a single readout: keep the translated text inline after the prompt. */
+  & > * {
+    display: inline;
+    font-family: inherit;
   }
 }
 
 .modes {
-  flex: none;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--mantine-color-dark-8);
-  border: 1px solid var(--mantine-color-dark-6);
-
   &[data-disabled="true"] {
     opacity: 0.45;
   }
 }
 
-.modesLabel {
-  padding-left: 8px;
-  letter-spacing: 0.06em;
+.keys {
+  display: flex;
 }
 
+/* Segmented key: LED + icon + label, joined by shared hairlines. */
 .mode {
-  --mode-color: #5b9dff;
+  --mode-color: var(--kf-buy);
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  font-size: var(--mantine-font-size-sm);
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  margin-left: -1px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: 0;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--mantine-color-dark-2);
-  border: 1px solid transparent;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+  background: transparent;
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:first-child {
+    margin-left: 0;
+  }
+
+  &::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    background: var(--mantine-color-dark-4);
+    transition:
+      background var(--kf-dur-fast) var(--kf-ease),
+      box-shadow var(--kf-dur-fast) var(--kf-ease);
+  }
 
   &[data-mode="buy"] {
-    --mode-color: #5b9dff;
+    --mode-color: var(--kf-buy);
   }
   &[data-mode="sell"] {
-    --mode-color: #3ddc84;
+    --mode-color: var(--kf-sell);
   }
   &[data-mode="wishlist"] {
-    --mode-color: #f78fb3;
+    --mode-color: var(--kf-wishlist);
   }
   &[data-mode="syndicate"] {
-    --mode-color: #ffd166;
+    --mode-color: var(--kf-syndicate);
   }
 
   &:hover:not(:disabled) {
-    color: var(--mantine-color-dark-0);
-    background: var(--mantine-color-dark-6);
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
   }
 
   &[data-active="true"] {
+    z-index: 1;
     color: var(--mode-color);
-    background: color-mix(in srgb, var(--mode-color) 14%, transparent);
-    border-color: color-mix(in srgb, var(--mode-color) 45%, transparent);
+    background: color-mix(in srgb, var(--mode-color) 10%, var(--kf-surface-0));
+    border-color: color-mix(in srgb, var(--mode-color) 55%, transparent);
+    box-shadow: inset 0 -2px 0 var(--mode-color);
+  }
+
+  &[data-active="true"]::before {
+    background: var(--mode-color);
+    box-shadow: 0 0 8px var(--mode-color);
+  }
+
+  &[data-active="true"]:hover:not(:disabled) {
+    color: var(--mode-color);
+    background: color-mix(in srgb, var(--mode-color) 16%, var(--kf-surface-0));
+  }
+
+  &:focus-visible {
+    z-index: 2;
+    outline: 1px solid var(--mode-color);
+    outline-offset: 2px;
   }
 
   &:disabled {
@@ -114,14 +190,49 @@
   }
 }
 
+/* Start / Stop: gold = primary action, red tint = stop. Chamfer comes from .kf-cut. */
 .toggle {
-  flex: none;
-  min-width: 190px;
-  background: linear-gradient(135deg, #2f80ff, #5b9dff);
-  box-shadow: 0 6px 18px rgba(47, 128, 255, 0.35);
+  min-width: 180px;
+  height: 40px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--kf-gold-fill);
+  color: var(--kf-on-bright);
+  transition: filter var(--kf-dur-fast) var(--kf-ease);
 
   &[data-running="true"] {
-    background: linear-gradient(135deg, #e0364a, #ff5c6c);
-    box-shadow: 0 6px 18px rgba(224, 54, 74, 0.35);
+    background: color-mix(in srgb, var(--kf-danger) 14%, var(--kf-surface-0));
+    color: var(--kf-danger);
+    box-shadow: inset 0 -2px 0 var(--kf-danger);
+  }
+}
+
+.toggle:hover:not([data-loading]):not(:disabled) {
+  background: var(--kf-gold-fill);
+  filter: brightness(1.08);
+}
+
+.toggle[data-running="true"]:hover:not([data-loading]):not(:disabled) {
+  background: color-mix(in srgb, var(--kf-danger) 22%, var(--kf-surface-0));
+  filter: none;
+}
+
+/* .kf-cut clips outlines, so focus is an inset ring that reads on each fill. */
+.toggle:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--kf-on-bright);
+}
+
+.toggle[data-running="true"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--kf-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck[data-running="true"]::before {
+    animation: none;
+    background-size: 100% 100%;
+    opacity: 0.5;
   }
 }

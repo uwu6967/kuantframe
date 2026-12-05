@@ -1,0 +1,232 @@
+/*
+ * Kuantframe "Void Terminal" design tokens.
+ * Imported once in src/main.tsx (after global.css). Shared by the Live Scraper
+ * page and the Settings console. Everything is prefixed --kf- / .kf-.
+ *
+ * Roles:
+ *   gold    = structure (frames, hairlines, section markers, navigation, primary action)
+ *   accent  = contextual colour of the surface you are on. Defaults to gold;
+ *             Live Scraper tabs override it per book (item/riven/wishlist/syndicate).
+ *   data    = trade-mode and status colours. Never used for chrome.
+ *
+ * NOTE: custom properties that reference var(--kf-accent) are resolved where they
+ * are DECLARED. If you override --kf-accent on an element, write the color-mix()
+ * at the use site (tint 12%, rim 55%, glow 45%) instead of adding derived tokens here.
+ */
+:root {
+  /* Surfaces: follow the active theme's dark scale; fallbacks are Kuantframe Black. */
+  --kf-page: var(--mantine-color-dark-8, #050506);
+  --kf-surface-0: var(--mantine-color-dark-9, #000000); /* panel face, table body, input wells */
+  --kf-surface-1: var(--mantine-color-dark-8, #050506); /* strips: table header, rail, sub-nav, striped rows */
+  --kf-surface-2: var(--mantine-color-dark-7, #0a0a0c); /* hover / raised */
+  --kf-surface-3: var(--mantine-color-dark-6, #141417); /* pressed / neutral active */
+
+  /* Hairlines */
+  --kf-line-soft: rgba(255, 255, 255, 0.05); /* row separators */
+  --kf-line: rgba(255, 255, 255, 0.09); /* default border */
+  --kf-line-strong: rgba(255, 255, 255, 0.17); /* control borders, emphasised dividers */
+
+  /* Text (never use anything dimmer than --kf-text-mute for text) */
+  --kf-text: var(--mantine-color-dark-0, #e4e4e7);
+  --kf-text-dim: var(--mantine-color-dark-1, #a1a1aa);
+  --kf-text-mute: var(--mantine-color-dark-2, #7c7c86);
+  --kf-on-bright: #08080a; /* text on gold / green / any bright fill */
+
+  /* Gold: structure */
+  --kf-gold: #d8b56a;
+  --kf-gold-hi: #f3e3b3;
+  --kf-gold-lo: #8a6f3a;
+  --kf-gold-line: rgba(216, 181, 106, 0.24);
+  --kf-gold-line-strong: rgba(216, 181, 106, 0.55);
+  --kf-gold-tint: rgba(216, 181, 106, 0.12);
+  --kf-gold-fill: linear-gradient(180deg, #ecd08c 0%, #c9a257 55%, #b08a43 100%);
+
+  /* Contextual accent + frame colour (override on a subtree) */
+  --kf-accent: var(--kf-gold);
+  --kf-frame: var(--kf-gold);
+
+  /* Data colours: trade modes and books */
+  --kf-buy: #5b9dff;
+  --kf-sell: #3ddc84;
+  --kf-wishlist: #f78fb3;
+  --kf-syndicate: #ffd166;
+  --kf-item: #5b9dff;
+  --kf-riven: #b38cff;
+
+  /* Semantic */
+  --kf-positive: var(--qf-positive-color, #3ddc84);
+  --kf-negative: var(--qf-negative-color, #ff5c6c);
+  --kf-profit: var(--qf-profit, #b38cff);
+  --kf-live: #3ddc84; /* running / committed */
+  --kf-danger: #ff5c6c; /* stop / destructive */
+  --kf-warn: #ffd166; /* unsaved / attention */
+  --kf-info: #5b9dff;
+  --kf-focus: var(--kf-gold-hi);
+
+  /* Geometry */
+  --kf-radius: 2px;
+  --kf-radius-lg: 4px;
+  --kf-cut: 8px; /* chamfer on leaf controls */
+  --kf-cut-lg: 12px;
+  --kf-bracket: 10px; /* corner bracket arm length on panels */
+  --kf-control-h: 34px;
+  --kf-rail-w: 232px;
+  --kf-header-h: 56px;
+  --kf-bar-h: 56px;
+  --kf-gap: 12px;
+  --kf-pad: 14px;
+
+  /* Elevation and glow */
+  --kf-shadow-panel: 0 18px 40px -22px rgba(0, 0, 0, 0.95);
+  --kf-shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--kf-line);
+  --kf-glow-gold: 0 0 16px rgba(216, 181, 106, 0.28);
+  --kf-glow-live: 0 0 12px rgba(61, 220, 132, 0.75);
+  --kf-glow-warn: 0 0 10px rgba(255, 209, 102, 0.7);
+
+  /* Type */
+  --kf-font-num: ui-monospace, "Cascadia Mono", "SF Mono", "Segoe UI Mono", Consolas, "Roboto Mono", Menlo, monospace;
+  --kf-label-size: 11px;
+  --kf-label-track: 0.12em;
+
+  /* Motion (collapsed to ~0 under reduced motion, see below) */
+  --kf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kf-dur-fast: 120ms;
+  --kf-dur: 180ms;
+  --kf-dur-slow: 320ms;
+
+  /* Backdrop grid */
+  --kf-grid-line: rgba(255, 255, 255, 0.032);
+  --kf-grid-size: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kf-dur-fast: 0.01ms;
+    --kf-dur: 0.01ms;
+    --kf-dur-slow: 0.01ms;
+  }
+}
+
+/*
+ * .kf-panel: the shared framed surface. True-black face, neutral hairline border,
+ * and one ::after ornament: a centred top hairline plus top-left / bottom-right
+ * corner brackets in --kf-frame. No clip-path, so dropdowns, tooltips and focus
+ * rings inside are never clipped. ::before stays free for the owner.
+ */
+.kf-panel {
+  position: relative;
+  background: var(--kf-surface-0);
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+}
+
+.kf-panel::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent, var(--kf-frame) 30%, var(--kf-frame) 70%, transparent) top center / 62% 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / 1px var(--kf-bracket) no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / 1px var(--kf-bracket) no-repeat;
+  opacity: 0.6;
+  transition: opacity var(--kf-dur) var(--kf-ease);
+}
+
+/* Quiet variant: brackets only, no top hairline (nested cards, toolbars). */
+.kf-panel[data-kf-quiet]::after {
+  background:
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / 1px var(--kf-bracket) no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / 1px var(--kf-bracket) no-repeat;
+  opacity: 0.45;
+}
+
+/* .kf-label: uppercase micro-label used for every section / field-group / column caption. */
+.kf-label {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+/* .kf-num: numerals and readouts. */
+.kf-num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+}
+
+/*
+ * .kf-cut: the Warframe diagonal (top-left + bottom-right chamfer). LEAF CONTROLS ONLY
+ * (buttons, tabs): clip-path clips outlines and shadows, so focus is an inset ring.
+ * Do not draw an outline/ring border on a .kf-cut element: it is lost on the diagonals.
+ */
+.kf-cut {
+  --_c: var(--kf-cut);
+  border-radius: 0;
+  clip-path: polygon(var(--_c) 0, 100% 0, 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, 0 100%, 0 var(--_c));
+}
+
+.kf-cut:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--kf-focus);
+}
+
+/* .kf-diamond: status / section marker. Colour = currentColor. data-lit adds glow, data-pulse animates. */
+.kf-diamond {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+.kf-diamond[data-lit="true"] {
+  box-shadow: 0 0 10px currentColor;
+}
+
+.kf-diamond[data-pulse="true"] {
+  animation: kf-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes kf-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* .kf-grid: faint instrument grid behind a region, fading out downwards. */
+.kf-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.kf-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(var(--kf-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--kf-grid-line) 1px, transparent 1px);
+  background-size: var(--kf-grid-size) var(--kf-grid-size);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-diamond[data-pulse="true"] {
+    animation: none;
+  }
+}

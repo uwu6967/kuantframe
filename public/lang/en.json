@@ -1362,7 +1362,8 @@
                 "message": "This will replace and reset all current Kuantframe data (settings, cache, login, and database) with the Quantframe save. Existing Kuantframe data will be backed up, then overwritten. Close Quantframe first. Click Cancel if you do not want to continue.",
                 "confirm": "Replace Kuantframe data"
               }
-            }
+            },
+            "description": "Language, data import and reset"
           },
           "live_scraper": {
             "title": "Live Scraper",
@@ -1678,7 +1679,8 @@
                   }
                 }
               }
-            }
+            },
+            "description": "Stock mode, pricing rules, blacklist and automation"
           },
           "appearance": {
             "title": "Appearance",
@@ -1722,13 +1724,15 @@
               "community_themes": "Community Themes",
               "get_more_out_of_themes": "Get more out of themes by using the Theme Editor Click Here",
               "theme_configuration": "Theme Configuration"
-            }
+            },
+            "description": "Dashboard layout and themes"
           },
           "notifications": {
             "title": "Notifications",
             "on_new_conversation_title": "On New Conversation",
             "on_new_trade_title": "On New Trade",
-            "on_wfm_chat_message_title": "On WFM Chat Message"
+            "on_wfm_chat_message_title": "On WFM Chat Message",
+            "description": "System, Discord and webhook alerts"
           },
           "advanced": {
             "title": "Advanced",
@@ -1804,9 +1808,11 @@
                 "update_success": "Inventory updated",
                 "update_error": "Failed to update inventory"
               }
-            }
+            },
+            "description": "HTTP server, logging and Warframe inventory"
           }
-        }
+        },
+        "unsaved_changes": "Unsaved changes"
       },
       "trade_entry_update": {
         "fields": {

@@ -1,0 +1,121 @@
+/*
+ * Settings sub level: the horizontal sub-nav of a section, its scrolling panel
+ * and the framed cards inside it. Shared by Live Trading, Appearance,
+ * Notifications, Advanced and the General panel.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Sub-nav strip. A wrapper hides it with an inline display:none while an editor is open. */
+.list {
+  flex: none;
+  display: flex;
+  flex-wrap: nowrap;
+  height: 40px;
+  padding: 0 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: var(--kf-surface-1);
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.root .tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.root .tab:hover:not([data-disabled]):not([data-active]) {
+  color: var(--kf-text);
+  background: var(--kf-surface-2);
+}
+
+.root .tab[data-active] {
+  color: var(--kf-gold-hi);
+  border-bottom-color: var(--kf-gold);
+  background: linear-gradient(0deg, var(--kf-gold-tint), transparent 85%);
+}
+
+.root .tab:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -2px;
+}
+
+/* Notifications keeps a coloured <Text> in each tab (enabled / disabled): strip type, own colour. */
+.root .tab :global(.mantine-Text-root) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px 24px;
+}
+
+/* Framed card (used together with the global kf-panel). Leaf panels bring their own padding. */
+.card {
+  padding: 4px 6px;
+}
+
+.card[data-padded] {
+  padding: 16px 18px;
+}
+
+/*
+ * Notifications: the editor caps its own scroll area with an inline max-height, which
+ * would nest a second scrollbar inside the panel. Lift the cap so the panel is the only
+ * scroller. Without :has() support the cap simply stays.
+ */
+.uncapped div:has(> div > :global(.mantine-ScrollArea-root)) {
+  max-height: none !important;
+}
+
+/* The editor root has no bottom padding of its own. */
+.card.uncapped {
+  padding-bottom: 14px;
+}
+
+/* Unframed content: the accordion items of Live Trading > Item are the cards. */
+.bare {
+  padding: 0;
+}
+
+/* The accordion bodies are runs of field rows with no space between the runs. */
+.bare :global(.mantine-Accordion-content) > div > :global(.mantine-Group-root) + :global(.mantine-Group-root) {
+  margin-top: var(--mantine-spacing-md);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Destructive card: red frame brackets. */
+.danger {
+  --kf-frame: var(--kf-danger);
+  border-color: color-mix(in srgb, var(--kf-danger) 25%, transparent);
+}

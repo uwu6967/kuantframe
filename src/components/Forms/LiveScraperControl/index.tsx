@@ -87,38 +87,36 @@ export function LiveScraperControl() {
   };
 
   return (
-    <Paper className={classes.deck} data-running={is_running} radius="lg">
-      <Group justify="space-between" wrap="nowrap" gap="lg">
-        {/* Status */}
-        <Group gap="md" wrap="nowrap" className={classes.status}>
-          <Box className={classes.orb} data-running={is_running} />
-          <Box miw={0}>
-            <Text fw={700} size="lg" lh={1.2}>
-              {useTranslateLiveScraper("title")}
-            </Text>
-            <Box className={classes.message}>
-              {hasMessage ? (
-                <TextTranslate
-                  size="xs"
-                  i18nKey={useTranslateLiveScraper(message?.i18nKey || "", undefined, true)}
-                  values={message?.values || {}}
-                />
-              ) : (
-                <Text size="xs" c="dimmed">
-                  {useTranslateLiveScraper(is_running ? "status.running" : "status.stopped")}
-                  {stockMode ? ` · ${useTranslateStockMode(stockMode)}` : ""}
-                </Text>
-              )}
-            </Box>
+    <Paper className={`kf-panel ${classes.deck}`} data-running={is_running}>
+      {/* Status */}
+      <Box className={`${classes.zone} ${classes.status}`}>
+        <Box className={`kf-diamond ${classes.orb}`} data-running={is_running} data-lit={is_running} data-pulse={is_running} />
+        <Box miw={0}>
+          <Text fw={700} lh={1.2} className={classes.title}>
+            {useTranslateLiveScraper("title")}
+          </Text>
+          <Box className={classes.message}>
+            {hasMessage ? (
+              <TextTranslate
+                size="xs"
+                i18nKey={useTranslateLiveScraper(message?.i18nKey || "", undefined, true)}
+                values={message?.values || {}}
+              />
+            ) : (
+              <Text size="xs" c="dimmed">
+                {useTranslateLiveScraper(is_running ? "status.running" : "status.stopped")}
+                {stockMode ? ` · ${useTranslateStockMode(stockMode)}` : ""}
+              </Text>
+            )}
           </Box>
-        </Group>
+        </Box>
+      </Box>
 
-        {/* Trade modes */}
-        <Tooltip label={useTranslateLiveScraper("trade_modes_locked")} disabled={tradeModesEnabled} withArrow>
-          <Group gap={6} wrap="nowrap" className={classes.modes} data-disabled={!tradeModesEnabled}>
-            <Text size="xs" c="dimmed" tt="uppercase" fw={600} mr={4} className={classes.modesLabel}>
-              {useTranslateTradeModeField("label")}
-            </Text>
+      {/* Trade modes */}
+      <Tooltip label={useTranslateLiveScraper("trade_modes_locked")} disabled={tradeModesEnabled} withArrow>
+        <Group gap={12} wrap="nowrap" className={`${classes.zone} ${classes.modes}`} data-disabled={!tradeModesEnabled}>
+          <Text className="kf-label">{useTranslateTradeModeField("label")}</Text>
+          <Box className={classes.keys}>
             {Object.values(TauriTypes.TradeMode).map((mode) => (
               <UnstyledButton
                 key={mode}
@@ -133,22 +131,24 @@ export function LiveScraperControl() {
                 <span>{useTranslateTradeMode(mode)}</span>
               </UnstyledButton>
             ))}
-          </Group>
-        </Tooltip>
+          </Box>
+        </Group>
+      </Tooltip>
 
-        {/* Start / Stop */}
+      {/* Start / Stop */}
+      <Box className={`${classes.zone} ${classes.action}`}>
         <Button
           size="md"
-          radius="md"
-          className={classes.toggle}
+          className={`kf-cut ${classes.toggle}`}
           data-running={is_running}
           loading={StartTradingMutation.isPending}
+          loaderProps={{ color: "currentColor" }}
           leftSection={<FontAwesomeIcon icon={is_running ? faStop : faPlay} />}
           onClick={() => ToggleLiveTrading(!is_running)}
         >
           {useTranslateButtons(is_running ? "stop" : "start")}
         </Button>
-      </Group>
+      </Box>
     </Paper>
   );
 }

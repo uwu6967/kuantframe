@@ -99,90 +99,95 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
   useTauriEvent(TauriTypes.Events.RefreshStockRivens, handleRefresh, [refetchQueries]);
   return (
     <Box>
-      <Grid>
-        <Grid.Col span={8}>
-          <Group gap={"md"} mt={"md"}>
-            {Object.entries(statusCountsQuery.data || {})
-              .sort(([a], [b]) => a.localeCompare(b))
-              .map(([key, count]) => (
-                <ColorInfo
-                  active={key == queryData.status}
-                  key={key}
-                  onClick={() =>
-                    setQueryData((prev) => ({
-                      ...prev,
-                      status: (key as TauriTypes.StockStatus) == prev.status ? undefined : (key as TauriTypes.StockStatus),
-                    }))
-                  }
-                  infoProps={{
-                    "data-color-mode": "bg",
-                    "data-stock-status": key,
-                  }}
-                  text={useTranslateStockStatus(`${key}`) + ` (${count})`}
-                  tooltip={useTranslateStockStatus(`details.${key}`)}
-                />
-              ))}
-          </Group>
-        </Grid.Col>
-        <Grid.Col span={4}>
-          <StatsWithSegments
-            showPercent
-            percentSymbol="%"
-            segments={[
-              { label: useTranslateSegments("bought"), count: financialReportQuery.data?.expenses || 0, color: "var(--qf-negative-color)" },
-              { label: useTranslateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" },
-              { label: useTranslateSegments("profit"), count: financialReportQuery.data?.total_profit || 0, color: "var(--qf-profit)" },
-            ]}
-          />
-        </Grid.Col>
-      </Grid>
-      <SearchField
-        value={queryData.query || ""}
-        onChange={(value) => setQueryData((prev) => ({ ...prev, query: value }))}
-        onCreate={() => OpenCreateRiven()}
-        rightSectionWidth={30 * 5}
-        rightSection={
-          <Group gap={3}>
-            <ActionWithTooltip
-              tooltip={useTranslate("export_json_tooltip")}
-              icon={faDownload}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: !canExport }}
-              onClick={() => exportMutation.mutate(queryData)}
+      <Box className={`kf-panel ${classes.toolbar}`} data-kf-quiet>
+        <Grid>
+          <Grid.Col span={8}>
+            <Box className={classes.chips} onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}>
+              {Object.entries(statusCountsQuery.data || {})
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([key, count]) => (
+                  <Box key={key} className={classes.chip} data-active={key == queryData.status} data-stock-status={key}>
+                    <ColorInfo
+                      active={key == queryData.status}
+                      onClick={() =>
+                        setQueryData((prev) => ({
+                          ...prev,
+                          status: (key as TauriTypes.StockStatus) == prev.status ? undefined : (key as TauriTypes.StockStatus),
+                        }))
+                      }
+                      infoProps={{
+                        "data-color-mode": "bg",
+                        "data-stock-status": key,
+                      }}
+                      text={useTranslateStockStatus(`${key}`) + ` (${count})`}
+                      tooltip={useTranslateStockStatus(`details.${key}`)}
+                    />
+                  </Box>
+                ))}
+            </Box>
+          </Grid.Col>
+          <Grid.Col span={4} className={classes.stats}>
+            <StatsWithSegments
+              showPercent
+              percentSymbol="%"
+              segments={[
+                { label: useTranslateSegments("bought"), count: financialReportQuery.data?.expenses || 0, color: "var(--qf-negative-color)" },
+                { label: useTranslateSegments("listed"), count: financialReportQuery.data?.revenue || 0, color: "var(--qf-positive-color)" },
+                { label: useTranslateSegments("profit"), count: financialReportQuery.data?.total_profit || 0, color: "var(--qf-profit)" },
+              ]}
             />
-            <ActionWithTooltip
-              tooltip={useTranslate("update_multiple_tooltip")}
-              icon={faEdit}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
-              onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslate("wts_multiple_tooltip")}
-              icon={faMessage}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
-              onClick={async () => {
-                let filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
-                OpenWTSModal({
-                  prefix: "WTS ",
-                  suffix: " :heart:",
-                  template: "[<link> <mod_name>]<rank> <price>p",
-                  items: filteredRecords,
-                });
-              }}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslate("delete_multiple_tooltip")}
-              icon={faTrashCan}
-              color="red.7"
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
-              onClick={() => OpenDeleteMultipleModal(selectedRecords.map((r) => r.id))}
-            />
-          </Group>
-        }
-      />
+          </Grid.Col>
+        </Grid>
+      </Box>
+      <Box className={classes.search}>
+        <SearchField
+          value={queryData.query || ""}
+          onChange={(value) => setQueryData((prev) => ({ ...prev, query: value }))}
+          onCreate={() => OpenCreateRiven()}
+          rightSectionWidth={30 * 5}
+          rightSection={
+            <Group gap={3}>
+              <ActionWithTooltip
+                tooltip={useTranslate("export_json_tooltip")}
+                icon={faDownload}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: !canExport }}
+                onClick={() => exportMutation.mutate(queryData)}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslate("update_multiple_tooltip")}
+                icon={faEdit}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
+                onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslate("wts_multiple_tooltip")}
+                icon={faMessage}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
+                onClick={async () => {
+                  let filteredRecords = selectedRecords.filter((r) => r.list_price && r.list_price > 0);
+                  OpenWTSModal({
+                    prefix: "WTS ",
+                    suffix: " :heart:",
+                    template: "[<link> <mod_name>]<rank> <price>p",
+                    items: filteredRecords,
+                  });
+                }}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslate("delete_multiple_tooltip")}
+                icon={faTrashCan}
+                color="red.7"
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
+                onClick={() => OpenDeleteMultipleModal(selectedRecords.map((r) => r.id))}
+              />
+            </Group>
+          }
+        />
+      </Box>
       <DataTable
         className={`${classes.databaseStockRivens} ${useHasAlert() ? classes.alert : ""}`}
         customRowAttributes={(record) => {
@@ -191,8 +196,9 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
             "data-stock-status": record.status,
           };
         }}
-        mt={"md"}
+        mt={8}
         striped
+        highlightOnHover
         fetching={paginationQuery.isLoading}
         records={paginationQuery.data?.results || []}
         page={getSafePage(queryData.page, paginationQuery.data?.total_pages)}
