@@ -61,7 +61,9 @@ impl ItemModule {
         }
 
         // Determine which order IDs to delete
-        let order_ids = orders_to_delete(settings, &client, my_orders);
+        let order_ids = orders_to_delete(settings, &client, my_orders)
+            .await
+            .map_err(|e| e.with_location(get_location!()))?;
 
         // Delete each unwanted order
         let mut current_index = order_ids.len();

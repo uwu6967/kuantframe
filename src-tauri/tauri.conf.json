@@ -24,7 +24,7 @@
   },
   "productName": "Kuantframe",
   "mainBinaryName": "Kuantframe",
-  "version": "1.6.28+4",
+  "version": "1.6.28+5",
   "identifier": "dev.kuantframe",
   "plugins": {
     "updater": {
@@ -41,6 +41,8 @@
         "title": "Kuantframe",
         "width": 1455,
         "height": 912,
+        "minWidth": 1024,
+        "minHeight": 680,
         "useHttpsScheme": true
       }
     ],

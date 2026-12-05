@@ -171,20 +171,6 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
               {...form.getInputProps(getFieldPath("general.stock_mode"))}
               radius="md"
             />
-            <MultiSelect
-              disabled={
-                form.values.live_scraper.general.stock_mode != TauriTypes.StockMode.Item &&
-                form.values.live_scraper.general.stock_mode != TauriTypes.StockMode.All
-              }
-              label={useTranslateFormFields("trade_modes.label")}
-              w={"30%"}
-              description={useTranslateFormFields(`trade_modes.description`)}
-              data={Object.values(TauriTypes.TradeMode).map((status) => {
-                return { value: status, label: useTranslateTradeMode(status) };
-              })}
-              {...form.getInputProps(getFieldPath("general.trade_modes"))}
-              radius="md"
-            />
           </Group>
           <Group gap={"md"} mt={25}>
             <Tooltip label={useTranslateFormFields("report_to_wfm.tooltip")}>
