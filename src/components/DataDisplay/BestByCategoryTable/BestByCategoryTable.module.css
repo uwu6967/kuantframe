@@ -1,0 +1,96 @@
+/*
+ * Category ledger: icon + name, then right-aligned mono figures.
+ * The table chrome (header strip, row hairlines, hover) is the global datatable skin.
+ */
+.nameColumn {
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-2);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+.num[data-tone="positive"] {
+  font-weight: 600;
+  color: var(--kf-positive);
+}
+
+.num[data-tone="negative"] {
+  font-weight: 600;
+  color: var(--kf-negative);
+}
+
+.num[data-tone="strong"] {
+  color: var(--kf-text);
+}
+
+/* Half-width on a small window: tighter cells and a two-line "profit margin" caption. */
+@media (max-width: 1180px) {
+  .table :global(.mantine-datatable-table) :where(th, td) {
+    padding-inline: 7px;
+  }
+
+  .table :global(.mantine-datatable-header) :where(th) {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .nameColumn {
+    width: 124px;
+    min-width: 124px;
+    max-width: 124px;
+  }
+
+  .wrapTitle {
+    max-width: 62px;
+  }
+
+  .wrapTitle :global(.mantine-datatable-header-cell-sortable-text) {
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .name {
+    gap: 8px;
+  }
+
+  .icon {
+    width: 26px;
+    height: 26px;
+  }
+}

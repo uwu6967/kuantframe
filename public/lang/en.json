@@ -1818,7 +1818,8 @@
         "fields": {
           "price_label": "Price",
           "tags_label": "Tags"
-        }
+        },
+        "title": "Update {{count}} trade message(s)"
       }
     },
     "modals": {
@@ -2250,7 +2251,11 @@
           "info_box": {
             "purchase": "Purchase {{count}}",
             "sale": "Sale {{count}}"
-          }
+          },
+          "empty": "No transactions yet"
+        },
+        "best_by_category": {
+          "title": "Best by Category"
         }
       }
     },
@@ -2387,6 +2392,9 @@
           "title": "Login Success",
           "message": "Welcome back! {{name}}"
         }
+      },
+      "progress": {
+        "logging_in": "Logging in..."
       }
     },
     "live_scraper": {
@@ -2475,7 +2483,8 @@
             "platinum": "<blue>{{platinum}}</blue> <plat/>",
             "mod_rank": "Rank: <blue>{{mod_rank}}</blue>/<blue>{{mod_max_rank}}</blue>",
             "subtype": "<blue>{{sub_type}}</blue>"
-          }
+          },
+          "empty": "No orders listed"
         },
         "auctions": {
           "title": "Auctions",
@@ -2490,7 +2499,8 @@
           },
           "auction_card": {
             "header_right": "{{price}} <plat/>"
-          }
+          },
+          "empty": "No auctions listed"
         }
       }
     },
@@ -2510,7 +2520,8 @@
         "refresh_tooltip": "Refresh the chat list",
         "delete_all_tooltip": "Delete all chats",
         "delete_tooltip": "Delete Conversation"
-      }
+      },
+      "empty": "No conversations"
     },
     "trading_analytics": {
       "tabs": {

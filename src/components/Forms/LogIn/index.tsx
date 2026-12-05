@@ -1,6 +1,9 @@
-import { Anchor, PaperProps, Divider, Group, Paper, Text } from "@mantine/core";
+import { Anchor, PaperProps, Paper } from "@mantine/core";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faWarframeMarket } from "@icons";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { DynamicForm } from "../DynamicForm";
+import classes from "./LogIn.module.css";
 
 export type LogInFormProps = {
   onSubmit: (values: { email: string; password: string }) => void;
@@ -20,41 +23,44 @@ export function LogInForm(props: LogInFormProps) {
     useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
 
   return (
-    <Paper radius="md" p="xl" w={420} maw="100%" withBorder {...props.paperProps}>
-      <Text size="lg" fw={500}>
-        {useTranslateForm("title")}
-      </Text>
+    <Paper className={`kf-panel ${classes.card}`} w={420} maw="100%" {...props.paperProps}>
+      <header className={classes.header}>
+        <span className={classes.emblem} aria-hidden>
+          <FontAwesomeIcon icon={faWarframeMarket} />
+        </span>
+        <h1 className={classes.title}>{useTranslateForm("title")}</h1>
+        <div className={classes.rule} aria-hidden>
+          <span className={`kf-diamond ${classes.ruleMark}`} />
+        </div>
+      </header>
 
-      <Divider my="lg" />
+      <div className={classes.form}>
+        <DynamicForm<{ email: string; password: string }>
+          value={{ email: "", password: "" }}
+          i18n_key="components.forms.log_in.fields"
+          px={0}
+          items={[
+            {
+              field: "email",
+              type: "text",
+              required: true,
+              validate: (value) => (/^\S+@\S+$/.test(value) ? null : useTranslateFormFields("email.error")),
+              props: { size: "md" },
+            },
+            { field: "password", type: "password", required: true, props: { mt: "md", size: "md" } },
+          ]}
+          onSubmit={(values) => props.onSubmit({ email: values.email, password: values.password })}
+          confirmLabel={useTranslateButtons("submit")}
+          loading={props.is_loading}
+          disabled={props.hide_submit}
+        />
+      </div>
 
-      <DynamicForm<{ email: string; password: string }>
-        value={{ email: "", password: "" }}
-        i18n_key="components.forms.log_in.fields"
-        px={0}
-        items={[
-          {
-            field: "email",
-            type: "text",
-            required: true,
-            validate: (value) => (/^\S+@\S+$/.test(value) ? null : useTranslateFormFields("email.error")),
-          },
-          { field: "password", type: "password", required: true, props: { mt: "md" } },
-        ]}
-        onSubmit={(values) => props.onSubmit({ email: values.email, password: values.password })}
-        confirmLabel={useTranslateButtons("submit")}
-        loading={props.is_loading}
-        disabled={props.hide_submit}
-      />
-
-      <Anchor component="button" type="button" c="dimmed" size="xs" mt="md" display="block">
+      <Anchor component="button" type="button" className={classes.register} display="block" w="100%">
         {useTranslateForm("register")}
       </Anchor>
 
-      {props.footerContent && (
-        <Group mt={15} grow>
-          {props.footerContent}
-        </Group>
-      )}
+      <div className={classes.footer}>{props.footerContent}</div>
     </Paper>
   );
 }

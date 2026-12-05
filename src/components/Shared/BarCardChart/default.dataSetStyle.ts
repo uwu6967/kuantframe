@@ -6,7 +6,7 @@ const GetDefaultDatasetStyle = (frontColor: string) => {
     label: "Default",
     tension: 0.4,
     borderWidth: 0,
-    borderRadius: 4,
+    borderRadius: 1,
     data: [],
     pointRadius: 0
   }

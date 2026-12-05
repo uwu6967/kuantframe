@@ -1,0 +1,72 @@
+/*
+ * Two readout lines under a chart: money (expense / revenue / profit) and
+ * counts (purchases / sales / trades). The icons carry the meaning (and the semantic
+ * colour), the figures are ivory mono numerals. Lines sit side by side when there is
+ * room and wrap under each other when there is not.
+ */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  min-width: 0;
+}
+
+.line {
+  min-width: 0;
+}
+
+/* The sentence itself (TextTranslate paints with inline colours, hence the !important). */
+.line > :global(.mantine-Text-root) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  /* The separators of the translated sentence ("|") are the only bare text left. */
+  color: var(--kf-text-mute) !important;
+}
+
+/* Figures. */
+.line > :global(.mantine-Text-root) :global(.mantine-Text-root) {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kf-text) !important;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  font-size: 12px;
+  color: var(--_tone, var(--kf-text-mute));
+}
+
+.icon[data-tone="expense"] {
+  --_tone: var(--kf-negative);
+}
+
+.icon[data-tone="revenue"] {
+  --_tone: var(--kf-positive);
+}
+
+.icon[data-tone="profit"] {
+  --_tone: var(--kf-profit);
+}
+
+.icon[data-tone="purchases"] {
+  --_tone: var(--kf-buy);
+}
+
+.icon[data-tone="sales"] {
+  --_tone: var(--kf-sell);
+}
+
+.icon[data-tone="trades"] {
+  --_tone: var(--kf-gold);
+}

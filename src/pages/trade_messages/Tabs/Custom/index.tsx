@@ -2,6 +2,7 @@ import { TradeEntryList } from "../../helpers/TradeEntryList";
 import { TauriTypes } from "$types";
 import { useState } from "react";
 import { TextInput } from "@mantine/core";
+import { useTranslateCommon } from "@hooks/useTranslate.hook";
 interface CustomPanelProps {
   isActive?: boolean;
 }
@@ -18,7 +19,8 @@ export const CustomPanel = ({ isActive }: CustomPanelProps = {}) => {
     <TradeEntryList
       createComponent={
         <TextInput
-          label="Name"
+          w={250}
+          label={useTranslateCommon("item_name.title")}
           value={tradeEntry?.wfm_url || ""}
           onChange={(e) => setTradeEntry({ ...tradeEntry, raw: e.currentTarget.value, wfm_url: e.currentTarget.value })}
         />

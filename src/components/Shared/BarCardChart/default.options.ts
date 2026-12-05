@@ -43,7 +43,7 @@ const GetDefaultOptions = (
           drawOnChartArea: true,
           drawTicks: false,
           borderDash: [5, 5],
-          color: "rgba(255, 255, 255, .2)",
+          color: "rgba(255, 255, 255, .08)",
         },
         ticks: {
           display: true,
@@ -58,7 +58,7 @@ const GetDefaultOptions = (
           drawOnChartArea: true,
           drawTicks: false,
           borderDash: [5, 5],
-          color: "rgba(255, 255, 255, .2)",
+          color: "rgba(255, 255, 255, .08)",
         },
         ticks: {
           suggestedMin: 0,

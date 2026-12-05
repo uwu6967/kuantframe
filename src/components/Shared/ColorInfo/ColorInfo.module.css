@@ -1,8 +1,27 @@
-.box {
-  border-radius: 3px;
+/*
+ * ColorInfo: LED square + label (legend entry / filter key).
+ * Kept at single-class specificity on purpose: pages restyle it through a wrapper class
+ * (e.g. the Live Scraper status chips), so nothing here may out-rank ".wrapper p".
+ */
+.button:disabled {
+  cursor: default;
 }
-button {
-  &[disabled] {
-    cursor: default;
-  }
+
+.box {
+  flex: none;
+  border-radius: 1px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color, transparent) 70%, transparent);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--kf-text-dim);
+  transition: color var(--kf-dur-fast, 120ms) var(--kf-ease, ease);
+}
+
+.label:where(.button:not(:disabled):hover *) {
+  color: var(--kf-text);
 }

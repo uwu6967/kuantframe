@@ -1,26 +1,332 @@
-.tabs {
-  margin-top: 25px;
+/*
+ * Trade Messages page (Void Terminal).
+ * A flex column that fills the area under the 65px shell header: the table takes the
+ * height that is left (also when the tag filter opens), so there are no measured
+ * offsets and only the table body scrolls. With an alert ticker (40px, hangs under
+ * the header) the content starts lower.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--kf-shell-header-h));
+  padding-top: 16px;
+  padding-bottom: 14px;
 
   &[data-has-alert="true"] {
-    margin-top: 45px;
+    padding-top: calc(var(--kf-shell-alert-h) + 1px);
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Tabs (same leaf tab as the Live Scraper books, same book accents).   */
+/* ------------------------------------------------------------------ */
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 
-.databaseItem {
-  --offset: 305px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
+.tab[data-tab="item"],
+.tabPanel[data-tab="item"] {
+  --kf-accent: var(--kf-item);
+}
 
-  &.alert {
-    --offset: 350px;
+.tab[data-tab="riven"],
+.tabPanel[data-tab="riven"] {
+  --kf-accent: var(--kf-riven);
+}
+
+.tabList {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
   }
 
-  &.filterOpened {
-    --offset: 408px;
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
   }
 
-  &.alert.filterOpened {
-    --offset: 416px;
+  &[data-active] :global(.mantine-Tabs-tabSection)[data-position="left"] {
+    color: var(--kf-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
+  }
+}
+
+/* Patreon-only book. */
+.premium {
+  font-size: 10px;
+  color: var(--kf-gold);
+}
+
+.tabPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: fadeIn 0.16s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One book: create toolbar, search strip (+ tag filter), table. */
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar: the create form.                                            */
+/* ------------------------------------------------------------------ */
+.toolbar {
+  --kf-frame: var(--kf-accent);
+  flex: none;
+  padding: 12px 14px;
+}
+
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+
+.create > :global(.mantine-NumberInput-root) {
+  width: 130px;
+}
+
+.create > :global(.mantine-TagsInput-root) {
+  flex: 1;
+  min-width: 180px;
+  max-width: 420px;
+}
+
+.create :global(.mantine-NumberInput-input) {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar :global(.mantine-InputWrapper-label),
+.filter :global(.mantine-InputWrapper-label) {
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+.toolbar :global(.mantine-Input-input):not([data-error]):focus,
+.toolbar :global(.mantine-Input-input):not([data-error]):focus-within,
+.filter :global(.mantine-Input-input):not([data-error]):focus-within,
+.search :global(.mantine-Input-input):not([data-error]):focus {
+  border-color: var(--kf-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+}
+
+.add {
+  height: 36px;
+  padding-inline: 18px;
+}
+
+/* Search strip between the toolbar and the table. */
+.search {
+  flex: none;
+  margin-top: 8px;
+
+  /* Label stays for screen readers, hidden visually. */
+  & :global(.mantine-TextInput-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-TextInput-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+}
+
+/* Tag filter, slides open under the search strip. */
+.filter {
+  margin-top: 8px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Table. Flex item: it fills what is left of the page.                 */
+/* ------------------------------------------------------------------ */
+.table {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto !important;
+  margin-top: 8px;
+  border: 1px solid var(--kf-line);
+  border-top-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  border-radius: var(--kf-radius);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  --mantine-datatable-background-color: var(--kf-surface-0);
+  --mantine-datatable-striped-color: var(--kf-surface-2);
+  --mantine-datatable-highlight-on-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+  --mantine-datatable-selection-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-border-color: var(--kf-line);
+  --mantine-datatable-row-border-color: var(--kf-line-soft);
+  --mantine-datatable-pagination-active-background-color-dark: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-pagination-active-text-color-dark: var(--kf-accent);
+
+  & :global(.mantine-datatable-header) th {
+    background: var(--kf-surface-1);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-datatable-header) th:global(.mantine-datatable-header-cell-sortable):hover {
+    background: var(--kf-surface-2);
+  }
+
+  & :global(.mantine-datatable-pagination) {
+    background: var(--kf-surface-1);
+    font-family: var(--kf-font-num);
+    font-size: 12px;
+    color: var(--kf-text-dim);
+  }
+
+  & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control),
+  & :global(.mantine-datatable-pagination) button {
+    border-radius: var(--kf-radius);
+  }
+
+  /* mantine-datatable is layered and Mantine's unlayered Table rule wins: set the row faces directly. */
+  & :global(.mantine-datatable-table[data-striped]) tbody tr:nth-of-type(odd) {
+    background-color: var(--mantine-datatable-striped-color);
+  }
+
+  & :global(.mantine-datatable-table[data-highlight-on-hover]) tbody tr:hover {
+    background-color: var(--mantine-datatable-highlight-on-hover-color);
+  }
+
+  & :global(.mantine-datatable-table) tbody tr:global(.mantine-datatable-empty-row),
+  & :global(.mantine-datatable-table) tbody tr:global(.mantine-datatable-empty-row):hover {
+    background-color: transparent;
+  }
+
+  /* Opaque hairline: a translucent one changes shade under the sticky selector cell. */
+  & tbody tr {
+    border-bottom-color: color-mix(in srgb, #fff 8%, var(--kf-surface-0));
+  }
+
+  & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control)[data-active] {
+    background: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+    color: var(--kf-accent);
+    border-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  }
+}
+
+/* Cells. */
+.priceCell {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.priceKeys {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.num[data-tone="mute"] {
+  font-weight: 500;
+  color: var(--kf-text-mute);
+}
+
+.num[data-tone="profit"] {
+  color: var(--kf-profit);
+}
+
+.updated :global(.mantine-Text-root) {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  color: var(--kf-text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPanel {
+    animation: none;
   }
 }

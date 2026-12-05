@@ -1,13 +1,35 @@
+/* Chart panel: chart well on top, title strip and context below. No pop-out, no offsets. */
 .root {
-  border-radius: 0.5rem;
-  margin-top: 2.0rem;
-  padding: 1rem;
+  padding: 14px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
 }
 
 .chartContainer {
-  margin-top: -2.0rem;
+  position: relative;
+  border: 1px solid var(--kf-line-soft);
+  border-radius: var(--kf-radius);
+  overflow: hidden;
 }
 
 .chartCanvas {
-  border-radius: 0.5rem;
+  display: block;
+  border-radius: 0;
+}
+
+.title {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+.context {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--kf-line);
 }

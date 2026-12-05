@@ -9,11 +9,12 @@ import { faRefresh, faTrash, faTrashCan } from "@fortawesome/free-solid-svg-icon
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
-import { Avatar, Container, Divider, Grid, Group, Indicator, ScrollArea, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
+import { Avatar, Box, Container, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
+import i18next from "i18next";
 import { useEffect, useState } from "react";
 import { PaginationFooter } from "../../components/Shared/PaginationFooter";
-import { PreviewCard } from "../../components/Shared/PreviewCard";
+import { Loading } from "../../components/Shared/Loading";
 import { TimerStamp } from "../../components/Shared/TimerStamp";
 import classes from "./Chat.module.css";
 import { useModals } from "./modals";
@@ -64,135 +65,148 @@ export default function ChatPage() {
     };
   }, [activeChat]);
 
-  const FindUser = (id: string) => {
-    if (!activeChat) return undefined;
-    return activeChat.chat_with.find((user) => user.id === id);
-  };
-
   useTauriEvent(TauriTypes.Events.OnChatMessage, handleOnMessage, [activeChat]);
+
+  const hasAlert = useHasAlert();
+  const chats = paginationQuery.data?.results || [];
   return (
-    <Container size={"100%"}>
-      <Grid data-has-alert={useHasAlert()} className={`${classes.container}`}>
-        <Grid.Col span={activeChat ? 4 : 12}>
-          <SearchField
-            value={queryData.query || ""}
-            onChange={(text) => setQueryData((prev) => ({ ...prev, query: text }))}
-            rightSectionWidth={63}
-            rightSection={
-              <Group gap={5}>
-                <ActionWithTooltip
-                  tooltip={useTranslateButtons("refresh_tooltip")}
-                  icon={faRefresh}
-                  color={"green.7"}
-                  actionProps={{ size: "sm" }}
-                  iconProps={{ size: "xs" }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                />
-                <ActionWithTooltip
-                  tooltip={useTranslateButtons("delete_all_tooltip")}
-                  icon={faTrashCan}
-                  color={"red.7"}
-                  actionProps={{ size: "sm" }}
-                  iconProps={{ size: "xs" }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                  }}
-                />
-              </Group>
-            }
-          />
-          <ScrollArea scrollbarSize={1} mt={"md"} data-has-alert={useHasAlert()} className={`${classes.chats}`}>
-            <SimpleGrid cols={1} spacing="xs">
-              {paginationQuery.data?.results?.map((chat, i) => (
-                <PreviewCard
-                  key={i}
-                  value={chat}
-                  onClick={() => setActiveChat(chat)}
-                  data-selected={chat.id == activeChat?.id}
-                  data-user-status={chat.chat_with[0].status}
-                  data-color-mode="border"
-                  headerLeft={
-                    <Text size="mg" fw={700}>
-                      {chat.chat_name}
-                    </Text>
-                  }
-                  renderBody={() => (
-                    <Grid>
-                      <Grid.Col span={activeChat ? 12 : 6}>
-                        <Group mt={"xs"}>
-                          <Indicator inline label={chat.unread_count} size={16} color="red" disabled={chat.unread_count == 0}>
-                            <Avatar.Group spacing="xs">
-                              {chat?.chat_with
-                                .filter((u) => u.id !== user?.wfm_id)
-                                .map((user) => (
-                                  <Tooltip key={user.id} label={user.ingame_name} position="top">
-                                    <Avatar styles={{}} radius={50} src={WFMThumbnail(user.avatar || "")} />
-                                  </Tooltip>
-                                ))}
-                            </Avatar.Group>
-                          </Indicator>
-                          <Text size="lg" fw={700} c={"blue.7"}>
-                            {chat.chat_name}
-                          </Text>
-                        </Group>
-                      </Grid.Col>
-                      {!activeChat && (
-                        <Grid.Col span={6}>
-                          <Group justify="space-between">
-                            <Stack gap={0} maw={"90%"}>
-                              <Text size="sm" fw={700} truncate="end">
-                                {FindUser(chat.messages[chat.messages.length - 1]?.message_from || "")?.ingame_name}
-                              </Text>
-                              {
-                                <Text
-                                  size="sm"
-                                  lineClamp={1}
-                                  dangerouslySetInnerHTML={{ __html: chat.messages[chat.messages.length - 1]?.message || "" }}
-                                />
-                              }
-                            </Stack>
-                            <ActionWithTooltip
-                              tooltip={useTranslateButtons("delete_tooltip")}
-                              color="red.7"
-                              icon={faTrash}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                OpenDeleteModal(chat.id);
-                              }}
-                            />
-                          </Group>
-                        </Grid.Col>
-                      )}
-                    </Grid>
-                  )}
-                  footerLeft={<TimerStamp text={useTranslateTabOrder("chat_item.last_update")} date={new Date(chat.last_update)} />}
-                />
-              ))}
-            </SimpleGrid>
-          </ScrollArea>
-          <Divider mt={"md"} />
-          {!activeChat && (
-            <PaginationFooter
-              page={queryData.page}
-              limit={queryData.limit || 2}
-              total={paginationQuery.data?.total || 0}
-              onPageChange={(page) => setQueryData((prev) => ({ ...prev, page }))}
-              onLimitChange={(limit) => setQueryData((prev) => ({ ...prev, page: 1, limit }))}
+    <Container size={"100%"} data-has-alert={hasAlert} className={`kf-grid ${classes.root}`}>
+      <Box className={classes.layout} data-open={activeChat ? true : undefined}>
+        <Box className={`kf-panel ${classes.rooms}`}>
+          <Box className={classes.search}>
+            <SearchField
+              value={queryData.query || ""}
+              onChange={(text) => setQueryData((prev) => ({ ...prev, query: text }))}
+              rightSectionWidth={63}
+              rightSection={
+                <Group gap={5}>
+                  <ActionWithTooltip
+                    tooltip={useTranslateButtons("refresh_tooltip")}
+                    icon={faRefresh}
+                    color={"green.7"}
+                    actionProps={{ size: "sm" }}
+                    iconProps={{ size: "xs" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  />
+                  <ActionWithTooltip
+                    tooltip={useTranslateButtons("delete_all_tooltip")}
+                    icon={faTrashCan}
+                    color={"red.7"}
+                    actionProps={{ size: "sm" }}
+                    iconProps={{ size: "xs" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  />
+                </Group>
+              }
             />
+          </Box>
+          <Box className={classes.list}>
+            {paginationQuery.isLoading && <Loading />}
+            <ScrollArea scrollbarSize={6} className={classes.scroll}>
+              {paginationQuery.data && chats.length === 0 && (
+                <Box className={`kf-empty ${classes.empty}`}>
+                  <span className="kf-diamond" />
+                  {useTranslateTabOrder("empty")}
+                </Box>
+              )}
+              {chats.map((chat, i) => {
+                const others = chat.chat_with.filter((u) => u.id !== user?.wfm_id);
+                const status = chat.chat_with[0]?.status;
+                const statusKey = `enums.user_status.${status}`;
+                const last = chat.messages[chat.messages.length - 1];
+                const lastFrom = chat.chat_with.find((u) => u.id === last?.message_from)?.ingame_name;
+                const time = <TimerStamp text={useTranslateTabOrder("chat_item.last_update")} date={new Date(chat.last_update)} />;
+                return (
+                  <Box
+                    key={i}
+                    role="button"
+                    tabIndex={0}
+                    className={`kf-item ${classes.row}`}
+                    data-kf-bar="left"
+                    data-active={chat.id == activeChat?.id}
+                    data-selected={chat.id == activeChat?.id}
+                    data-compact={activeChat ? true : undefined}
+                    data-unread={chat.unread_count > 0 ? true : undefined}
+                    data-user-status={status}
+                    onClick={() => setActiveChat(chat)}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                      e.preventDefault();
+                      setActiveChat(chat);
+                    }}
+                  >
+                    <Avatar.Group spacing="xs" className={classes.avatars}>
+                      {others.map((user) => (
+                        <Tooltip key={user.id} label={user.ingame_name} position="top">
+                          <Avatar src={WFMThumbnail(user.avatar || "")} />
+                        </Tooltip>
+                      ))}
+                    </Avatar.Group>
+                    <Box className={classes.who}>
+                      <Text className={classes.name}>{chat.chat_name}</Text>
+                      {activeChat ? (
+                        <Box className={classes.time}>{time}</Box>
+                      ) : (
+                        i18next.exists(statusKey) && <Text className={classes.status}>{i18next.t(statusKey) as string}</Text>
+                      )}
+                    </Box>
+                    {!activeChat && (
+                      <Box className={classes.last}>
+                        {lastFrom && <Text className={classes.lastFrom}>{lastFrom}</Text>}
+                        <Text className={classes.lastText} dangerouslySetInnerHTML={{ __html: last?.message || "" }} />
+                      </Box>
+                    )}
+                    <Box className={classes.side}>
+                      {!activeChat && <Box className={classes.time}>{time}</Box>}
+                      {chat.unread_count > 0 && <span className={classes.unread}>{chat.unread_count}</span>}
+                    </Box>
+                    {!activeChat && (
+                      <Box className={classes.rowActions}>
+                        <ActionWithTooltip
+                          tooltip={useTranslateButtons("delete_tooltip")}
+                          color="red.7"
+                          icon={faTrash}
+                          actionProps={{ size: "md" }}
+                          iconProps={{ size: "xs" }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            OpenDeleteModal(chat.id);
+                          }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+                );
+              })}
+            </ScrollArea>
+          </Box>
+          {!activeChat && (
+            <Box className={classes.pager}>
+              <PaginationFooter
+                page={queryData.page}
+                limit={queryData.limit || 2}
+                limitOptions={["10", "25", "50", "100", "200"]}
+                total={paginationQuery.data?.total || 0}
+                onPageChange={(page) => setQueryData((prev) => ({ ...prev, page }))}
+                onLimitChange={(limit) => setQueryData((prev) => ({ ...prev, page: 1, limit }))}
+              />
+            </Box>
           )}
-        </Grid.Col>
+        </Box>
         {activeChat && (
-          <Grid.Col span={8}>
+          <Box className={classes.room}>
             <ChatRome
               chat={activeChat}
               goBack={() => setActiveChat(undefined)}
               disableChat={app_error && app_error.hasOperation("Chat:Disconnected")}
             />
-          </Grid.Col>
+          </Box>
         )}
-      </Grid>
+      </Box>
     </Container>
   );
 }

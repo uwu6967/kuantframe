@@ -1,4 +1,58 @@
 import { TauriTypes, UserStatus } from "$types";
+import { defaultVariantColorsResolver, parseThemeColor } from "@mantine/core";
+import type { MantineColorsTuple, MantineThemeOverride, VariantColorsResolver } from "@mantine/core";
+
+/**
+ * "Void Terminal" gold. Index 8 is Mantine's default filled shade in the dark scheme,
+ * so 5-8 all carry the structural gold (#d8b56a = --kf-gold) and 9 is the pressed tone.
+ * Lighter steps feed the light / outline / subtle variants and link text.
+ */
+const kuantframeGold: MantineColorsTuple = ["#fbf6e6", "#f6ecc9", "#f3e3b3", "#ecd08c", "#e2c27a", "#d8b56a", "#d8b56a", "#d8b56a", "#d8b56a", "#c9a257"];
+
+/**
+ * The "light" variant is the design language's tint: 14% of the colour over whatever is
+ * behind it, with the text in the colour itself (never a solid muted fill).
+ * Every other variant stays Mantine's.
+ */
+const kuantframeVariantColorResolver: VariantColorsResolver = (input) => {
+  const resolved = defaultVariantColorsResolver(input);
+  if (input.variant !== "light") return resolved;
+  const parsed = parseThemeColor({ color: input.color || input.theme.primaryColor, theme: input.theme });
+  const base = parsed.isThemeColor ? `var(--mantine-color-${parsed.color}-${parsed.shade ?? 6})` : parsed.value;
+  const text = parsed.isThemeColor ? `var(--mantine-color-${parsed.color}-${parsed.shade === undefined ? 4 : Math.min(parsed.shade, 5)})` : parsed.value;
+  return {
+    ...resolved,
+    background: `color-mix(in srgb, ${base} 14%, transparent)`,
+    hover: `color-mix(in srgb, ${base} 22%, transparent)`,
+    color: text,
+  };
+};
+
+/**
+ * Mantine theme-level defaults of the Void Terminal design language. Never stored:
+ * the theme context lays the stored / selected theme (colors + other) over this, so
+ * every bundled or imported theme keeps working and may still override any key.
+ */
+export const kuantframeBaseTheme: MantineThemeOverride = {
+  primaryColor: "gold",
+  // Dark text on bright fills (gold, yellow, lime...), white on the darker ones.
+  autoContrast: true,
+  luminanceThreshold: 0.3,
+  black: "#08080a",
+  // 2px corners everywhere; nothing in the app is a pill.
+  defaultRadius: "sm",
+  radius: { xs: "2px", sm: "2px", md: "2px", lg: "4px", xl: "4px" },
+  fontFamilyMonospace: 'ui-monospace, "Cascadia Mono", "SF Mono", "Segoe UI Mono", Consolas, "Roboto Mono", Menlo, monospace',
+  cursorType: "pointer",
+  colors: { gold: kuantframeGold },
+  variantColorResolver: kuantframeVariantColorResolver,
+  components: {
+    // Opaque surfaces only: scrims are a flat black wash, never a backdrop blur.
+    Modal: { defaultProps: { overlayProps: { color: "#000", backgroundOpacity: 0.72, blur: 0 } } },
+    Drawer: { defaultProps: { overlayProps: { color: "#000", backgroundOpacity: 0.72, blur: 0 } } },
+    LoadingOverlay: { defaultProps: { overlayProps: { color: "#000", backgroundOpacity: 0.72, blur: 0 } } },
+  },
+};
 
 /** Kuantframe's default theme: true black surfaces with bright accents. */
 export const kuantframeBlackTheme = {

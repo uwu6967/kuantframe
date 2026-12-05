@@ -45,7 +45,6 @@ export function ExpandableButton({
 
   return (
     <Button
-      bg="dark.7"
       {...buttonProps}
       onClick={async (e) => onClick?.(e)}
       className={`${classes.root}${className ? ` ${className}` : ""}`}

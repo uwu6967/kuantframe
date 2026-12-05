@@ -1,11 +1,54 @@
+/* Stat readout: icon tile + caption + mono value, optional footer under a hairline. */
 .root {
-  border-radius: 0.5rem;
-  margin-top: 2.0rem;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
 }
 
 .icon {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 15%;
-  margin-top: -2.0rem;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  color: var(--kf-text);
+  overflow: hidden;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+.count {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--kf-text);
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--kf-line);
 }

@@ -1,0 +1,107 @@
+/*
+ * Login screen: the card sits in the middle of a gold reticle on the terminal grid.
+ * Everything behind the card is decoration (aria-hidden, pointer-events: none).
+ */
+.page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(100dvh - var(--kf-shell-header-h));
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 46% 52% at 50% 50%, rgba(216, 181, 106, 0.09), transparent 72%);
+}
+
+.reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ring,
+.ringDashed,
+.axis {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.ring,
+.ringDashed {
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ring {
+  width: 620px;
+  height: 620px;
+  border: 1px solid var(--kf-gold-line);
+}
+
+.ringDashed {
+  width: 840px;
+  height: 840px;
+  border: 1px dashed rgba(216, 181, 106, 0.2);
+  animation: reticle-turn 240s linear infinite;
+}
+
+/* Horizontal axis through the card, fading towards the window edges. */
+.axis {
+  width: 100vw;
+  height: 1px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--kf-gold-line) 22%,
+    var(--kf-gold-line-strong) 50%,
+    var(--kf-gold-line) 78%,
+    transparent
+  );
+}
+
+@keyframes reticle-turn {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Startup progress under the form: caption over a thin bar. */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressBar {
+  height: 4px;
+}
+
+.progressBar :global(.mantine-Progress-section) {
+  background-color: var(--kf-gold);
+  box-shadow: 0 0 10px rgba(216, 181, 106, 0.6);
+  transition: width var(--kf-dur-slow) var(--kf-ease);
+}
+
+/* Ban notice under the form. */
+.banned {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--kf-danger) 45%, transparent);
+  border-radius: var(--kf-radius);
+  background: color-mix(in srgb, var(--kf-danger) 10%, var(--kf-surface-0));
+  box-shadow: inset 2px 0 0 var(--kf-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringDashed {
+    animation: none;
+  }
+}

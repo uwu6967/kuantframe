@@ -1,4 +1,4 @@
-import { Group, Paper, Stack, Text, Tooltip } from "@mantine/core";
+import { Paper, Text, Tooltip } from "@mantine/core";
 import { TauriTypes } from "$types";
 import dayjs from "dayjs";
 import classes from "./TransactionListItem.module.css";
@@ -37,24 +37,28 @@ function formatProfit(profit: number): string {
   return profit > 0 ? `+${profit}` : `${profit}`;
 }
 
+type MetricTone = "positive" | "negative" | "neutral";
+
 function TransactionMetric({
+  metric,
   label,
   value,
-  color,
+  tone,
   suffix = "",
 }: {
+  metric: "sold" | "bought" | "profit";
   label: string;
-  value: number;
-  color: string;
+  value: number | string;
+  tone?: MetricTone;
   suffix?: string;
 }) {
   return (
     <Tooltip label={label} withArrow>
-      <div className={classes.metric}>
+      <div className={classes.metric} data-metric={metric} data-tone={tone}>
         <Text className={classes.label} span>
           {label}
         </Text>
-        <Text className={classes.value} c={color} span>
+        <Text className={classes.value} span>
           {value}
           {suffix}
         </Text>
@@ -68,56 +72,53 @@ function TransactionMetricsView({ transaction, compact }: { transaction: TauriTy
   const boughtLabel = useTranslateComponent("transaction_list_item.bought");
   const profitLabel = useTranslateComponent("transaction_list_item.profit");
   const metrics = getTransactionMetrics(transaction);
-  const profitColor = metrics.profit == null ? "gray.4" : metrics.profit >= 0 ? "green.5" : "red.5";
+  const profitTone: MetricTone = metrics.profit == null ? "neutral" : metrics.profit >= 0 ? "positive" : "negative";
   const suffix = compact ? "p" : "";
 
   return (
     <div className={classes.metrics} data-compact={compact || undefined}>
-      {metrics.sold != null && <TransactionMetric label={soldLabel} value={metrics.sold} color="blue.5" suffix={suffix} />}
-      {metrics.bought != null && <TransactionMetric label={boughtLabel} value={metrics.bought} color="orange.4" suffix={suffix} />}
+      {metrics.sold != null && <TransactionMetric metric="sold" label={soldLabel} value={metrics.sold} suffix={suffix} />}
+      {metrics.bought != null && <TransactionMetric metric="bought" label={boughtLabel} value={metrics.bought} suffix={suffix} />}
       {metrics.profit != null && (
-        <Tooltip label={profitLabel} withArrow>
-          <div className={classes.metric}>
-            <Text className={classes.label} span>
-              {profitLabel}
-            </Text>
-            <Text className={classes.value} c={profitColor} span>
-              {formatProfit(metrics.profit)}
-              {suffix}
-            </Text>
-          </div>
-        </Tooltip>
+        <TransactionMetric metric="profit" label={profitLabel} value={formatProfit(metrics.profit)} tone={profitTone} suffix={suffix} />
       )}
     </div>
   );
 }
 
+function TransactionDate({ value, inline }: { value: string; inline?: boolean }) {
+  const date = dayjs(value);
+  return (
+    <time className={classes.date} dateTime={date.isValid() ? date.toISOString() : undefined} data-inline={inline || undefined}>
+      <span>{date.format("DD/MM/YYYY")}</span>
+      <span>{date.format("HH:mm:ss")}</span>
+    </time>
+  );
+}
+
 export function TransactionListItem({ transaction, orientation = "horizontal" }: TransactionListItemProps) {
   return (
-    <Paper mt={5} classNames={{ root: classes.root }} p={5} data-transaction-type={transaction.transaction_type} data-color-mode="box-shadow">
+    <Paper classNames={{ root: classes.root }} data-transaction-type={transaction.transaction_type} data-orientation={orientation}>
       {orientation === "horizontal" && (
-        <Group justify="space-between" wrap="nowrap" gap="sm">
-          <Group ml={10} gap="sm" className={classes.name}>
-            <ItemName color="gray.4" size="md" value={transaction} />
-          </Group>
+        <div className={classes.row}>
+          <div className={classes.name}>
+            <ItemName color="dark.0" size="sm" value={transaction} />
+          </div>
           <TransactionMetricsView transaction={transaction} />
-          <Text className={classes.date} c="gray.4">
-            {dayjs(transaction.created_at).format("DD/MM/YYYY HH:mm:ss")}
-          </Text>
-        </Group>
+          <TransactionDate value={transaction.created_at} />
+        </div>
       )}
       {orientation === "vertical" && (
-        <Stack gap={4}>
-          <Group ml={10} gap="sm" justify="space-between" wrap="nowrap">
-            <ItemName color="gray.4" size="md" value={transaction} />
-          </Group>
-          <Group ml={10} justify="space-between" wrap="nowrap">
+        <div className={classes.stack}>
+          <div className={classes.name}>
+            <ItemName color="dark.0" size="sm" value={transaction} />
+          </div>
+          <div className={classes.stackFoot}>
             <TransactionMetricsView transaction={transaction} compact />
-            <Text c="gray.4">{dayjs(transaction.created_at).format("DD/MM/YYYY HH:mm:ss")}</Text>
-          </Group>
-        </Stack>
+            <TransactionDate value={transaction.created_at} inline />
+          </div>
+        </div>
       )}
     </Paper>
   );
 }
-

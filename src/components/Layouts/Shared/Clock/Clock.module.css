@@ -1,5 +1,54 @@
+/* Two instrument readouts: tiny caption over mono numerals. */
 .clock {
+  display: flex;
+  align-items: stretch;
+}
+
+.readout {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--mantine-spacing-xs);
+  justify-content: center;
+  gap: 5px;
+  padding: 0 18px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+}
+
+.readout + .readout {
+  border-left: 1px solid var(--kf-line);
+}
+
+.value {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--kf-text);
+}
+
+/* Countdown to the daily reset reads in gold. */
+.readout[data-kind="countdown"] .value {
+  color: var(--kf-gold-hi);
+}
+
+/* The long caption does not fit next to the brand and the user chip on a narrow window. */
+@media (max-width: 1180px) {
+  .readout {
+    padding: 0 12px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .value {
+    font-size: 15px;
+  }
 }

@@ -30,7 +30,6 @@ export function DateRangeSelect({ value, onChange, options, label, ...props }: D
       value={value}
       onChange={(value) => value && onChange(value)}
       w={200}
-      radius="md"
       {...props}
     />
   );

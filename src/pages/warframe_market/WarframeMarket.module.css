@@ -1,21 +1,533 @@
+/*
+ * Warframe Market page (Void Terminal).
+ * The page is a flex column that fills the area under the 65px shell header, so the
+ * card board takes whatever height is left: no measured offsets, nothing but the
+ * board scrolls. With an alert ticker (40px, hangs under the header) the content
+ * starts lower.
+ */
 .root {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--kf-shell-header-h));
+  padding-top: 16px;
+  padding-bottom: 14px;
+
+  /* Order books: buy is blue, sell is green (same as the Live Scraper trade modes). */
+  & [data-order-type="buy"] {
+    --color: var(--kf-buy);
+  }
+
+  & [data-order-type="sell"] {
+    --color: var(--kf-sell);
+  }
+
   &[data-has-alert="true"] {
-    margin-top: 30px;
+    padding-top: calc(var(--kf-shell-alert-h) + 1px);
   }
 }
 
-.orders {
-  height: calc(100vh - 325px);
+/* ------------------------------------------------------------------ */
+/* Tabs (same leaf tab as the Live Scraper books).                      */
+/* ------------------------------------------------------------------ */
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 
-  &[data-has-alert="true"] {
-    height: calc(100vh - 355px);
+.tab[data-tab="auctions"],
+.tabPanel[data-tab="auctions"] {
+  --kf-accent: var(--kf-riven);
+}
+
+.tabList {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
+  }
+
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
+  }
+
+  &[data-active] :global(.mantine-Tabs-tabSection) {
+    color: var(--kf-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
   }
 }
 
-.auctions {
-  height: calc(100vh - 270px);
+.tabPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  animation: fadeIn 0.16s ease;
+}
 
-  &[data-has-alert="true"] {
-    height: calc(100vh - 302px);
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* One book (orders / auctions): toolbar, search strip, card board. */
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar: book summaries (filter keys) | sort.                        */
+/* ------------------------------------------------------------------ */
+.toolbar {
+  --kf-frame: var(--kf-accent);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kf-gap);
+  min-height: 54px;
+  padding: 10px 14px;
+}
+
+.books {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/*
+ * A book summary: LED, book name, then count / platinum / profit readouts. The text is
+ * one translated line (coloured tags + icons), so it is styled through its elements.
+ */
+.book {
+  --_c: var(--color, var(--kf-accent));
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  white-space: nowrap;
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+
+  & :global(.mantine-Group-root) {
+    gap: 9px;
+    flex-wrap: nowrap;
+  }
+
+  & [data-color-mode="bg"] {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 0;
+    box-shadow: 0 0 8px var(--_c);
+  }
+
+  & p {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    word-spacing: -0.2em;
+    color: var(--kf-line-strong) !important;
+  }
+
+  & p span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--kf-text) !important;
+  }
+
+  /* Book name. */
+  & p span:first-child {
+    font-family: var(--mantine-font-family);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--_c) !important;
+  }
+
+  & p svg {
+    margin: 0 3px 0 2px;
+    font-size: 11px;
+    color: var(--kf-text-mute);
+  }
+
+  & button:focus-visible {
+    outline: 1px solid var(--kf-focus);
+    outline-offset: 4px;
+  }
+}
+
+.book[data-filter]:hover {
+  background: var(--kf-surface-2);
+}
+
+.book[data-active="true"],
+.book[data-active="true"]:hover {
+  border-color: var(--_c);
+  background: color-mix(in srgb, var(--_c) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--_c);
+}
+
+.sort {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+
+  & :global(.mantine-Select-root) {
+    width: 156px;
+  }
+
+  & :global(.mantine-Input-section) {
+    color: var(--kf-text-mute);
+  }
+}
+
+.sortDirection {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background-color: var(--kf-surface-0);
+  font-size: 12px;
+  color: var(--kf-accent);
+
+  &:hover {
+    background-color: var(--kf-surface-3);
+  }
+}
+
+/* Search strip between the toolbar and the board. */
+.search {
+  flex: none;
+  margin-top: 8px;
+
+  /* Label stays for screen readers, hidden visually. */
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Input-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+
+  & :global(.mantine-Input-input):focus {
+    border-color: var(--kf-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Board: framed well with the scrolling card grid and the pager strip. */
+/* ------------------------------------------------------------------ */
+.board {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--kf-line);
+  border-top-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.grid {
+  padding: 10px;
+}
+
+.pager {
+  flex: none;
+  padding: 7px 12px;
+  border-top: 1px solid var(--kf-line);
+  background: var(--kf-surface-1);
+
+  /* PaginationFooter is shared: drop its top margin through Mantine's static class. */
+  & > :global(.mantine-Group-root) {
+    margin-top: 0;
+  }
+}
+
+.empty {
+  height: 100%;
+  min-height: 180px;
+  color: var(--kf-text-mute);
+
+  & :global(.kf-diamond) {
+    color: var(--kf-accent);
+    opacity: 0.7;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards. PreviewCard is shared: it is restyled through Mantine's static */
+/* classes under .grid, never edited.                                   */
+/* ------------------------------------------------------------------ */
+.grid :global(.mantine-Card-root) {
+  --_c: var(--color, var(--kf-accent));
+  border: 1px solid var(--kf-line);
+  border-left: 2px solid var(--_c);
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    background-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    border-color: var(--kf-line-strong);
+    border-left-color: var(--_c);
+    background-color: var(--kf-surface-1);
+  }
+}
+
+.grid :global(.mantine-Card-section)[data-section="header"] {
+  padding: 7px 10px !important;
+  background: var(--kf-surface-1);
+}
+
+.grid :global(.mantine-Card-section)[data-section="footer"] {
+  padding: 6px 8px 6px 10px !important;
+  background: var(--kf-surface-1);
+}
+
+/* Item / riven name (click copies it). */
+.name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--kf-text) !important;
+  cursor: copy;
+  transition: color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-gold-hi) !important;
+  }
+
+  & span {
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--kf-accent) !important;
+  }
+}
+
+.headRight {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.typeTag {
+  color: var(--_c);
+}
+
+/* Quantity / price readouts: mono numerals, icon dimmed. The price adds .price to .readout. */
+.readout {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--kf-text-mute) !important;
+
+  & span {
+    font-size: inherit;
+    font-weight: inherit;
+    color: var(--kf-text) !important;
+  }
+
+  & svg {
+    font-size: 0.85em;
+    color: var(--kf-text-mute);
+  }
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 700;
+
+  & span {
+    color: var(--_c) !important;
+  }
+
+  & svg {
+    margin-left: 1px;
+    color: var(--kf-gold-lo);
+  }
+}
+
+/* Order body: thumbnail well | rank / stars / subtype. */
+.orderBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-2);
+  color: var(--kf-text-mute);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+
+  & p {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--kf-text-mute) !important;
+  }
+
+  & p span {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--kf-text) !important;
+  }
+
+  & :global(.mantine-Rating-root) {
+    gap: 2px;
+    font-size: 11px;
+  }
+}
+
+/* Riven attributes of an auction: quiet ledger lines in the semantic colours. */
+.attributes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 84px;
+
+  & :global(.mantine-Group-root) {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  & :global(.mantine-Group-root)[data-positive="true"] {
+    --textColor: var(--kf-positive);
+  }
+
+  & :global(.mantine-Group-root)[data-positive="false"] {
+    --textColor: var(--kf-negative);
+  }
+
+  & :global(.mantine-Text-root) {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+}
+
+/*
+ * Card actions: ghost keys. ActionWithTooltip always renders a filled ActionIcon and
+ * Mantine exposes its fill as --ai-bg, so the key keeps its semantic colour as an
+ * outline + icon and only tints on hover (25 cards x 5 filled keys is too loud).
+ */
+.actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+
+  & :global(.mantine-ActionIcon-root):not(:disabled):not([data-disabled]) {
+    border: 1px solid color-mix(in srgb, var(--ai-bg) 38%, transparent);
+    background-color: transparent;
+    color: var(--ai-bg);
+  }
+
+  & :global(.mantine-ActionIcon-root):not(:disabled):not([data-disabled]):hover {
+    border-color: var(--ai-bg);
+    background-color: color-mix(in srgb, var(--ai-bg) 18%, transparent);
+  }
+
+  & :global(.mantine-ActionIcon-root)[data-loading] {
+    border-color: var(--kf-line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPanel {
+    animation: none;
   }
 }
