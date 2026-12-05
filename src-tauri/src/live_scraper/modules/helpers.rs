@@ -411,11 +411,11 @@ pub fn push_price_history(properties: &mut wf_market::types::Properties, price: 
 
     properties.set_property_value("price_history", history);
 }
-pub fn orders_to_delete(
+pub async fn orders_to_delete(
     settings: &Settings,
     client: &LiveScraperState,
     my_orders: &OrderList<Order>,
-) -> Vec<String> {
+) -> Result<Vec<String>, Error> {
     if settings.live_scraper.general.auto_delete && client.just_started.load(Ordering::SeqCst) {
         let mut ids = vec![];
         for item in my_orders.to_vec() {
@@ -433,18 +433,49 @@ pub fn orders_to_delete(
             }
         }
 
-        return ids;
+        return Ok(ids);
     }
 
-    match (
-        settings.live_scraper.has_trade_mode(TradeMode::Buy),
-        settings.live_scraper.has_trade_mode(TradeMode::Sell),
-        settings.live_scraper.has_trade_mode(TradeMode::WishList),
-    ) {
-        (true, false, true) => my_orders.order_ids(OrderType::Sell),
-        (false, true, false) => my_orders.order_ids(OrderType::Buy),
-        _ => vec![],
+    let buy_on = settings.live_scraper.has_trade_mode(TradeMode::Buy);
+    let sell_on = settings.live_scraper.has_trade_mode(TradeMode::Sell);
+    let wish_on = settings.live_scraper.has_trade_mode(TradeMode::WishList);
+    let syndicate_on = settings.live_scraper.has_trade_mode(TradeMode::Syndicate);
+
+    let mut ids = vec![];
+
+    // Sell is off: no sell order should stay up (Syndicate also posts sell orders).
+    if !sell_on && !syndicate_on {
+        ids.extend(my_orders.order_ids(OrderType::Sell));
     }
+
+    // Buy is off: drop buy orders. Wish List also posts buy orders, so when it
+    // is on, keep the ones for items on the wish list. This used to delete
+    // nothing when Wish List was on, so turning Buy off left the buy list up.
+    if !buy_on {
+        let wish_items = if wish_on {
+            let conn = DATABASE.get().unwrap();
+            WishListQuery::get_all(conn, WishListPaginationQueryDto::new(1, -1))
+                .await
+                .map_err(|e| e.with_location(get_location!()))?
+                .results
+        } else {
+            vec![]
+        };
+        for order in my_orders.to_vec() {
+            if order.order_type != OrderType::Buy {
+                continue;
+            }
+            let sub_type = SubTypeExt::to_entity(&order.subtype);
+            let on_wish_list = wish_items
+                .iter()
+                .any(|w| w.wfm_id == order.item_id && SubType::matches(&w.sub_type, &sub_type));
+            if !on_wish_list {
+                ids.push(order.id.clone());
+            }
+        }
+    }
+
+    Ok(ids)
 }
 pub async fn load_orders(
     component: &str,
