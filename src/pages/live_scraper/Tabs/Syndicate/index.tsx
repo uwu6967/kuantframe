@@ -293,6 +293,8 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
           {
             accessor: "minimum_price",
             width: 310,
+            cellsClassName: classes.priceCell,
+            titleClassName: classes.priceCell,
             sortable: true,
             title: useTranslateCommon("datatable_columns.minimum_price.title"),
             render: ({ id, properties, list_price }) => (
@@ -313,6 +315,8 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
             accessor: "actions",
             title: useTranslateCommon("datatable_columns.actions.title"),
             width: 215,
+            cellsClassName: classes.actionsCell,
+            titleClassName: classes.actionsCell,
             render: (row) => (
               <ColumnActions
                 row={row}

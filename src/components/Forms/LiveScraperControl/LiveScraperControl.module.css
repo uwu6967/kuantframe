@@ -67,14 +67,19 @@
 .title {
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--kf-gold-hi);
+  /* One line, always: a wrapped title spilled over the trade-mode zone. */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .message {
-  min-height: 18px;
+  height: 18px;
+  line-height: 18px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -190,9 +195,10 @@
   }
 }
 
-/* Start / Stop: gold = primary action, red tint = stop. Chamfer comes from .kf-cut. */
+/* Start / Stop: gold = primary action, red tint = stop. */
+/* min-width covers both labels, so switching Start <-> Stop does not shift the mode keys. */
 .toggle {
-  min-width: 180px;
+  min-width: 220px;
   height: 40px;
   border: 0;
   font-size: 12px;
@@ -227,6 +233,29 @@
 
 .toggle[data-running="true"]:focus-visible {
   box-shadow: inset 0 0 0 2px var(--kf-focus);
+}
+
+/*
+ * Narrow windows (app minimum 1024px): the mode keys and the start button left ~90px for
+ * the status zone. Drop the "Trade mode" caption (the keys are self-describing) and tighten.
+ */
+@media (max-width: 1200px) {
+  .zone {
+    padding: 0 12px;
+  }
+
+  .status {
+    gap: 12px;
+  }
+
+  .modes > :global(.kf-label) {
+    display: none;
+  }
+
+  .mode {
+    gap: 6px;
+    padding: 0 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

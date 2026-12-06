@@ -92,6 +92,10 @@
   min-width: 0;
 }
 
+.tileReadout > :global(.kf-label) {
+  line-height: 14px;
+}
+
 .tileValue {
   display: inline-flex;
   align-items: baseline;
@@ -100,7 +104,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 30px;
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 32px; /* whole-pixel line boxes: the tile row ends on a pixel, so do the rows under it */
   letter-spacing: -0.01em;
   white-space: nowrap;
   color: var(--kf-text);
@@ -155,7 +159,8 @@
   line-clamp: 2;
   overflow: hidden;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 18px;
+  text-wrap: balance; /* a wrapped breakdown splits evenly instead of orphaning its last figure */
   color: var(--kf-text-mute) !important;
 }
 
@@ -164,6 +169,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
+  line-height: inherit;
   color: var(--kf-text) !important;
 }
 
@@ -362,6 +368,7 @@
 
   .tileValue {
     font-size: 24px;
+    line-height: 26px;
   }
 
   .tileSkeleton {

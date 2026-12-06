@@ -99,7 +99,7 @@ export function UserMenu() {
           {identity}
           <Indicator
             inline
-            size={11}
+            size={12}
             offset={3}
             position="bottom-start"
             withBorder

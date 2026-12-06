@@ -33,7 +33,7 @@ export function ColumnListPrice({ list_price, quantity = 0, properties }: Column
       {list_price ? (
         <DisplayPlatinum value={list_price} size="md" />
       ) : (
-        <Text size="lg" c="dimmed">
+        <Text size="md" c="dimmed">
           N/A
         </Text>
       )}

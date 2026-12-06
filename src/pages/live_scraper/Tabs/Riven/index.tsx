@@ -264,7 +264,7 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
                 }
               >
                 <ActionIcon size="sm" variant="outline">
-                  <FontAwesomeIcon icon={faInfo} />
+                  <FontAwesomeIcon icon={faInfo} size="xs" />
                 </ActionIcon>
               </Tooltip>
             ),
@@ -279,6 +279,8 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
             accessor: "minimum_price",
             sortable: true,
             width: 300,
+            cellsClassName: classes.priceCell,
+            titleClassName: classes.priceCell,
             title: useTranslateCommon("datatable_columns.minimum_price.title"),
             render: ({ id, properties }) => (
               <ColumnMinMaxPrice

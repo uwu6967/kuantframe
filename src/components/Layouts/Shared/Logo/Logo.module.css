@@ -22,7 +22,7 @@
   content: "";
   position: absolute;
   right: -1px;
-  bottom: 0;
+  bottom: -1px;
   width: var(--kf-bracket);
   height: var(--kf-bracket);
   pointer-events: none;

@@ -43,6 +43,7 @@
 /* The long caption does not fit next to the brand and the user chip on a narrow window. */
 @media (max-width: 1180px) {
   .readout {
+    gap: 6px; /* 9 + 6 + 15 = 30px: an even height stays on whole pixels in the header */
     padding: 0 12px;
     font-size: 9px;
     letter-spacing: 0.08em;

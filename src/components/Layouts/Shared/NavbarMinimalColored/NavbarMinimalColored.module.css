@@ -54,3 +54,9 @@
   outline: 1px solid var(--kf-focus);
   outline-offset: -3px;
 }
+
+/* An inline Indicator (unread badge) sits on the text baseline and lifts its icon by a
+   fraction of a pixel: make it a flex box so the icon centres like the other rows. */
+.link > :global(.mantine-Indicator-root) {
+  display: flex;
+}

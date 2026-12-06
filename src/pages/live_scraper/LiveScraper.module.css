@@ -135,7 +135,7 @@
 .toolbar :global(.mantine-InputWrapper-label) {
   font-size: 11px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 14px; /* whole pixels: a fractional line pushes every control below onto half pixels */
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--kf-text-mute);
@@ -193,7 +193,9 @@
     width: 7px !important;
     height: 7px !important;
     border-radius: 0;
-    box-shadow: 0 0 8px var(--color);
+    /* A status the active theme has no colour for still gets a visible LED. */
+    background-color: var(--color, var(--kf-text-mute));
+    box-shadow: 0 0 8px var(--color, transparent);
   }
 
   &:hover {
@@ -201,9 +203,9 @@
   }
 
   &[data-active="true"] {
-    border-color: var(--color);
-    background: color-mix(in srgb, var(--color) 12%, transparent);
-    box-shadow: inset 2px 0 0 var(--color);
+    border-color: var(--color, var(--kf-text-mute));
+    background: color-mix(in srgb, var(--color, var(--kf-text-mute)) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--color, var(--kf-text-mute));
   }
 
   &[data-active="true"] p {
@@ -263,7 +265,7 @@
   & :global(.mantine-SimpleGrid-root) > div > :first-child {
     font-size: 11px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 14px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--kf-text-mute);
@@ -275,7 +277,7 @@
     font-variant-numeric: tabular-nums;
     font-size: 15px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 20px;
   }
 }
 
@@ -297,6 +299,17 @@
     height: var(--kf-control-h);
     min-height: var(--kf-control-h);
   }
+
+  /* Pin the action keys to the right edge: centring them left every key on a half pixel. */
+  & :global(.mantine-Input-section[data-position="right"]) {
+    justify-content: flex-end;
+    padding-right: 6px;
+  }
+
+  /* A key placed after the inner key group (riven "add") keeps the group's 3px rhythm. */
+  & :global(.mantine-Input-section) > :global(.mantine-Group-root) > :global(.mantine-Group-root) + :global(.mantine-ActionIcon-root) {
+    margin-left: -2px;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -304,7 +317,7 @@
 /* height = 100vh - --offset, where --offset = (table top in the app) + 31px bottom gap. */
 /* Table top = 65px AppShell header + everything above the table, so the values are     */
 /* MEASURED (1280x800, chips present) and must be re-measured if the deck, tab bar or   */
-/* toolbar change height. With an alert banner the deck moves down: +19px.              */
+/* toolbar change height. With an alert banner the deck moves down: +25px.              */
 /*   item / wish list (create form in the toolbar): top 375px -> 406px                  */
 /*   riven / syndicate (no create form):            top 351px -> 382px                  */
 /* ------------------------------------------------------------------ */
@@ -329,11 +342,12 @@
   --mantine-datatable-pagination-active-text-color-dark: var(--kf-accent);
 
   &.alert {
-    --offset: 425px;
+    --offset: 431px;
   }
 
   & :global(.mantine-datatable-header) th {
     background: var(--kf-surface-1);
+    line-height: 20px; /* whole pixels, same as the 20px selector checkbox */
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -370,6 +384,23 @@
     background-color: var(--mantine-datatable-highlight-on-hover-color);
   }
 
+  /*
+   * Whole-pixel rows. Mantine's 1.55 line-height gives 21.7px / 24.8px lines, so rows were
+   * 39.8px tall and every button landed on a different sub-pixel (1px jitter row to row).
+   */
+  & tbody td {
+    line-height: 22px;
+  }
+
+  & tbody td :global(.mantine-Text-root) {
+    line-height: 24px;
+  }
+
+  /* An inline-flex button alone in a cell sits on the text baseline, above the row centre. */
+  & tbody td > :global(.mantine-ActionIcon-root) {
+    display: flex;
+  }
+
   /* Opaque hairline: a translucent one changes shade under the sticky selector cell. */
   & tbody tr {
     border-bottom-color: color-mix(in srgb, #fff 8%, var(--kf-surface-0));
@@ -382,7 +413,7 @@
    */
   & tr[data-color-mode="box-shadow"] td:first-child,
   & tr[data-color-mode="box-shadow"][data-selected] td:first-child::before {
-    box-shadow: inset 4px 0 0 0 var(--color);
+    box-shadow: inset 4px 0 0 0 var(--color, var(--kf-text-mute));
   }
 
   /* Mantine's own Pagination rule is unlayered and beats the datatable variables: set the face directly. */
@@ -398,7 +429,58 @@
   --offset: 382px;
 
   &.alert {
-    --offset: 401px;
+    --offset: 407px;
+  }
+}
+
+/*
+ * Narrow windows (the app minimum is 1024px). The fixed price / actions columns plus the
+ * default cell padding are wider than the table, which crushed the name column and pushed
+ * the row actions off the right edge. Tighten paddings, gaps and the two fixed columns.
+ */
+@media (max-width: 1200px) {
+  .databaseStockItems,
+  .databaseStockRivens,
+  .databaseSyndicateItems,
+  .databaseStockWishlist {
+    & th:not(:first-child),
+    & tbody td:not(:first-child) {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    & :global(.mantine-datatable-header-cell-sortable-group) {
+      gap: 6px;
+    }
+
+    & .priceCell {
+      width: 244px !important;
+      min-width: 244px !important;
+      max-width: 244px !important;
+    }
+
+    & tbody .priceCell :global(.mantine-Group-root) {
+      gap: 5px;
+    }
+
+    & tbody .priceCell > :global(.mantine-Group-root) {
+      gap: 8px;
+    }
+
+    & tbody .priceCell :global(.mantine-Button-root) {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    & .actionsCell {
+      width: 190px !important;
+      min-width: 190px !important;
+      max-width: 190px !important;
+    }
+
+    & tbody .actionsCell :global(.mantine-Group-root) {
+      gap: 4px;
+    }
   }
 }
 

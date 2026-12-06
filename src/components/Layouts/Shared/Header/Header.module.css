@@ -5,7 +5,9 @@
   align-items: center;
   gap: 16px;
   height: 100%;
-  padding-right: 14px;
+  /* The last pixel row is the header hairline: centring in the remaining 64px keeps
+     every bordered child (tags, user chip, dropdown) on whole pixels. */
+  padding: 0 14px 1px 0;
 }
 
 .header > :last-child {

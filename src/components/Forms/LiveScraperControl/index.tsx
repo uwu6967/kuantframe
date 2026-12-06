@@ -92,7 +92,7 @@ export function LiveScraperControl() {
       <Box className={`${classes.zone} ${classes.status}`}>
         <Box className={`kf-diamond ${classes.orb}`} data-running={is_running} data-lit={is_running} data-pulse={is_running} />
         <Box miw={0}>
-          <Text fw={700} lh={1.2} className={classes.title}>
+          <Text fw={700} className={classes.title}>
             {useTranslateLiveScraper("title")}
           </Text>
           <Box className={classes.message}>
