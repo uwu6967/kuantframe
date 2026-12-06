@@ -62,6 +62,8 @@
   border-radius: 0;
   background: transparent;
   overflow-x: auto;
+  /* overflow-x: auto alone makes the strip scroll 1px vertically (tabs overlap the rule). */
+  overflow-y: hidden;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -214,14 +216,14 @@
   }
 
   & :global(.mantine-TextInput-section) :global(.mantine-Divider-root) {
-    align-self: stretch;
+    align-self: center;
     height: 20px;
   }
 
   /* A control nested in the action cluster (the period picker): an inset segment. */
   & :global(.mantine-TextInput-section) :global(.mantine-DatePickerInput-input) {
-    height: 26px;
-    min-height: 26px;
+    height: 22px;
+    min-height: 22px;
     padding: 0 9px;
     overflow: hidden;
     border-color: var(--kf-line-strong);
@@ -229,7 +231,7 @@
     font-family: var(--kf-font-num);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-    line-height: 24px;
+    line-height: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--kf-text);
@@ -283,7 +285,7 @@
 
   & :global(.mantine-InputWrapper-description) {
     font-size: 11px;
-    line-height: 1.3;
+    line-height: 14px;
   }
 
   /* Helper text goes under its control, so every control in the drawer starts on one line. */
@@ -379,7 +381,7 @@
   & p {
     font-size: 11px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--kf-text-dim);
@@ -387,8 +389,8 @@
   }
 
   & [data-color-mode="bg"] {
-    width: 7px !important;
-    height: 7px !important;
+    width: 8px !important;
+    height: 8px !important;
     border-radius: 0;
     box-shadow: 0 0 8px var(--color);
   }
@@ -436,7 +438,15 @@
   --mantine-datatable-highlight-on-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
   --mantine-datatable-selection-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
 
+  /*
+   * Rows share collapsed 1px rules: half of each rule belongs to the row above, so cell
+   * content sits 0.5px below its row's edge. A header of N + 0.5px (36px face + half a
+   * rule) puts every row's content, and the keys centred in it, on whole pixels.
+   */
   & :global(.mantine-datatable-header) th {
+    height: 36.5px;
+    padding-block: 0;
+    line-height: 18px;
     white-space: nowrap;
   }
 
@@ -452,6 +462,31 @@
 
   & tbody td {
     font-size: 13px;
+    line-height: 20px; /* whole pixels: rows (and the keys centred in them) stay on the pixel grid */
+    /* Opaque rule (as on the row): the translucent default changed shade from cell to cell on selected rows. */
+    border-bottom-color: color-mix(in srgb, #fff 8%, var(--kf-surface-0));
+  }
+
+  /* Item names (shared ItemName): the nested rank / mod-name spans bring their own 1.55 line. */
+  & tbody td p,
+  & tbody td p :global(.mantine-Text-root) {
+    line-height: 20px;
+  }
+
+  /*
+   * The selector column is pinned (sticky) but its cells have no face of their own, so
+   * the cells scrolling under it showed through the checkbox. Give it the row's face.
+   */
+  & tbody td:global(.mantine-datatable-row-selector-cell) {
+    background-color: var(--kf-surface-0);
+  }
+
+  & :global(.mantine-datatable-table[data-striped]) tbody tr:nth-of-type(odd) td:global(.mantine-datatable-row-selector-cell) {
+    background-color: var(--mantine-datatable-striped-color);
+  }
+
+  & :global(.mantine-datatable-table[data-highlight-on-hover]) tbody tr:hover td:global(.mantine-datatable-row-selector-cell) {
+    background-color: var(--mantine-datatable-highlight-on-hover-color);
   }
 
   & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control),
@@ -718,6 +753,7 @@
     margin-bottom: 5px;
     font-size: 11px;
     font-weight: 700;
+    line-height: 16px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--kf-text-mute);
@@ -753,6 +789,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 600;
+  line-height: 17px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -801,6 +838,11 @@
 
   .reportGrid > .reportCard {
     grid-column: 1 / -1;
+  }
+
+  /* The ranked lists sit on an auto row here: without a height their body collapses to 0. */
+  .reportGrid > .panel:not(.reportCard) {
+    height: 250px;
   }
 
   .split {

@@ -121,13 +121,13 @@
 .accountName {
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 18px;
   color: var(--kf-text);
 }
 
 .accountMail {
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 16px;
   color: var(--kf-text-mute);
 }
 
@@ -229,6 +229,7 @@
 .railName {
   font-size: 14px;
   font-weight: 700;
+  line-height: 22px; /* whole-pixel lines: the rail keys below start on the pixel grid */
   letter-spacing: 0.04em;
   color: var(--kf-gold-hi);
 }
@@ -462,17 +463,23 @@
   color: var(--tone, var(--kf-gold));
 }
 
-@media (max-width: 1180px) {
-  .rail {
-    width: 176px;
-  }
-
+/*
+ * Three columns only fit a wide window: at 1280px the list titles were cut off, the names
+ * wrapped under their ranks and the category ledger lost its last column.
+ */
+@media (max-width: 1500px) {
   .reportRow[data-layout="lists"] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .reportRow[data-layout="lists"] > div:last-child {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1180px) {
+  .rail {
+    width: 176px;
   }
 }
 

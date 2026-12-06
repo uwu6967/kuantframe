@@ -62,7 +62,7 @@ export function SelectRivenWeapon({ value, onChange, description }: SelectRivenW
         data={items}
         searchKeys={["label"]}
         limit={10}
-        maxDropdownHeight={400}
+        maxDropdownHeight="min(400px, 45vh)"
         value={value}
         onItemSelect={(item) => {
           if (!item) return;

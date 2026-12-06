@@ -150,11 +150,12 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
                 color={isEditing ? "blue.7" : "green.7"}
                 onClick={() => {}}
                 actionProps={{
+                  size: 36,
                   type: "submit",
                   disabled: disabled || form.values.wfm_url.length <= 0,
                 }}
               />
-              {isEditing && onCancel && <ActionWithTooltip tooltip={useTranslateButtons("cancel.tooltip")} icon={faBan} color="gray.5" onClick={onCancel} />}
+              {isEditing && onCancel && <ActionWithTooltip tooltip={useTranslateButtons("cancel.tooltip")} icon={faBan} color="gray.5" actionProps={{ size: 36 }} onClick={onCancel} />}
             </Group>
           </Box>
         </Box>

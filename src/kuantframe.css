@@ -620,7 +620,30 @@
   box-shadow: inset 0 -2px 0 var(--sc-color, var(--kf-accent));
 }
 
+/* Same outer height as an input / button of the same size (30 / 36 / 42 / 50 / 60). */
+.mantine-SegmentedControl-root {
+  --kf-sc-h: 36px;
+}
+
+.mantine-SegmentedControl-root:where([data-size="xs"]) {
+  --kf-sc-h: 30px;
+}
+
+.mantine-SegmentedControl-root:where([data-size="md"]) {
+  --kf-sc-h: 42px;
+}
+
+.mantine-SegmentedControl-root:where([data-size="lg"]) {
+  --kf-sc-h: 50px;
+}
+
+.mantine-SegmentedControl-root:where([data-size="xl"]) {
+  --kf-sc-h: 60px;
+}
+
 .mantine-SegmentedControl-label {
+  padding-block: 0;
+  line-height: calc(var(--kf-sc-h) - 8px);
   font-size: calc(var(--sc-font-size) - 2px);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -675,6 +698,60 @@
     background-color var(--kf-dur-fast) var(--kf-ease),
     border-color var(--kf-dur-fast) var(--kf-ease),
     color var(--kf-dur-fast) var(--kf-ease);
+}
+
+/*
+ * Button.Group / ActionIcon.Group: Mantine splits the seam into two half-width borders,
+ * which round up to 1px each (a 2px seam next to 1px outer edges). One full border per seam.
+ */
+.mantine-ButtonGroup-group[data-orientation="horizontal"] > .mantine-Button-root:not(:only-child):first-child {
+  border-inline-end-width: var(--button-border-width);
+}
+
+.mantine-ButtonGroup-group[data-orientation="horizontal"] > .mantine-Button-root:not(:only-child):not(:first-child):not(:last-child) {
+  border-inline-width: 0 var(--button-border-width);
+}
+
+.mantine-ButtonGroup-group[data-orientation="horizontal"] > .mantine-Button-root:not(:only-child):last-child {
+  border-inline-start-width: 0;
+}
+
+.mantine-ButtonGroup-group[data-orientation="vertical"] > .mantine-Button-root:not(:only-child):first-child {
+  border-bottom-width: var(--button-border-width);
+}
+
+.mantine-ButtonGroup-group[data-orientation="vertical"] > .mantine-Button-root:not(:only-child):not(:first-child):not(:last-child) {
+  border-top-width: 0;
+  border-bottom-width: var(--button-border-width);
+}
+
+.mantine-ButtonGroup-group[data-orientation="vertical"] > .mantine-Button-root:not(:only-child):last-child {
+  border-top-width: 0;
+}
+
+.mantine-ActionIconGroup-group[data-orientation="horizontal"] > .mantine-ActionIcon-root:not(:only-child):first-child {
+  border-inline-end-width: var(--ai-border-width);
+}
+
+.mantine-ActionIconGroup-group[data-orientation="horizontal"] > .mantine-ActionIcon-root:not(:only-child):not(:first-child):not(:last-child) {
+  border-inline-width: 0 var(--ai-border-width);
+}
+
+.mantine-ActionIconGroup-group[data-orientation="horizontal"] > .mantine-ActionIcon-root:not(:only-child):last-child {
+  border-inline-start-width: 0;
+}
+
+.mantine-ActionIconGroup-group[data-orientation="vertical"] > .mantine-ActionIcon-root:not(:only-child):first-child {
+  border-bottom-width: var(--ai-border-width);
+}
+
+.mantine-ActionIconGroup-group[data-orientation="vertical"] > .mantine-ActionIcon-root:not(:only-child):not(:first-child):not(:last-child) {
+  border-top-width: 0;
+  border-bottom-width: var(--ai-border-width);
+}
+
+.mantine-ActionIconGroup-group[data-orientation="vertical"] > .mantine-ActionIcon-root:not(:only-child):last-child {
+  border-top-width: 0;
 }
 
 .mantine-Badge-root {

@@ -13,7 +13,8 @@
 .head {
   flex: none;
   gap: 12px;
-  min-height: 48px;
+  /* 48px + the 1px hairline below: the 30px keys centre on whole pixels. */
+  min-height: 49px;
 }
 
 .identity {

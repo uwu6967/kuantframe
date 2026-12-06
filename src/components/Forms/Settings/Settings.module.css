@@ -15,6 +15,21 @@
   border-radius: var(--kf-radius);
 }
 
+/*
+ * Whole-pixel modal box. Mantine insets the modal by 5vw / 5dvh and the shell is 85vh
+ * tall, which lands every hairline of the console on a fraction of a pixel at most
+ * window sizes (uneven 1px borders, blurry icons). Round the insets and the height.
+ */
+@supports (width: round(1.5px, 1px)) {
+  :global(.mantine-Modal-root):has(.shell) {
+    --modal-x-offset: round(5vw, 1px) !important;
+  }
+
+  .shell {
+    height: calc(100vh - 2 * round(7.5vh, 1px)) !important;
+  }
+}
+
 .shell {
   display: grid;
   grid-template-columns: var(--kf-rail-w) minmax(0, 1fr);
@@ -324,8 +339,11 @@
   transition: border-color var(--kf-dur-fast) var(--kf-ease);
 }
 
+/* 2px gold bar = the 1px border recoloured + 1px inset, so opening an item never
+   moves its label or fields sideways. */
 .shell :global(.mantine-Accordion-item[data-active]) {
-  border-left: 2px solid var(--kf-gold);
+  border-left-color: var(--kf-gold);
+  box-shadow: inset 1px 0 0 var(--kf-gold);
 }
 
 .shell :global(.mantine-Accordion-control) {
@@ -377,15 +395,28 @@
   box-shadow: 0 0 0 1px var(--kf-gold-line);
 }
 
+/* Whole-pixel line boxes keep the fields under them on the pixel grid (an inline-block
+   label would sit in a 24.8px line box and push its field to a fraction). */
 .shell :global(.mantine-InputWrapper-label) {
+  display: block;
+  width: fit-content;
+  margin-bottom: 2px;
   font-size: 13px;
   font-weight: 600;
+  line-height: 20px;
   color: var(--kf-text);
 }
 
 .shell :global(.mantine-InputWrapper-description) {
   font-size: 12px;
+  line-height: 16px;
   color: var(--kf-text-mute);
+}
+
+/* A help icon sits at the same distance from the edge in number and text inputs
+   (the number input reserves a narrower slot, meant for its stepper). */
+.shell :global(.mantine-NumberInput-section[data-position="right"]):not(:has(:global(.mantine-NumberInput-controls))) {
+  width: calc(var(--input-height) - 2px);
 }
 
 /* Checkbox: square, gold when set. */

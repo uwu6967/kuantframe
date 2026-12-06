@@ -52,6 +52,19 @@
   min-width: 0;
 }
 
+/*
+ * Once an operation is picked the typing field no longer reserves 100px for its
+ * placeholder: two pills otherwise pushed it onto a second line and made the box
+ * taller than the other fields of the row.
+ */
+.operations :global(.mantine-Pill-root) ~ :global(.mantine-PillsInputField-field) {
+  min-width: 24px;
+}
+
+.operations :global(.mantine-Pill-root) ~ :global(.mantine-PillsInputField-field)::placeholder {
+  color: transparent;
+}
+
 .actions {
   flex: none;
   height: 36px;

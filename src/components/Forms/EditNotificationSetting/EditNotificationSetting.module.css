@@ -25,6 +25,17 @@
   white-space: nowrap;
 }
 
+/* Three keys need ~730px; the settings pane is the window minus 428px. Tighten the
+   keys before they would wrap onto a second row. */
+@media (max-width: 1180px) {
+  .channel {
+    gap: 6px;
+    padding: 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+}
+
 /* The accent is overridden on the strip, so the active recipe is written out here. */
 .channel[data-active="true"],
 .channel[data-active="true"]:hover {

@@ -152,7 +152,8 @@
   margin-bottom: 5px;
   font-size: 11px;
   font-weight: 700;
-  line-height: 1.2;
+  /* Whole pixels: a fractional label height shifts every control below it off the pixel grid. */
+  line-height: 14px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--kf-text-mute);
@@ -308,6 +309,11 @@
   color: var(--kf-profit);
 }
 
+/* Keeps the name readable when the wide riven book scrolls sideways at the minimum window. */
+.nameCell {
+  min-width: 150px;
+}
+
 /* ItemName and TimerStamp are shared and set their size inline. */
 .nameCell :global(.mantine-Text-root) {
   font-size: 14px !important;
@@ -324,10 +330,39 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  /* Room for two tags on one line, so rows keep one height (more tags still wrap). */
+  min-width: 112px;
+}
+
+/* The riven book has three more columns: its tags column stays as narrow as it can. */
+.panel[data-group="riven"] .tags {
+  min-width: 0;
 }
 
 .tag {
   color: var(--kf-text-dim);
+}
+
+/*
+ * Narrow window (the riven book has three extra columns): tighter cells and two-line
+ * captions so the tags / actions columns stay reachable.
+ */
+@media (max-width: 1180px) {
+  .panel[data-group="riven"] .table th,
+  .panel[data-group="riven"] .table td {
+    padding-inline: 6px;
+  }
+
+  .panel[data-group="riven"] .table :global(.mantine-datatable-header-cell-sortable-text) {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  /* 116px: the book's minimum content width must stay under the 920px viewport of a
+     1024px window, or a 1px sideways scrollbar appears on hover. */
+  .panel[data-group="riven"] .nameCell {
+    min-width: 116px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

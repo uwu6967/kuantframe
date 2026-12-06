@@ -59,6 +59,22 @@
   color: var(--kf-text);
 }
 
+/*
+ * Up to ~1285px the six columns are wider than the half-width panel (a sideways
+ * scrollbar, quantity cut off): tighter cells and a narrower name column first.
+ */
+@media (max-width: 1300px) {
+  .table :global(.mantine-datatable-table) :where(th, td) {
+    padding-inline: 7px;
+  }
+
+  .nameColumn {
+    width: 124px;
+    min-width: 124px;
+    max-width: 124px;
+  }
+}
+
 /* Half-width on a small window: tighter cells and a two-line "profit margin" caption. */
 @media (max-width: 1180px) {
   .table :global(.mantine-datatable-table) :where(th, td) {

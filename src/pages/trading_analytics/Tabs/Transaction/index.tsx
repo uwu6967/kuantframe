@@ -167,7 +167,7 @@ export const TransactionPanel = ({ isActive }: TransactionPanelProps = {}) => {
             }
             rightSectionWidth={35 * 5}
             rightSection={
-              <Group gap={3}>
+              <Group gap={5}>
                 <ActionWithTooltip
                   tooltip={useTranslateButtons("export_transactions_tooltip")}
                   icon={faDownload}

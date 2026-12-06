@@ -3,3 +3,12 @@
   font-size: 0.875rem;
   color: var(--kf-text-mute);
 }
+
+/* Range arrow: as tall as the inputs it sits between (the row is bottom-aligned, so the
+   label / description above the lower bound never pushes the pair out of line). */
+.separator {
+  display: inline-flex;
+  align-items: center;
+  height: var(--input-height-sm, 36px);
+  color: var(--kf-text-mute);
+}

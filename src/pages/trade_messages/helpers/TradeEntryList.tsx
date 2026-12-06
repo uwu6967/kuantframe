@@ -106,7 +106,7 @@ export const TradeEntryList = ({
   };
 
   return (
-    <Box className={classes.panel}>
+    <Box className={classes.panel} data-group={group}>
       <Box className={`kf-panel ${classes.toolbar}`} data-kf-quiet>
         <Box className={classes.create}>
           {createComponent}

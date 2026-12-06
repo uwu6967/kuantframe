@@ -126,6 +126,7 @@ export function PromptModal({ context, id, innerProps }: ContextModalProps<Promp
           }}
           cancelLabel={cancelLabel || i18next.t("components.modals.base.buttons.cancel")}
           confirmLabel={confirmLabel || i18next.t("components.modals.base.buttons.confirm")}
+          px={0}
         />
       </FocusTrap>
     </Container>

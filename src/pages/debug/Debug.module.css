@@ -146,11 +146,17 @@
   min-width: 0;
 }
 
+/* Whole-pixel caption line (11px x 1.2 = 13.2px pushed every control 0.2px off the grid). */
+.toolbar .entryForm :global(.mantine-InputWrapper-label) {
+  line-height: 14px;
+}
+
 /*
- * Minimum window: the entry form takes the full row (item + numbers, then operations)
- * and the fake orders key sits at the end of the operations row.
+ * Until the whole form fits on one line next to the fake orders key (about 1660px), the
+ * entry form takes the full row (item + numbers, then operations) and the fake orders key
+ * sits at the end of the operations row. In between, the fields wrapped 5 + 2.
  */
-@media (max-width: 1200px) {
+@media (max-width: 1660px) {
   .toolbar[data-wrap] {
     position: relative;
   }
@@ -171,7 +177,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: var(--kf-control-h);
+  height: 36px; /* the entry form's inputs are 36px: same box, same baseline */
   padding: 0 12px;
 
   & :global(.mantine-Checkbox-label) {
@@ -196,6 +202,24 @@
   background-color: var(--kf-surface-0);
 }
 
+/*
+ * Rows share collapsed 1px rules (half a rule belongs to the row above), so cell content
+ * sits 0.5px under its row's edge: a 32px header face + half a rule and whole-pixel text
+ * lines keep the row keys on the pixel grid (they were 31.55px / 37.69px).
+ */
+.table,
+.stateTable {
+  & :global(.mantine-datatable-header) th {
+    height: 32.5px;
+    padding-block: 0;
+    line-height: 18px;
+  }
+
+  & tbody td {
+    line-height: 20px;
+  }
+}
+
 .num {
   font-family: var(--kf-font-num);
   font-variant-numeric: tabular-nums;
@@ -206,7 +230,7 @@
 .mono {
   font-family: var(--kf-font-num);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 18px;
   color: var(--kf-text-dim);
   word-break: break-word;
 }
@@ -316,6 +340,11 @@
   border: 1px solid var(--kf-line);
   border-radius: var(--kf-radius);
   background-color: var(--kf-surface-0);
+}
+
+/* An empty dump has no rows to give the table a height: leave room for the "No records" state. */
+.stateTable:has(:global(.mantine-datatable-empty-state[data-active])) {
+  min-height: 150px;
 }
 
 /* Operation chips: the LED carries the book colour. */

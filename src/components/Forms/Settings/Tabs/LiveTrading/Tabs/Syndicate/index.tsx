@@ -13,6 +13,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { Operator, OperatorType, type FieldFilter } from "@utils/filter.helper";
 import { useState } from "react";
+import sub from "../../../../SettingsSub.module.css";
 
 enum ViewMode {
   General = "general",
@@ -187,7 +188,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
         </Stack>
       )}
       {viewMode == ViewMode.Syndicates && (
-        <Stack>
+        <Stack className={sub.editorPick} data-editor="syndicates">
           <GenericItemList
             idAccessor="unique_name"
             searchable
@@ -261,7 +262,7 @@ export const SyndicatePanel = ({ form, setHideTab, setHideButtons }: SyndicatePa
               {
                 accessor: "actions",
                 title: useTranslateCommon("datatable_columns.actions.title"),
-                width: 75,
+                width: 96,
                 render: (item) => (
                   <Group gap={5}>
                     <ActionWithTooltip

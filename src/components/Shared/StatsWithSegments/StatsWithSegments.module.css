@@ -14,6 +14,10 @@
 }
 
 .stat {
+  /* Cells of one grid row stretch to the tallest: keep every readout sitting on its rule. */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border-bottom: rem(2px) solid;
   padding-bottom: rem(5px);
 }

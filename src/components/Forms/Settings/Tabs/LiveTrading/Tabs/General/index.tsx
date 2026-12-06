@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FieldFilter, Operator, OperatorType } from "@utils/filter.helper";
 import { DataTable } from "mantine-datatable";
 import { useEffect, useState } from "react";
+import sub from "../../../../SettingsSub.module.css";
 export type GeneralPanelProps = {
   form: UseFormReturnType<TauriTypes.Settings>;
   setHideTab?: (value: boolean) => void;
@@ -230,7 +231,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
         </Box>
       )}
       {viewMode == ViewMode.Blacklist && (
-        <Stack>
+        <Stack className={sub.editorPick} data-editor="blacklist">
           <SelectMultipleItems<BlackList>
             leftTitle={useTranslateBlacklist("available_items_label")}
             rightTitle={useTranslateBlacklist("selected_items_label")}
@@ -347,7 +348,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
         </Stack>
       )}
       {viewMode == ViewMode.BuyList && (
-        <Stack>
+        <Stack className={sub.editorPick}>
           <CreateItemForm
             idField="wfm_id"
             hide_sub_type
@@ -361,7 +362,7 @@ export const GeneralPanel = ({ form, setHideTab, setHideButtons }: GeneralPanelP
             }}
           />
           <DataTable
-            height={"60vh"}
+            height={"max(220px, calc(85vh - 273px))"}
             withColumnBorders
             withTableBorder
             striped

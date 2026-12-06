@@ -162,6 +162,18 @@
   line-height: 18px;
   text-wrap: balance; /* a wrapped breakdown splits evenly instead of orphaning its last figure */
   color: var(--kf-text-mute) !important;
+  /* The sentence may only wrap after a figure (see ::after below): a caption or the trade
+     icon is never left alone at a line end without its number. */
+  white-space: nowrap;
+}
+
+.tileFoot > :global(.mantine-Text-root) :global(.mantine-Text-root) {
+  white-space: normal; /* a long item name may still wrap */
+}
+
+.tileFoot > :global(.mantine-Text-root) :global(.mantine-Text-root):not(:last-of-type)::after {
+  content: "\200B"; /* zero-width break opportunity after each figure */
+  white-space: normal;
 }
 
 .tileFoot > :global(.mantine-Text-root) :global(.mantine-Text-root) {

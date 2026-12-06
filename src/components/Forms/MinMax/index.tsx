@@ -25,7 +25,7 @@ export function MinMax({ value, label, description, minAllowed, maxAllowed, onCh
     onChange(minMax);
   }, [minMax]);
   return (
-    <Group gap={"sm"}>
+    <Group gap={"sm"} align="flex-end">
       <NumberInput
         value={minMax.min}
         w={"100px"}
@@ -39,9 +39,10 @@ export function MinMax({ value, label, description, minAllowed, maxAllowed, onCh
         description={description}
         placeholder="0"
       />
-      <FontAwesomeIcon icon={faLeftRight} size="sm" style={{ marginTop: 23, color: "var(--kf-text-mute)" }} />
+      <span className={styles.separator}>
+        <FontAwesomeIcon icon={faLeftRight} size="sm" />
+      </span>
       <NumberInput
-        mt={23}
         w={"100px"}
         value={minMax.max}
         min={minAllowed}

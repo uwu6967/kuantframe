@@ -472,10 +472,18 @@
       padding-right: 6px;
     }
 
+    /*
+     * 10px on the right, not 6: the table's overlay scrollbar (12px, shown on hover) sat on
+     * top of the last action key. 194 = 7 keys (cooldown shown) + 6 gaps + 6 + 10 padding.
+     */
+    & tbody td:last-child {
+      padding-right: 10px;
+    }
+
     & .actionsCell {
-      width: 190px !important;
-      min-width: 190px !important;
-      max-width: 190px !important;
+      width: 194px !important;
+      min-width: 194px !important;
+      max-width: 194px !important;
     }
 
     & tbody .actionsCell :global(.mantine-Group-root) {

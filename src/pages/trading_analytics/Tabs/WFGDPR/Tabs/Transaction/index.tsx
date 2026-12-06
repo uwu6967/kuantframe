@@ -84,7 +84,7 @@ export const TransactionPanel = ({ value }: TransactionPanelProps) => {
         onSearchChange={(query) => setQueryData((prev) => ({ ...prev, query }))}
         rightSectionWidth={35 * 1}
         rightSection={
-          <Group gap={3}>
+          <Group gap={5}>
             <ActionWithTooltip
               tooltip={useTranslateButtons("show_financial_report_tooltip")}
               color={showReport ? "blue" : "gray"}

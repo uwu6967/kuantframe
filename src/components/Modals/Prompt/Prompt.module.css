@@ -33,9 +33,9 @@
   color: var(--kf-text);
 }
 
-/* Confirm: the gold chamfered primary (stays gold while loading). */
+/* Confirm: the gold primary (stays gold while loading). Same corners as Cancel. */
 .root :global(.mantine-Button-root):where([type="submit"]) {
-  border-radius: 0;
+  border-radius: var(--kf-radius, 2px);
 }
 
 .root :global(.mantine-Button-root):where([type="submit"]):where(:not(:disabled:not([data-loading]), [data-disabled]:not([data-loading]))) {

@@ -31,6 +31,7 @@ export const HttpServerPanel = ({ form }: HttpServerPanelProps) => {
             {...form.getInputProps(getFieldPath("host"))}
           />
           <NumberInput
+            mt="md"
             label={useTranslateFormFields("port.label")}
             min={0}
             max={65535}

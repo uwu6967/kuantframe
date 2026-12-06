@@ -9,6 +9,7 @@ import { Box, Button, Divider, Group, Image, NumberInput, Stack, Text } from "@m
 import { UseFormReturnType } from "@mantine/form";
 import { DataTable } from "mantine-datatable";
 import { useEffect, useState } from "react";
+import sub from "../../../../SettingsSub.module.css";
 
 enum Mode {
   None = "none",
@@ -72,10 +73,10 @@ export const DashboardPanel = ({ form, setHideTab, setHideButtons }: DashboardPa
         </Stack>
       )}
       {mode === Mode.EditCategories && (
-        <Box>
+        <Box className={sub.editorTable}>
           <SearchField value={""} onChange={(value) => form.setFieldValue("search", value)} onCreate={() => setMode(Mode.CreateOrUpdate)} />
           <DataTable
-            height={"65vh"}
+            height={"max(220px, calc(85vh - 269px))"}
             withColumnBorders
             striped
             idAccessor={"name"}

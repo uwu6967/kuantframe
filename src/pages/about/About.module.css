@@ -22,7 +22,7 @@
   display: grid;
   flex: none;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px; /* same as the row gap; (980 - 3 * 16) / 4 is a whole pixel, 14px gave x.5px cards */
   width: 100%;
   max-width: 980px;
 }
@@ -179,6 +179,10 @@
   .page {
     gap: 12px;
     padding: 14px 20px;
+  }
+
+  .links {
+    gap: 14px; /* whole-pixel cards at the 1024px minimum window */
   }
 
   .card {

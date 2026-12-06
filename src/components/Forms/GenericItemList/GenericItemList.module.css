@@ -1,11 +1,34 @@
-/* Paged pick list: the table takes a fixed share of the viewport and scrolls inside. */
+/* Paged pick list: the table takes a fixed share of the viewport and scrolls inside.
+   A host can fit it to its own pane with --kf-picklist-h / --kf-picklist-filter-h. */
 .datatable {
-  height: 60vh;
+  height: var(--kf-picklist-h, 60vh);
   border-radius: var(--kf-radius);
   background: var(--kf-surface-0);
+  container-type: inline-size;
 
   &[data-filter="true"] {
-    height: 42.6vh;
+    height: var(--kf-picklist-filter-h, 42.6vh);
+  }
+
+  /* Pager: every part stays on one line; in a narrow list (two lists side by side)
+     the "records per page" caption goes and the parts wrap as whole units. */
+  & :global(.mantine-datatable-pagination) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  & :global(.mantine-datatable-pagination-text) {
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-datatable-pagination) :global(.mantine-Group-root) {
+    flex-wrap: nowrap;
+  }
+
+  @container (max-width: 520px) {
+    & :global(.mantine-datatable-pagination) > :global(.mantine-Group-root) > :global(.mantine-Text-root) {
+      display: none;
+    }
   }
 
   /* Rows add / remove the item on click. */

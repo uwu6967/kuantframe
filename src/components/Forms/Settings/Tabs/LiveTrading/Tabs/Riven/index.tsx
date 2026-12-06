@@ -3,6 +3,7 @@ import { TauriTypes } from "$types";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { UseFormReturnType } from "@mantine/form";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
+import sub from "../../../../SettingsSub.module.css";
 
 export type RivenPanelProps = {
   form: UseFormReturnType<TauriTypes.Settings>;
@@ -57,6 +58,7 @@ export const RivenPanel = ({ form }: RivenPanelProps) => {
           {...form.getInputProps(getFieldPath("general.update_interval"))}
         />
         <Switch
+          className={sub.fieldSwitch}
           label={
             <Group gap={4}>
               {useTranslateFormFields("use_predict.label")}

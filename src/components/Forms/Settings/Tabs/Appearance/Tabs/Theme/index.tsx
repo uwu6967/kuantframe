@@ -28,7 +28,7 @@ export const ThemePanel = ({}: ThemePanelProps) => {
           {useTranslateEditor("get_more_out_of_themes")}
         </Text>
       </Group>
-      <Flex p={"md"} gap="sm" justify="flex-start" align="flex-start" direction="row" wrap="wrap">
+      <Flex py={"md"} gap="sm" justify="flex-start" align="flex-start" direction="row" wrap="wrap">
         {BUNDLED_THEMES.map((theme) => (
           <ThemePreview
             key={theme.name}

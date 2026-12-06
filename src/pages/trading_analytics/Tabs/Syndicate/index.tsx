@@ -74,7 +74,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
             onChange={(text) => queryData.setFieldValue("query", text)}
             rightSectionWidth={35 * 3}
             rightSection={
-              <Group gap={3}>
+              <Group gap={5}>
                 <ActionWithTooltip
                   tooltip={useTranslateTabItem("export_json_tooltip")}
                   icon={faDownload}

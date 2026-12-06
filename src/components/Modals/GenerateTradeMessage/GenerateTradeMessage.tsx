@@ -322,7 +322,7 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
             }}
             data={settings?.generate_trade_message.templates.map((template) => ({ label: template.name, value: template.name })) || []}
             rightSectionPointerEvents="inherit"
-            rightSectionWidth={35 * 3}
+            rightSectionWidth={3 * 22 + 2 * 3 + 2 * 7}
             rightSection={
               <Group gap={3}>
                 <ActionWithTooltip

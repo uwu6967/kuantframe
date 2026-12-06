@@ -83,7 +83,7 @@ export function SelectTradableItem({ hideSubType, value, onChange, description }
         limit={10}
         searchKeys={["label"]}
         nothingFoundMessage={useTranslate("messages.nothing_found")}
-        maxDropdownHeight={400}
+        maxDropdownHeight="min(400px, 45vh)"
         value={value}
         onItemSelect={(item) => {
           if (!item) return;

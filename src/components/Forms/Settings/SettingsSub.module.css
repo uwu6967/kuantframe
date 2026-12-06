@@ -119,3 +119,33 @@
   --kf-frame: var(--kf-danger);
   border-color: color-mix(in srgb, var(--kf-danger) 25%, transparent);
 }
+
+/* A lone switch in a row of labelled fields: as tall as an input and bottom aligned,
+   so it centres on the inputs instead of on label + input. */
+.fieldSwitch {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+/*
+ * Nested editors (blacklist, buy list, syndicates): the list is sized so the whole
+ * editor, "go back" included, fits the pane without a second scrollbar. The pane is
+ * the shell height minus the header; the constants are the fixed chrome around a list.
+ */
+.editorPick {
+  --kf-editor-pane: calc(85vh - 1px);
+  --kf-picklist-h: max(220px, calc(var(--kf-editor-pane) - 268px));
+  --kf-picklist-filter-h: max(180px, calc(var(--kf-editor-pane) - 268px - 157px));
+}
+
+.editorPick[data-editor="blacklist"] {
+  --kf-picklist-h: max(220px, calc(var(--kf-editor-pane) - 312px));
+  --kf-picklist-filter-h: max(180px, calc(var(--kf-editor-pane) - 312px - 157px));
+}
+
+/* Categories editor: the table follows the search field at the pick list distance. */
+.editorTable :global(.mantine-datatable) {
+  margin-top: var(--mantine-spacing-sm);
+}
