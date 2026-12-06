@@ -25,7 +25,7 @@ export function UpdateTradeEntry({ values, onUpdate }: UpdateTradeEntryProps) {
   });
 
   // An entry without tags stores "": do not turn that into one empty pill.
-  const formValue = (data ? { ...data, tags: data?.tags?.split(",").filter((tag) => tag.trim() !== "") } : {}) as TauriTypes.UpdateTradeEntry;
+  const formValue = (data ? { ...data, tags: data?.tags?.split(",") } : {}) as TauriTypes.UpdateTradeEntry;
 
   return (
     <Box className={classes.root}>

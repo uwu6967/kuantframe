@@ -29,7 +29,7 @@ type Fact = {
 };
 
 /** Marks an interpolated value so the fact line can set it in the numeric face. */
-const num = (value: string | number) => `<v>${value}</v>`;
+const num = (value: string | number | null | undefined) => (value == null ? "" : `<v>${value}</v>`);
 
 export function OverviewTab({ value }: OverviewTabProps) {
   // Translate general
