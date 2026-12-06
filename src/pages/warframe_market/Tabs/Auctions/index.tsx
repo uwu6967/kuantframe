@@ -165,12 +165,17 @@ export const AuctionPanel = ({ isActive }: AuctionPanelProps) => {
               <PreviewCard
                 key={i}
                 value={auction}
-                headerLeft={{
-                  className: classes.name,
-                  truncate: "end",
-                  i18nKey: "components.riven_preview.riven_name",
-                  values: { name: auction.properties.name, mod_name: upperFirst(auction.item.name) },
-                }}
+                headerLeft={
+                  <Box className={classes.nameWrap} title={`${auction.properties.name} ${upperFirst(auction.item.name)}`}>
+                    <TextTranslate
+                      className={classes.name}
+                      data-static
+                      truncate="end"
+                      i18nKey="components.riven_preview.riven_name"
+                      values={{ name: auction.properties.name, mod_name: upperFirst(auction.item.name) }}
+                    />
+                  </Box>
+                }
                 headerRight={{
                   className: `${classes.readout} ${classes.price}`,
                   i18nKey: useTranslateTabOrder("auction_card.header_right", undefined, true),

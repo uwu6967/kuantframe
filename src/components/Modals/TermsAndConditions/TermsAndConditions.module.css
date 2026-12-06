@@ -1,3 +1,169 @@
+/*
+ * Terms of service: the document scrolls in its own well, the decision stays in view.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.document {
+  padding: 14px 4px 14px 16px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+}
+
+/* Focus shows on the frame of the well, not as a ring inside it. */
+.document :global(.mantine-ScrollArea-viewport):focus-visible {
+  outline: none;
+}
+
+.document:focus-within {
+  border-color: var(--kf-gold-line-strong);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* The document (tiptap, read only): terminal typography instead of the editor chrome. */
 .editor {
-  border: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.editor :global(.mantine-RichTextEditor-content) {
+  border-radius: 0;
+  background: transparent;
+  color: var(--kf-text-dim);
+}
+
+.editor :global(.ProseMirror) {
+  padding: 2px 14px 2px 2px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.editor :global(.ProseMirror) > :first-child {
+  margin-top: 0;
+}
+
+.editor :global(.ProseMirror) > :last-child {
+  margin-bottom: 0;
+}
+
+.editor :global(.ProseMirror) :where(h1, h2, h3, h4, h5, h6) {
+  margin: 22px 0 8px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.editor :global(.ProseMirror) :where(h1) {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--kf-line);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: var(--kf-text);
+}
+
+.editor :global(.ProseMirror) :where(h2) {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+.editor :global(.ProseMirror) :where(h3, h4, h5, h6) {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-text);
+}
+
+.editor :global(.ProseMirror) :where(p) {
+  margin: 0 0 10px;
+}
+
+.editor :global(.ProseMirror) :where(strong) {
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.editor :global(.ProseMirror) :where(a) {
+  color: var(--kf-gold);
+  text-decoration: underline;
+  text-decoration-color: var(--kf-gold-line-strong);
+  text-underline-offset: 3px;
+}
+
+.editor :global(.ProseMirror) :where(a):hover {
+  color: var(--kf-gold-hi);
+}
+
+.editor :global(.ProseMirror) :where(ul, ol) {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.editor :global(.ProseMirror) :where(li) {
+  margin: 3px 0;
+}
+
+.editor :global(.ProseMirror) :where(li) > :where(p) {
+  margin: 0;
+}
+
+.editor :global(.ProseMirror) :where(li)::marker {
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  color: var(--kf-gold);
+}
+
+.editor :global(.ProseMirror) :where(blockquote) {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--kf-surface-1);
+  box-shadow: inset 2px 0 0 var(--kf-gold);
+  font-size: inherit;
+  color: var(--kf-text);
+}
+
+.editor :global(.ProseMirror) :where(blockquote) > :where(p):last-child {
+  margin-bottom: 0;
+}
+
+.editor :global(.ProseMirror) :where(code) {
+  padding: 1px 5px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-2);
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  color: var(--kf-text);
+}
+
+.editor :global(.ProseMirror) :where(pre) {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+}
+
+.editor :global(.ProseMirror) :where(pre) :where(code) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.editor :global(.ProseMirror) :where(hr) {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--kf-line);
 }

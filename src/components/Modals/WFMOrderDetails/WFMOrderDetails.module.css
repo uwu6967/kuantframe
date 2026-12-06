@@ -1,0 +1,82 @@
+/* Warframe Market order details modal (Void Terminal). */
+.root {
+  /* Order books: buy is blue, sell is green (same as the Warframe Market page). */
+  & [data-order-type="buy"] {
+    --color: var(--kf-buy);
+  }
+
+  & [data-order-type="sell"] {
+    --color: var(--kf-sell);
+  }
+}
+
+.loading {
+  position: relative;
+  height: 50vh;
+}
+
+.head {
+  min-height: 40px;
+  padding: 0 2px 10px;
+
+  & :global(.mantine-Text-root) {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.overview {
+  padding-top: 14px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-Input-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Order type field (the data attributes land on the input itself): its text takes the book colour. */
+  & :global(.mantine-Input-input)[data-order-type] {
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color);
+  }
+}
+
+.listed {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  --kf-frame: var(--kf-gold);
+}
+
+.listedHead {
+  min-height: 38px;
+}
+
+.listedBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+}
+
+.empty {
+  flex: 1;
+}

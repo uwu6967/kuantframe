@@ -84,7 +84,12 @@
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--kf-accent) 55%, transparent));
 }
 
+/* Two lines reserved, so the icons line up when one title wraps. */
 .cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7em;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;

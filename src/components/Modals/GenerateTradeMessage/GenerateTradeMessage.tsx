@@ -2,7 +2,7 @@ import { ItemWithMeta, TauriTypes } from "$types";
 import api from "@api/index";
 import { faBook, faCopy, faPlus, faSave, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
-import { Autocomplete, Box, Divider, Grid, Group, Image, Select, Stack, Tabs, Text, TextInput, Title } from "@mantine/core";
+import { Autocomplete, Box, Group, Image, Select, Tabs, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { upperFirst } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -14,6 +14,7 @@ import { ActionWithTooltip } from "../../Shared/ActionWithTooltip";
 import { RenderMessageWithIcons, renderSelectOption } from "./helpeer";
 import { useModals } from "./modals";
 import { useMutations } from "./mutations";
+import classes from "./GenerateTradeMessage.module.css";
 const MAX_LENGTH = 180;
 
 export interface GenerateTradeMessageModalProps {
@@ -129,254 +130,269 @@ export function GenerateTradeMessageModal({ prefix, template, suffix, displaySet
   //     },
   //   });
   // };
+  const lengthLevel = messagePreview.length >= MAX_LENGTH ? "full" : messagePreview.length >= MAX_LENGTH * 0.9 ? "warn" : undefined;
   return (
-    <Box h={"75%"}>
-      <Stack>
-        <Grid>
-          <Grid.Col span={8}>
-            <Tabs defaultValue="message_settings">
-              <Tabs.List>
-                <Tabs.Tab value="message_settings">{useTranslateTitle("message_settings")}</Tabs.Tab>
-                <Tabs.Tab value="display_settings">{useTranslateTitle("display_settings")}</Tabs.Tab>
-              </Tabs.List>
-              <Tabs.Panel value="message_settings">
-                <Group grow>
-                  <TextInput
-                    label={useTranslateFields("prefix.label")}
-                    description={useTranslateFields("prefix.description")}
-                    {...form.getInputProps("prefix")}
-                  />
-                  <TextInput
-                    label={useTranslateFields("suffix.label")}
-                    description={useTranslateFields("suffix.description")}
-                    {...form.getInputProps("suffix")}
-                  />
-                  <Select
-                    searchable
-                    label={useTranslateFields("group_by.label")}
-                    description={useTranslateFields("group_by.description")}
-                    value={form.values.groupByKey}
-                    onChange={(value) => form.setFieldValue("groupByKey", value || "")}
-                    data={["none", ...availableKeys].map((key) => ({ label: upperFirst(key), value: key == "none" ? "" : key }))}
-                  />
-                </Group>
+    <Box className={classes.root}>
+      <Box className={classes.top}>
+        <Box className={`kf-panel ${classes.section}`} data-kf-quiet>
+          <Tabs defaultValue="message_settings">
+            <Tabs.List>
+              <Tabs.Tab value="message_settings">{useTranslateTitle("message_settings")}</Tabs.Tab>
+              <Tabs.Tab value="display_settings">{useTranslateTitle("display_settings")}</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="message_settings" className={classes.fields}>
+              <Group grow align="flex-start">
                 <TextInput
-                  label={useTranslateFields("template.label")}
-                  description={useTranslateFields("template.description")}
-                  placeholder={useTranslateFields("template.placeholder")}
-                  value={form.values.template}
-                  onChange={(e) => form.setFieldValue("template", e.currentTarget.value)}
+                  data-autofocus
+                  label={useTranslateFields("prefix.label")}
+                  description={useTranslateFields("prefix.description")}
+                  {...form.getInputProps("prefix")}
                 />
-              </Tabs.Panel>
-              <Tabs.Panel value="display_settings">
-                <DataTable
-                  mt={"md"}
-                  striped
-                  withColumnBorders
-                  withTableBorder
-                  withRowBorders
-                  idAccessor={"key"}
-                  height={"30vh"}
-                  records={Object.entries(form.values.displaySettings).map(([key, value]) => ({ key, ...value }))}
-                  columns={[
-                    {
-                      accessor: "key",
-                      title: useTranslate("datatable.columns.key"),
-                      footer: (
-                        <Autocomplete
-                          size="xs"
-                          placeholder={useTranslateFields("key.placeholder")}
-                          data={availableKeys}
-                          value={displayData.key}
-                          onChange={(value) => setDisplayData({ ...displayData, key: value || "" })}
-                        />
-                      ),
-                    },
-                    {
-                      accessor: "prefix",
-                      title: useTranslate("datatable.columns.prefix"),
-                      render: (row) => (
-                        <TextInput
-                          size="xs"
-                          value={row.prefix}
-                          onChange={(e) => {
-                            form.setFieldValue("displaySettings", {
-                              ...form.values.displaySettings,
-                              [row.key]: {
-                                ...form.values.displaySettings[row.key],
-                                prefix: e.currentTarget.value,
-                              },
-                            });
+                <TextInput
+                  label={useTranslateFields("suffix.label")}
+                  description={useTranslateFields("suffix.description")}
+                  {...form.getInputProps("suffix")}
+                />
+                <Select
+                  searchable
+                  label={useTranslateFields("group_by.label")}
+                  description={useTranslateFields("group_by.description")}
+                  value={form.values.groupByKey}
+                  onChange={(value) => form.setFieldValue("groupByKey", value || "")}
+                  data={["none", ...availableKeys].map((key) => ({ label: upperFirst(key), value: key == "none" ? "" : key }))}
+                />
+              </Group>
+              <TextInput
+                className={classes.mono}
+                label={useTranslateFields("template.label")}
+                description={useTranslateFields("template.description")}
+                placeholder={useTranslateFields("template.placeholder")}
+                value={form.values.template}
+                onChange={(e) => form.setFieldValue("template", e.currentTarget.value)}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="display_settings" className={classes.display}>
+              <DataTable
+                striped
+                withColumnBorders
+                withTableBorder
+                withRowBorders
+                idAccessor={"key"}
+                height={"30vh"}
+                records={Object.entries(form.values.displaySettings).map(([key, value]) => ({ key, ...value }))}
+                columns={[
+                  {
+                    accessor: "key",
+                    title: useTranslate("datatable.columns.key"),
+                    footer: (
+                      <Autocomplete
+                        size="xs"
+                        placeholder={useTranslateFields("key.placeholder")}
+                        data={availableKeys}
+                        value={displayData.key}
+                        onChange={(value) => setDisplayData({ ...displayData, key: value || "" })}
+                      />
+                    ),
+                  },
+                  {
+                    accessor: "prefix",
+                    title: useTranslate("datatable.columns.prefix"),
+                    render: (row) => (
+                      <TextInput
+                        size="xs"
+                        value={row.prefix}
+                        onChange={(e) => {
+                          form.setFieldValue("displaySettings", {
+                            ...form.values.displaySettings,
+                            [row.key]: {
+                              ...form.values.displaySettings[row.key],
+                              prefix: e.currentTarget.value,
+                            },
+                          });
+                        }}
+                      />
+                    ),
+                    footer: (
+                      <TextInput
+                        size="xs"
+                        placeholder={useTranslateFields("prefix.placeholder")}
+                        value={displayData.prefix}
+                        onChange={(e) => setDisplayData({ ...displayData, prefix: e.currentTarget.value })}
+                      />
+                    ),
+                  },
+                  {
+                    accessor: "suffix",
+                    title: useTranslate("datatable.columns.suffix"),
+                    render: (row) => (
+                      <TextInput
+                        size="xs"
+                        placeholder={useTranslateFields("suffix.placeholder")}
+                        value={row.suffix}
+                        onChange={(e) => {
+                          form.setFieldValue("displaySettings", {
+                            ...form.values.displaySettings,
+                            [row.key]: {
+                              ...form.values.displaySettings[row.key],
+                              suffix: e.currentTarget.value,
+                            },
+                          });
+                        }}
+                      />
+                    ),
+                    footer: (
+                      <TextInput
+                        size="xs"
+                        placeholder={useTranslateFields("suffix.placeholder")}
+                        value={displayData.suffix}
+                        onChange={(e) => setDisplayData({ ...displayData, suffix: e.currentTarget.value })}
+                      />
+                    ),
+                  },
+                  {
+                    accessor: "actions",
+                    title: useTranslateCommon("datatable_columns.actions.title"),
+                    width: 96,
+                    render: (row) => (
+                      <Group gap={3} justify="center">
+                        <ActionWithTooltip
+                          tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
+                          icon={faTrash}
+                          color="red"
+                          iconProps={{ size: "xs" }}
+                          actionProps={{ size: "sm" }}
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            let currentSettings = { ...form.values.displaySettings };
+                            delete currentSettings[row.key];
+                            form.setFieldValue("displaySettings", currentSettings);
                           }}
                         />
-                      ),
-                      footer: (
-                        <TextInput
-                          size="xs"
-                          placeholder={useTranslateFields("prefix.placeholder")}
-                          value={displayData.prefix}
-                          onChange={(e) => setDisplayData({ ...displayData, prefix: e.currentTarget.value })}
-                        />
-                      ),
-                    },
-                    {
-                      accessor: "suffix",
-                      title: useTranslate("datatable.columns.suffix"),
-                      render: (row) => (
-                        <TextInput
-                          size="xs"
-                          placeholder={useTranslateFields("suffix.placeholder")}
-                          value={row.suffix}
-                          onChange={(e) => {
+                      </Group>
+                    ),
+                    footer: (
+                      <Group gap={3} justify="center">
+                        <ActionWithTooltip
+                          tooltip={useTranslate("button_add_key_tooltip")}
+                          icon={faPlus}
+                          color="green.7"
+                          actionProps={{ size: "sm" }}
+                          iconProps={{ size: "xs" }}
+                          onClick={() => {
+                            if (displayData.key.trim() === "") return;
                             form.setFieldValue("displaySettings", {
                               ...form.values.displaySettings,
-                              [row.key]: {
-                                ...form.values.displaySettings[row.key],
-                                suffix: e.currentTarget.value,
-                              },
+                              [displayData.key]: { prefix: displayData.prefix, suffix: displayData.suffix, value: "" },
                             });
+                            setDisplayData({ key: "", prefix: "", suffix: "", value: "" });
                           }}
                         />
-                      ),
-                      footer: (
-                        <TextInput
-                          size="xs"
-                          placeholder={useTranslateFields("suffix.placeholder")}
-                          value={displayData.suffix}
-                          onChange={(e) => setDisplayData({ ...displayData, suffix: e.currentTarget.value })}
-                        />
-                      ),
-                    },
-                    {
-                      accessor: "actions",
-                      title: useTranslateCommon("datatable_columns.actions.title"),
-                      width: 75,
-                      render: (row) => (
-                        <Group gap={3} justify="center">
-                          <ActionWithTooltip
-                            tooltip={useTranslateCommon("datatable_columns.actions.buttons.delete_tooltip")}
-                            icon={faTrash}
-                            color="red"
-                            iconProps={{ size: "xs" }}
-                            actionProps={{ size: "sm" }}
-                            onClick={async (e) => {
-                              e.stopPropagation();
-                              let currentSettings = { ...form.values.displaySettings };
-                              delete currentSettings[row.key];
-                              form.setFieldValue("displaySettings", currentSettings);
-                            }}
-                          />
-                        </Group>
-                      ),
-                      footer: (
-                        <Group gap={3} justify="center">
-                          <ActionWithTooltip
-                            tooltip={useTranslate("button_add_key_tooltip")}
-                            icon={faPlus}
-                            color="green.7"
-                            actionProps={{ size: "sm" }}
-                            iconProps={{ size: "xs" }}
-                            onClick={() => {
-                              if (displayData.key.trim() === "") return;
-                              form.setFieldValue("displaySettings", {
-                                ...form.values.displaySettings,
-                                [displayData.key]: { prefix: displayData.prefix, suffix: displayData.suffix, value: "" },
-                              });
-                              setDisplayData({ key: "", prefix: "", suffix: "", value: "" });
-                            }}
-                          />
-                        </Group>
-                      ),
-                    },
-                  ]}
+                      </Group>
+                    ),
+                  },
+                ]}
+              />
+            </Tabs.Panel>
+          </Tabs>
+        </Box>
+        <Box className={`kf-panel ${classes.section} ${classes.side}`} data-kf-quiet>
+          <Select
+            searchable
+            allowDeselect={false}
+            label={useTranslateFields("chat_icon.label")}
+            description={useTranslateFields("chat_icon.description")}
+            value={chatIcon}
+            onChange={(value) => setChatIcon(value || "")}
+            data={chatIcons ? chatIcons.map((icon) => ({ label: icon.name, value: icon.code, img: icon.url })) : []}
+            renderOption={renderSelectOption}
+            leftSection={<Image src={chatIcons?.find((icon) => icon.code === chatIcon)?.url || ""} fit="contain" width={20} height={20} />}
+            rightSectionPointerEvents="inherit"
+            rightSection={
+              <ActionWithTooltip tooltip={useTranslate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(chatIcon)} />
+            }
+          />
+          <Select
+            searchable
+            label={useTranslateFields("load_template.label")}
+            description={useTranslateFields("load_template.description")}
+            value={selectedTemplate?.name || ""}
+            onChange={(value) => {
+              const template = settings?.generate_trade_message.templates.find((t) => t.name === value) || null;
+              setSelectedTemplate(template);
+            }}
+            data={settings?.generate_trade_message.templates.map((template) => ({ label: template.name, value: template.name })) || []}
+            rightSectionPointerEvents="inherit"
+            rightSectionWidth={35 * 3}
+            rightSection={
+              <Group gap={3}>
+                <ActionWithTooltip
+                  tooltip={useTranslate("button_delete_template_tooltip")}
+                  icon={faTrash}
+                  color="red"
+                  actionProps={{ disabled: selectedTemplate?.name === "Default" || selectedTemplate == null, size: "sm" }}
+                  iconProps={{ size: "xs" }}
+                  onClick={() => {
+                    if (!selectedTemplate || !settings) return;
+                    OpenDeleteModal(settings, selectedTemplate.name);
+                  }}
                 />
-              </Tabs.Panel>
-            </Tabs>
-          </Grid.Col>
-          <Grid.Col span={4}>
-            <Select
-              searchable
-              allowDeselect={false}
-              label={useTranslateFields("chat_icon.label")}
-              description={useTranslateFields("chat_icon.description")}
-              value={chatIcon}
-              onChange={(value) => setChatIcon(value || "")}
-              data={chatIcons ? chatIcons.map((icon) => ({ label: icon.name, value: icon.code, img: icon.url })) : []}
-              renderOption={renderSelectOption}
-              leftSection={<Image src={chatIcons?.find((icon) => icon.code === chatIcon)?.url || ""} fit="contain" width={20} height={20} />}
-              rightSectionPointerEvents="inherit"
-              rightSection={
-                <ActionWithTooltip tooltip={useTranslate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(chatIcon)} />
-              }
-            />
-            <Select
-              searchable
-              label={useTranslateFields("load_template.label")}
-              description={useTranslateFields("load_template.description")}
-              value={selectedTemplate?.name || ""}
-              onChange={(value) => {
-                const template = settings?.generate_trade_message.templates.find((t) => t.name === value) || null;
-                setSelectedTemplate(template);
-              }}
-              data={settings?.generate_trade_message.templates.map((template) => ({ label: template.name, value: template.name })) || []}
-              rightSectionPointerEvents="inherit"
-              rightSectionWidth={35 * 3}
-              rightSection={
-                <Group gap={3}>
-                  <ActionWithTooltip
-                    tooltip={useTranslate("button_delete_template_tooltip")}
-                    icon={faTrash}
-                    color="red"
-                    actionProps={{ disabled: selectedTemplate?.name === "Default" || selectedTemplate == null, size: "sm" }}
-                    iconProps={{ size: "xs" }}
-                    onClick={() => {
-                      if (!selectedTemplate || !settings) return;
-                      OpenDeleteModal(settings, selectedTemplate.name);
-                    }}
-                  />
-                  <ActionWithTooltip
-                    tooltip={useTranslate("button_load_template_tooltip")}
-                    icon={faBook}
-                    actionProps={{ disabled: selectedTemplate == null, size: "sm" }}
-                    iconProps={{ size: "xs" }}
-                    onClick={() => {
-                      if (!selectedTemplate) return;
-                      form.setValues({ ...form.values, ...selectedTemplate });
-                    }}
-                  />
-                  <ActionWithTooltip
-                    tooltip={useTranslate("button_save_template_tooltip")}
-                    icon={faSave}
-                    actionProps={{ size: "sm" }}
-                    onClick={() => {
-                      if (!settings) return;
-                      OpenSaveModal({ settings, template: form.values });
-                    }}
-                  />
-                </Group>
-              }
-            />
-          </Grid.Col>
-        </Grid>
-        <Divider />
-        <Stack gap="xs">
+                <ActionWithTooltip
+                  tooltip={useTranslate("button_load_template_tooltip")}
+                  icon={faBook}
+                  actionProps={{ disabled: selectedTemplate == null, size: "sm" }}
+                  iconProps={{ size: "xs" }}
+                  onClick={() => {
+                    if (!selectedTemplate) return;
+                    form.setValues({ ...form.values, ...selectedTemplate });
+                  }}
+                />
+                <ActionWithTooltip
+                  tooltip={useTranslate("button_save_template_tooltip")}
+                  icon={faSave}
+                  actionProps={{ size: "sm" }}
+                  onClick={() => {
+                    if (!settings) return;
+                    OpenSaveModal({ settings, template: form.values });
+                  }}
+                />
+              </Group>
+            }
+          />
+        </Box>
+      </Box>
+      <Box className={`kf-panel ${classes.output}`}>
+        <Box className={`kf-head ${classes.outputHead}`}>
+          <span className="kf-diamond" />
+          <Text className="kf-title">{useTranslateFields("message.label")}</Text>
+          <Text className={classes.length} data-level={lengthLevel}>
+            {useTranslateFields("message.length_info", { current: messagePreview.length, max: MAX_LENGTH })}
+          </Text>
+        </Box>
+        <Box className={classes.meter}>
+          <Box
+            className={classes.meterFill}
+            data-level={lengthLevel}
+            style={{ width: `${Math.min(100, (messagePreview.length / MAX_LENGTH) * 100)}%` }}
+          />
+        </Box>
+        <Box className={classes.outputBody}>
           <TextInput
             readOnly
+            className={classes.mono}
             maxLength={MAX_LENGTH}
-            label={useTranslateFields("message.label")}
+            aria-label={useTranslateFields("message.label")}
             description={useTranslateFields("message.description")}
             value={messagePreview}
             rightSection={
               <ActionWithTooltip tooltip={useTranslate("button_copy_tooltip")} icon={faCopy} onClick={() => CopyToClipboard(messagePreview)} />
             }
           />
-          <Text fw={"xs"}>{useTranslateFields("message.length_info", { current: messagePreview.length, max: MAX_LENGTH })}</Text>
-          <Box>
-            <Title order={5}>{useTranslateTitle("preview_with_icons")}</Title>
-            {RenderMessageWithIcons(messagePreview, chatIcons || [])}
+          <Box className={classes.preview}>
+            <Text className="kf-label">{useTranslateTitle("preview_with_icons")}</Text>
+            <Box className={`kf-well ${classes.previewWell}`}>{RenderMessageWithIcons(messagePreview, chatIcons || [])}</Box>
           </Box>
-        </Stack>
-      </Stack>
+        </Box>
+      </Box>
     </Box>
   );
 }

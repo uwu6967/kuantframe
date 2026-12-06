@@ -1,19 +1,25 @@
 import { QuantframeApiTypes, TauriTypes } from "$types";
+import { Loading } from "@components/Shared/Loading";
 import { PatreonOverlay } from "@components/Shared/PatreonOverlay";
+import { faCalendarDays } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
-import { Box, Grid, Group, Paper, Select, useMantineTheme } from "@mantine/core";
+import { Box, Select, Title } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { Bar } from "react-chartjs-2";
+import classes from "../../TradingAnalytics.module.css";
+import { chartChrome, useChartPalette } from "../../chartTheme";
 import { useQueries } from "./queries";
 interface UserPanelProps {
   isActive?: boolean;
 }
 
 export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
-  const theme = useMantineTheme();
+  const palette = useChartPalette();
+  const chrome = chartChrome(palette);
   const queryData = useForm({
     initialValues: { group_by: "day" } as QuantframeApiTypes.WfmControllerGetUserActiveHistoryParams,
     validate: {
@@ -36,6 +42,8 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
     useTranslateTabUser(`fields.${key}`, { ...context }, i18Key);
   // States
   const [dates, setDates] = useState<[string | null, string | null]>([null, null]);
+  // Series switched off from the legend (index = dataset order below).
+  const [hidden, setHidden] = useState<boolean[]>([false, false]);
 
   // Queries
   const { paginationQuery } = useQueries({ queryData: queryData.values, isActive });
@@ -44,115 +52,121 @@ export const UserPanel = ({ isActive }: UserPanelProps = {}) => {
     if (dates[0]) queryData.setFieldValue("from_date", dates[0]);
     if (dates[1]) queryData.setFieldValue("to_date", dates[1]);
   }, [dates]);
+
+  const series = [
+    { label: useTranslateTabUser("chart.datasets.registered_users"), color: palette.positive },
+    { label: useTranslateTabUser("chart.datasets.active_users"), color: palette.info },
+  ];
+
   return (
-    <Box p={"md"} pos={"relative"}>
+    <Box className={classes.view}>
       <PatreonOverlay permission={TauriTypes.PermissionsFlags.WFM_USER_ACTIVE_HISTORY} tier="T1+" />
-      <Grid>
-        <Grid.Col span={9} style={{ position: "relative", height: "100vh" }}>
-          <Bar
-            style={{
-              border: `1px solid ${theme.colors.gray[3]}`,
-              borderRadius: 8,
-              color: theme.colors.gray[7],
-            }}
-            options={{
-              color: theme.colors.gray[7],
-              // Elements options apply to all of the options unless overridden in a dataset
-              // In this case, we are setting the border of each horizontal bar to be 2px wide
-              elements: {
-                bar: {
-                  borderWidth: 1,
-                },
-              },
-              scales: {
-                x: {
-                  grid: {
-                    display: true,
-                    drawOnChartArea: true,
-                    drawTicks: false,
-                    color: "rgba(255, 255, 255, .2)",
-                  },
-                  ticks: {
-                    color: "#ffffffff", // red X-axis labels
-                    font: { size: 14, weight: "bold" },
-                  },
-                  title: {
-                    display: true,
-                    color: "#ffffffff", // green title
-                    font: { size: 16, weight: "bold" },
-                  },
-                },
-                y: {
-                  grid: {
-                    display: true,
-                    drawOnChartArea: true,
-                    drawTicks: false,
-                    color: "rgba(255, 255, 255, .2)",
-                  },
-                  ticks: {
-                    color: "#ffffffff", // blue Y-axis labels
-                    font: { size: 14, weight: "bold" },
-                  },
-                },
-              },
-              responsive: true,
-              plugins: {
-                legend: {
-                  labels: {
-                    color: "#ffffffff", // orange legend text
-                    font: { size: 20, weight: "bold" },
-                  },
-                },
-              },
-            }}
-            data={{
-              labels: paginationQuery.data?.labels || [],
-              datasets: [
-                {
-                  label: useTranslateTabUser("chart.datasets.registered_users"),
-                  data: paginationQuery.data?.registered_users_chart || [],
-                  backgroundColor: "rgb(0, 158, 33)",
-                },
-                {
-                  label: useTranslateTabUser("chart.datasets.active_users"),
-                  data: paginationQuery.data?.total_users_chart || [],
-                  backgroundColor: "rgb(242, 168, 60)",
-                },
-              ],
-            }}
+      <Box className={classes.split}>
+        <Box className={`kf-panel ${classes.panel}`}>
+          <Box className={`kf-head ${classes.panelHead}`}>
+            <span className="kf-diamond" />
+            <Title order={4} className="kf-title">
+              {useTranslateTabUser("title")}
+            </Title>
+            <div className={classes.legend}>
+              {series.map((entry, index) => (
+                <button
+                  type="button"
+                  key={entry.label}
+                  className={classes.legendKey}
+                  aria-pressed={!hidden[index]}
+                  style={{ ["--key" as string]: entry.color }}
+                  onClick={() => setHidden((prev) => prev.map((value, i) => (i === index ? !value : value)))}
+                >
+                  {entry.label}
+                </button>
+              ))}
+            </div>
+          </Box>
+          <Box className={classes.chart}>
+            {paginationQuery.data && (
+              <div className={classes.chartCanvas}>
+                <Bar
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    scales: {
+                      x: {
+                        grid: { display: false },
+                        border: chrome.border,
+                        ticks: { ...chrome.ticks, maxRotation: 0, autoSkip: true, autoSkipPadding: 18 },
+                      },
+                      y: {
+                        grid: chrome.grid,
+                        border: { display: false },
+                        ticks: { ...chrome.ticks, padding: 8 },
+                      },
+                    },
+                    plugins: {
+                      legend: { display: false },
+                      tooltip: chrome.tooltip,
+                    },
+                  }}
+                  data={{
+                    labels: paginationQuery.data?.labels || [],
+                    datasets: [
+                      {
+                        label: series[0].label,
+                        data: paginationQuery.data?.registered_users_chart || [],
+                        backgroundColor: series[0].color,
+                        borderRadius: 1,
+                        maxBarThickness: 22,
+                        hidden: hidden[0],
+                      },
+                      {
+                        label: series[1].label,
+                        data: paginationQuery.data?.total_users_chart || [],
+                        backgroundColor: series[1].color,
+                        borderRadius: 1,
+                        maxBarThickness: 22,
+                        hidden: hidden[1],
+                      },
+                    ],
+                  }}
+                />
+              </div>
+            )}
+            {!paginationQuery.data && !paginationQuery.isFetching && (
+              <div className={`kf-empty ${classes.chartEmpty}`}>
+                <FontAwesomeIcon icon={faCalendarDays} />
+                <span>{useTranslateFields("date_range.placeholder")}</span>
+              </div>
+            )}
+            {paginationQuery.isFetching && <Loading />}
+          </Box>
+        </Box>
+        <Box className={`kf-panel ${classes.panel} ${classes.controls}`} data-kf-quiet>
+          <Select
+            allowDeselect={false}
+            label={useTranslateFields("group_by.label")}
+            data={[
+              { value: "day", label: useTranslateFields("group_by.options.day") },
+              { value: "hour", label: useTranslateFields("group_by.options.hour") },
+            ]}
+            value={queryData.values.group_by}
+            onChange={(value) => queryData.setFieldValue("group_by", value as any)}
+            error={queryData.errors.group_by}
           />
-        </Grid.Col>
-        <Grid.Col span={3}>
-          <Paper p={"md"} withBorder>
-            <Group>
-              <Select
-                allowDeselect={false}
-                label={useTranslateFields("group_by.label")}
-                data={[
-                  { value: "day", label: useTranslateFields("group_by.options.day") },
-                  { value: "hour", label: useTranslateFields("group_by.options.hour") },
-                ]}
-                value={queryData.values.group_by}
-                onChange={(value) => queryData.setFieldValue("group_by", value as any)}
-                error={queryData.errors.group_by}
-              />
-              <DatePickerInput
-                required
-                label={useTranslateFields("date_range.label")}
-                placeholder={useTranslateFields("date_range.placeholder")}
-                minDate={dayjs().subtract(90, "day").format("YYYY-MM-DD")}
-                maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
-                w={200}
-                type="range"
-                valueFormat="YYYY MMM DD"
-                value={dates}
-                onChange={setDates}
-                error={queryData.errors.from_date || queryData.errors.to_date}
-              />
-            </Group>
-          </Paper>
-        </Grid.Col>
-      </Grid>
+          <DatePickerInput
+            required
+            label={useTranslateFields("date_range.label")}
+            placeholder={useTranslateFields("date_range.placeholder")}
+            minDate={dayjs().subtract(90, "day").format("YYYY-MM-DD")}
+            maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
+            type="range"
+            valueFormat="YYYY MMM DD"
+            value={dates}
+            onChange={setDates}
+            error={queryData.errors.from_date || queryData.errors.to_date}
+          />
+        </Box>
+      </Box>
     </Box>
   );
 };

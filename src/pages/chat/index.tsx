@@ -106,7 +106,7 @@ export default function ChatPage() {
           </Box>
           <Box className={classes.list}>
             {paginationQuery.isLoading && <Loading />}
-            <ScrollArea scrollbarSize={6} className={classes.scroll}>
+            <ScrollArea scrollbarSize={6} scrollbars="y" className={classes.scroll}>
               {paginationQuery.data && chats.length === 0 && (
                 <Box className={`kf-empty ${classes.empty}`}>
                   <span className="kf-diamond" />

@@ -189,6 +189,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
+    word-spacing: normal;
     text-transform: uppercase;
     color: var(--_c) !important;
   }
@@ -342,13 +343,18 @@
 }
 
 .grid :global(.mantine-Card-section)[data-section="header"] {
-  padding: 7px 10px !important;
+  padding: 7px 10px 7px 12px !important;
   background: var(--kf-surface-1);
 }
 
 .grid :global(.mantine-Card-section)[data-section="footer"] {
-  padding: 6px 8px 6px 10px !important;
+  padding: 6px 8px 6px 12px !important;
   background: var(--kf-surface-1);
+}
+
+.nameWrap {
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Item / riven name (click copies it). */
@@ -365,11 +371,20 @@
     color: var(--kf-gold-hi) !important;
   }
 
+  /* Coloured part of a translated name (the riven mod name). */
   & span {
     font-size: inherit;
     font-weight: 500;
     color: var(--kf-accent) !important;
+    cursor: inherit;
   }
+}
+
+/* Not clickable (auction names). */
+.name[data-static],
+.name[data-static]:hover {
+  color: var(--kf-text) !important;
+  cursor: default;
 }
 
 .headRight {
@@ -408,6 +423,7 @@
 .price {
   font-size: 15px;
   font-weight: 700;
+  color: var(--_c) !important;
 
   & span {
     color: var(--_c) !important;

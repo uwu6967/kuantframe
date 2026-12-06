@@ -1,0 +1,55 @@
+/*
+ * Generic prompt: the fields and both buttons come from the shared DynamicForm, so they
+ * are dressed through Mantine's static classes. One gold primary (confirm), a quiet cancel.
+ */
+.root {
+  padding: 0;
+}
+
+/* DynamicForm brings its own side padding; the modal body already has it. */
+.root form > div {
+  padding-inline: 0;
+}
+
+/* Air between stacked fields (DynamicForm puts none). */
+.root form > div > * + * {
+  margin-top: 12px;
+}
+
+.root :global(.mantine-Button-root) {
+  min-width: 96px;
+}
+
+/* Cancel: neutral key. */
+.root :global(.mantine-Button-root):where([type="button"]):where(:not(:disabled, [data-disabled])) {
+  border: 1px solid var(--kf-line-strong);
+  background: var(--kf-surface-0);
+  color: var(--kf-text-dim);
+}
+
+.root :global(.mantine-Button-root):where([type="button"]):where(:not(:disabled, [data-disabled])):hover {
+  border-color: var(--kf-text-mute);
+  background: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+/* Confirm: the gold chamfered primary (stays gold while loading). */
+.root :global(.mantine-Button-root):where([type="submit"]) {
+  border-radius: 0;
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% calc(100% - var(--kf-cut)), calc(100% - var(--kf-cut)) 100%, 0 100%, 0 var(--kf-cut));
+}
+
+.root :global(.mantine-Button-root):where([type="submit"]):where(:not(:disabled:not([data-loading]), [data-disabled]:not([data-loading]))) {
+  border: 0;
+  background: var(--kf-gold-fill);
+  color: var(--kf-on-bright);
+}
+
+.root :global(.mantine-Button-root):where([type="submit"]):where(:not(:disabled, [data-disabled])):hover {
+  filter: brightness(1.08);
+}
+
+.root :global(.mantine-Button-root):where([type="submit"]):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--kf-surface-0);
+}

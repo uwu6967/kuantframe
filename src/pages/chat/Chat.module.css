@@ -101,7 +101,7 @@
  */
 .row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.2fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.2fr) 214px auto;
   align-items: center;
   gap: 4px 14px;
   min-height: 58px;
@@ -212,15 +212,25 @@
 
 .side {
   display: flex;
-  flex: none;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
 }
 
+.time {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TimerStamp is shared and sets its size inline. */
 .time :global(.mantine-Text-root) {
   font-family: var(--kf-font-num);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 11px !important;
   white-space: nowrap;
   color: var(--kf-text-mute);
 }

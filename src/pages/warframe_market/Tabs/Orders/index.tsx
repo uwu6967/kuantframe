@@ -199,21 +199,25 @@ export const OrderPanel = ({ isActive }: OrderPanelProps) => {
                 key={i}
                 value={order}
                 data-order-type={order.type}
-                headerLeft={{
-                  className: classes.name,
-                  truncate: "end",
-                  onClick: () => {
-                    let name = order?.properties?.name || "Unknown Item";
-                    navigator.clipboard.writeText(name);
-                    notifications.show({
-                      title: useTranslateCommon("notifications.copy_to_clipboard.title"),
-                      message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
-                      color: "green.7",
-                    });
-                  },
-                  i18nKey: useTranslateTabOrder("order_card.header_left"),
-                  values: { name: order?.properties?.name || "Unknown Item", mod_name: "" },
-                }}
+                headerLeft={
+                  <Box className={classes.nameWrap} title={order?.properties?.name || "Unknown Item"}>
+                    <TextTranslate
+                      className={classes.name}
+                      truncate="end"
+                      onClick={() => {
+                        let name = order?.properties?.name || "Unknown Item";
+                        navigator.clipboard.writeText(name);
+                        notifications.show({
+                          title: useTranslateCommon("notifications.copy_to_clipboard.title"),
+                          message: useTranslateCommon("notifications.copy_to_clipboard.message", { message: name }),
+                          color: "green.7",
+                        });
+                      }}
+                      i18nKey={useTranslateTabOrder("order_card.header_left")}
+                      values={{ name: order?.properties?.name || "Unknown Item", mod_name: "" }}
+                    />
+                  </Box>
+                }
                 headerRight={
                   <Box className={classes.headRight}>
                     {(order.type == WFMarketTypes.OrderType.Buy || order.type == WFMarketTypes.OrderType.Sell) && (

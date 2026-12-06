@@ -1,4 +1,4 @@
-import { Box, Grid, Group, NumberFormatter, Paper, SimpleGrid } from "@mantine/core";
+import { Box, Group, NumberFormatter } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { QuantframeApiTypes, TauriTypes } from "$types";
 import { useQueries } from "./queries";
@@ -7,7 +7,6 @@ import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook"
 import classes from "../../TradingAnalytics.module.css";
 import { DataTable } from "mantine-datatable";
 import { getSafePage } from "@utils/helper";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { SelectItemTags } from "@components/Forms/SelectItemTags";
 import dayjs from "dayjs";
 import { useForm } from "@mantine/form";
@@ -48,7 +47,6 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
     useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
 
   // States
-  const [filterOpened, setFilterOpened] = useState<boolean>(false);
   const [dates, setDates] = useState<[string | null, string | null]>([null, null]);
   const [canExport, setCanExport] = useState<boolean>(false);
 
@@ -70,48 +68,47 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
   const IsLoading = () => (paginationQuery.isFetching || exportMutation.isPending) && isActive;
 
   return (
-    <Box p={"md"}>
-      <SearchField
-        value={queryData.values.query || ""}
-        onSearch={() => {
-          queryData.validate();
-          if (queryData.isValid()) refetchQueries();
-        }}
-        searchDisabled={paginationQuery.isLoading}
-        onChange={(text) => queryData.setFieldValue("query", text)}
-        onFilterToggle={(s) => setFilterOpened(s)}
-        rightSectionWidth={295}
-        rightSection={
-          <Group gap={3}>
-            <DatePickerInput
-              required
-              placeholder={useTranslateTabItem("date_range_placeholder")}
-              minDate={dayjs(queryData.values.to_date).subtract(90, "day").format("YYYY-MM-DD")}
-              maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
-              w={200}
-              type="range"
-              valueFormat="YYYY MMM DD"
-              value={dates}
-              onChange={setDates}
-              error={queryData.errors.from_date || queryData.errors.to_date}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslateTabItem("export_json_tooltip")}
-              icon={faDownload}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
-              onClick={() => exportMutation.mutate(queryData.values)}
-            />
-          </Group>
-        }
-        filter={
-          <Paper p={"sm"} mt={"md"}>
-            <Grid>
-              <Grid.Col span={3}>
-                <SelectItemTags value={queryData.values.tags || []} onChange={(value) => queryData.setFieldValue("tags", value)} />
-              </Grid.Col>
-              <Grid.Col span={9}>
-                <SimpleGrid cols={3} spacing={"sm"}>
+    <Box className={classes.view}>
+      <Box className={`kf-panel ${classes.deck}`} data-kf-quiet>
+        <Box className={classes.search}>
+          <SearchField
+            value={queryData.values.query || ""}
+            onSearch={() => {
+              queryData.validate();
+              if (queryData.isValid()) refetchQueries();
+            }}
+            searchDisabled={paginationQuery.isLoading}
+            onChange={(text) => queryData.setFieldValue("query", text)}
+            rightSectionWidth={315}
+            rightSection={
+              <Group gap={5} wrap="nowrap">
+                <DatePickerInput
+                  required
+                  placeholder={useTranslateTabItem("date_range_placeholder")}
+                  minDate={dayjs(queryData.values.to_date).subtract(90, "day").format("YYYY-MM-DD")}
+                  maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
+                  w={216}
+                  type="range"
+                  valueFormat="YYYY MMM DD"
+                  value={dates}
+                  onChange={setDates}
+                  error={queryData.errors.from_date || queryData.errors.to_date}
+                />
+                <ActionWithTooltip
+                  tooltip={useTranslateTabItem("export_json_tooltip")}
+                  icon={faDownload}
+                  iconProps={{ size: "xs" }}
+                  actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
+                  onClick={() => exportMutation.mutate(queryData.values)}
+                />
+              </Group>
+            }
+            filter={
+              <Box className={classes.filters}>
+                <Box className={classes.filterTags}>
+                  <SelectItemTags value={queryData.values.tags || []} onChange={(value) => queryData.setFieldValue("tags", value)} />
+                </Box>
+                <Box className={classes.filterRanges}>
                   <MinMax
                     label={useTranslateTabItem("volume_label")}
                     value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
@@ -152,16 +149,17 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
                       queryData.setFieldValue("max_price_lt", value?.max);
                     }}
                   />
-                </SimpleGrid>
-              </Grid.Col>
-            </Grid>
-          </Paper>
-        }
-      />
+                </Box>
+              </Box>
+            }
+          />
+        </Box>
+      </Box>
       <DataTable
-        className={`${classes.databaseItem} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
-        mt={"md"}
+        className={classes.table}
         striped
+        highlightOnHover
+        noRecordsText={queryData.values.from_date && queryData.values.to_date ? undefined : useTranslateTabItem("date_range_placeholder")}
         customLoader={<Loading />}
         fetching={IsLoading()}
         records={IsLoading() ? [] : paginationQuery.data?.results || []}
@@ -188,89 +186,117 @@ export const ItemPanel = ({ isActive }: ItemPanelProps = {}) => {
             title: useTranslateCommon("item_name.title"),
             sortable: true,
             width: 250,
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => <ItemName color="gray.4" size="sm" value={row} />,
           },
           {
             accessor: "volume",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("volume"),
             render: ({ volume }) => <NumberFormatter decimalScale={2} value={volume} />,
           },
           {
             accessor: "min_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("min_price"),
             render: ({ min_price }) => <NumberFormatter decimalScale={2} value={min_price} />,
           },
           {
             accessor: "max_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("max_price"),
             render: ({ max_price }) => <NumberFormatter decimalScale={2} value={max_price} />,
           },
           {
             accessor: "open_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("open_price"),
             render: ({ open_price }) => <NumberFormatter decimalScale={2} value={open_price} />,
           },
           {
             accessor: "closed_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("closed_price"),
             render: ({ closed_price }) => <NumberFormatter decimalScale={2} value={closed_price} />,
           },
           {
             accessor: "avg_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("avg_price"),
             render: ({ avg_price }) => <NumberFormatter decimalScale={2} value={avg_price} />,
           },
           {
             accessor: "wa_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("wa_price"),
             render: ({ wa_price }) => <NumberFormatter decimalScale={2} value={wa_price} />,
           },
           {
             accessor: "median",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("median"),
             render: ({ median }) => <NumberFormatter decimalScale={2} value={median} />,
           },
           {
             accessor: "moving_avg",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("moving_avg"),
             render: ({ moving_avg }) => <NumberFormatter decimalScale={2} value={moving_avg} />,
           },
           {
             accessor: "donch_top",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("donch_top"),
             render: ({ donch_top }) => <NumberFormatter decimalScale={2} value={donch_top} />,
           },
           {
             accessor: "donch_bot",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("donch_bot"),
             render: ({ donch_bot }) => <NumberFormatter decimalScale={2} value={donch_bot} />,
           },
           {
             accessor: "trading_tax",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("trading_tax"),
             render: ({ trading_tax }) => <NumberFormatter decimalScale={2} value={trading_tax} />,
           },
           {
             accessor: "supply",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("supply"),
             render: ({ supply }) => <NumberFormatter decimalScale={2} value={supply} />,
           },
           {
             accessor: "demand",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("demand"),
             render: ({ demand }) => <NumberFormatter decimalScale={2} value={demand} />,
           },

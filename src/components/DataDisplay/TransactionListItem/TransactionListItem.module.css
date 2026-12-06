@@ -49,11 +49,13 @@
   gap: 6px;
 }
 
+/* The timestamp drops under the figures when the card is too narrow for both. */
 .stackFoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
 }
 
 /* Item name: one line, cut with an ellipsis (ItemName renders a Group > Text). */

@@ -1,43 +1,400 @@
-.tabs {
-  margin-top: 25px;
+/*
+ * Warframe GDPR parser. Shares the view / deck / table / panel classes of
+ * ../../TradingAnalytics.module.css; this file only holds what is specific to it:
+ * the drop zone, the account list, the account rail and the report layouts.
+ */
+.root {
+  position: relative; /* drop zone + Loading cover the whole parser */
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
 
-  &[data-has-alert="true"] {
-    margin-top: 45px;
+/* ------------------------------------------------------------------ */
+/* Drop zone: shown until an export has been loaded.                    */
+/* ------------------------------------------------------------------ */
+.dropZone {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.dropTarget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(560px, 100%);
+  min-height: 220px;
+  padding: 28px 32px;
+  border: 1px dashed var(--kf-gold-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+  text-align: center;
+  transition:
+    border-color var(--kf-dur) var(--kf-ease),
+    background-color var(--kf-dur) var(--kf-ease);
+}
+
+.dropIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--kf-gold-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-gold-tint);
+  font-size: 20px;
+  color: var(--kf-gold);
+}
+
+.dropText {
+  max-width: 420px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--kf-text-dim);
+}
+
+.dropZone[data-dragging="true"] .dropTarget {
+  border-color: var(--kf-gold);
+  background: color-mix(in srgb, var(--kf-gold) 10%, var(--kf-surface-0));
+}
+
+.dropZone[data-dragging="true"] .dropIcon {
+  color: var(--kf-gold-hi);
+  box-shadow: var(--kf-glow-gold);
+}
+
+/* ------------------------------------------------------------------ */
+/* Account list.                                                        */
+/* ------------------------------------------------------------------ */
+.accounts {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+
+  & :global(.mantine-Table-thead) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  & :global(.mantine-Table-th),
+  & :global(.mantine-Table-td) {
+    padding-inline: 14px;
+  }
+
+  & :global(.mantine-Table-th):not(:first-child),
+  & :global(.mantine-Table-td):not(:first-child) {
+    text-align: right;
+  }
+
+  & :global(.mantine-Table-tr) {
+    border-bottom-color: var(--kf-line-soft);
   }
 }
 
-.databaseTrades {
-  --offset: 267px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
+.accountRow {
+  cursor: pointer;
+  transition: background-color var(--kf-dur-fast) var(--kf-ease);
+}
 
-  &.alert {
-    --offset: 295px;
+.accountRow:hover {
+  background-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+}
+
+.accountRow:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -1px;
+}
+
+.accountName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--kf-text);
+}
+
+.accountMail {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--kf-text-mute);
+}
+
+.count {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--kf-text);
+}
+
+/* TimerStamp sets its size through a style prop: override it for the ledger. */
+.accountRow td:last-child :global(.mantine-Text-root) {
+  font-family: var(--kf-font-num);
+  font-size: 12px !important;
+  color: var(--kf-text-dim);
+}
+
+/* ------------------------------------------------------------------ */
+/* Account detail: rail on the left, sheet on the right.                */
+/* ------------------------------------------------------------------ */
+.detail {
+  display: flex;
+  flex: 1 1 0;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 208px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Breadcrumb back to the account list. */
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--kf-line);
+  background: var(--kf-surface-1);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  cursor: pointer;
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.crumb span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumb svg {
+  flex: none;
+  font-size: 10px;
+  color: var(--kf-gold);
+}
+
+.crumb:hover {
+  background: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.crumb:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -2px;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 12px 12px 14px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.account > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.railName {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--kf-gold-hi);
+}
+
+.railList {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+}
+
+/* The rail already has a frame: the list keeps only the bar on the active key. */
+.railList::before {
+  display: none;
+}
+
+.railTab {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.sheet {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sub views built on the shared DataTableSearch (search + context +    */
+/* table in one wrapper that is not ours): make that wrapper the column.*/
+/* ------------------------------------------------------------------ */
+.grid > div:first-child {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.grid[data-report="true"] > div:first-child {
+  flex: none;
+}
+
+/* The search field of DataTableSearch, framed like the deck of the other tabs. */
+.grid > div:first-child > div:first-child {
+  flex: none;
+  padding: 10px 12px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+}
+
+/* DataTableSearch gives its table a 5px top margin: the column gap does that here. */
+.grid :global(.mantine-datatable) {
+  margin-top: 0;
+}
+
+.chipsRow {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reports.                                                             */
+/* ------------------------------------------------------------------ */
+.reportRow {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+
+/* Readout card next to a chart: the chart needs the room for its legend. */
+.reportRow[data-layout="chart"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: stretch;
+}
+
+.reportRow[data-layout="lists"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+}
+
+.reportStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reportRow[data-layout="lists"] > div {
+  max-height: 420px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overview.                                                            */
+/* ------------------------------------------------------------------ */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar {
+  --avatar-radius: var(--kf-radius);
+  --avatar-bg: var(--kf-gold-tint);
+  --avatar-color: var(--kf-gold-hi);
+  --avatar-bd: 1px solid var(--kf-gold-line);
+  font-family: var(--kf-font-num);
+  letter-spacing: 0.04em;
+}
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  color: var(--kf-text-dim);
+}
+
+.mail svg {
+  color: var(--kf-text-mute);
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+/* Icon of a stat tile: the tile carries a 14% tint of this colour. */
+.statIcon {
+  font-size: 18px;
+  color: var(--tone, var(--kf-gold));
+}
+
+@media (max-width: 1180px) {
+  .rail {
+    width: 176px;
   }
 
-  &.filterOpened {
-    --offset: 391px;
+  .reportRow[data-layout="lists"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  &.alert.filterOpened {
-    --offset: 410px;
+  .reportRow[data-layout="lists"] > div:last-child {
+    grid-column: 1 / -1;
   }
 }
 
-.databasePurchases {
-  --offset: 267px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
-
-  &.alert {
-    --offset: 295px;
-  }
-
-  &.filterOpened {
-    --offset: 391px;
-  }
-
-  &.alert.filterOpened {
-    --offset: 410px;
+@media (prefers-reduced-motion: reduce) {
+  .dropTarget,
+  .accountRow,
+  .crumb {
+    transition: none;
   }
 }

@@ -262,13 +262,17 @@ export const TradeEntryList = ({
             accessor: "name",
             title: useTranslateCommon("item_name.title"),
             sortable: true,
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => (
+              <Box className={classes.nameCell}>
+                <ItemName color="gray.4" size="md" value={row} />
+              </Box>
+            ),
           },
           {
             accessor: "price",
             title: useTranslate("datatable.columns.price"),
             sortable: true,
-            width: 310,
+            width: 276,
             render: ({ id, price }) => (
               <Box className={classes.priceCell}>
                 <Text className={classes.num}>{price}</Text>

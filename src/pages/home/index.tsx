@@ -26,14 +26,12 @@ type StatTileProps = {
   icon: IconDefinition;
   /** Series colour of the column the tile heads. */
   accent: string;
-  /** Theme backdrop of the icon well (chartStyles.*.bgColor). */
-  iconBackground: string;
   footer: React.ReactNode;
   loading?: boolean;
 };
 
 /** Headline readout: caption, big mono figure in platinum, breakdown line underneath. */
-function StatTile({ title, value, icon, accent, iconBackground, footer, loading }: StatTileProps) {
+function StatTile({ title, value, icon, accent, footer, loading }: StatTileProps) {
   return (
     <section className={`kf-panel ${classes.tile}`} style={accentStyle(accent)}>
       <div className={classes.tileBody}>
@@ -48,7 +46,7 @@ function StatTile({ title, value, icon, accent, iconBackground, footer, loading 
             </span>
           )}
         </div>
-        <span className={classes.tileIcon} style={{ background: iconBackground }} aria-hidden>
+        <span className={classes.tileIcon} aria-hidden>
           <FontAwesomeIcon icon={icon} />
         </span>
       </div>
@@ -111,7 +109,6 @@ export default function HomePage() {
           value={summary?.total.total_profit || 0}
           icon={faMoneyBill}
           accent={chartStyles.total.currentYearLineColor}
-          iconBackground={chartStyles.total.bgColor}
           loading={isPending}
           footer={
             <TextTranslate
@@ -130,7 +127,6 @@ export default function HomePage() {
           value={summary?.today.summary.total_profit || 0}
           icon={faCalendarAlt}
           accent={chartStyles.today.lineColor}
-          iconBackground={chartStyles.today.bgColor}
           loading={isPending}
           footer={
             <TextTranslate
@@ -149,7 +145,6 @@ export default function HomePage() {
           value={summary?.best_seller.total_profit || 0}
           icon={faBoxOpen}
           accent={chartStyles.lastDays.lineColor}
-          iconBackground={chartStyles.lastDays.bgColor}
           loading={isPending}
           footer={
             <TextTranslate

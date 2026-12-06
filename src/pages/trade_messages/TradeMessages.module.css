@@ -309,8 +309,14 @@
   color: var(--kf-profit);
 }
 
+/* ItemName and TimerStamp are shared and set their size inline. */
+.nameCell :global(.mantine-Text-root) {
+  font-size: 14px !important;
+  line-height: 1.35;
+}
+
 .updated :global(.mantine-Text-root) {
-  font-size: 13px;
+  font-size: 13px !important;
   white-space: nowrap;
   color: var(--kf-text-dim);
 }
