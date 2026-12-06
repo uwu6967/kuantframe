@@ -1,8 +1,10 @@
-import { Group, Text, Select, Box, Stack } from "@mantine/core";
+import { Box, Select, Text } from "@mantine/core";
 import { RivenAttribute, TauriTypes } from "$types";
 import { RivenAttribute as RivenAttributeCon } from "@components/DataDisplay/RivenAttribute";
 import { useTranslateModals } from "@hooks/useTranslate.hook";
 import { useEffect, useState } from "react";
+import { DetailsSection } from "../../../ItemDetails/Section";
+import classes from "../../../ItemDetails/Details.module.css";
 
 interface Variant {
   disposition: number;
@@ -45,19 +47,22 @@ export function ModifiersTab({ value }: ModifiersTabProps) {
     }
   }, [value]);
 
+  const hasVariants = value.properties.variants && value.properties.variants.length > 0;
+  const weaponLabel = useTranslate("labels.weapon");
+  const rankLabel = useTranslate("labels.rank");
+
   return (
-    <Box>
-      <Group justify="space-between" mb="md">
-        <Text size="lg" fw={600}>
-          {useTranslate("title")}
-        </Text>
-        {value.properties.variants && value.properties.variants.length > 0 && (
-          <Group gap="md">
-            <Group gap="xs">
+    <DetailsSection
+      title={useTranslate("title")}
+      actions={
+        hasVariants && (
+          <Box className={classes.headControls}>
+            <Text component="label" className={`kf-label ${classes.headControl}`}>
+              {weaponLabel}
               <Select
-                label={useTranslate("labels.weapon")}
+                aria-label={weaponLabel}
                 size="xs"
-                w={120}
+                w={150}
                 data={value.properties.variants?.map((variant) => variant.name) || []}
                 value={selectedWeapon?.name || ""}
                 onChange={(val) => {
@@ -66,12 +71,13 @@ export function ModifiersTab({ value }: ModifiersTabProps) {
                 }}
                 variant="default"
               />
-            </Group>
-            <Group gap="xs">
+            </Text>
+            <Text component="label" className={`kf-label ${classes.headControl}`}>
+              {rankLabel}
               <Select
-                label={useTranslate("labels.rank")}
+                aria-label={rankLabel}
                 size="xs"
-                w={80}
+                w={72}
                 data={
                   selectedWeapon?.ranks.length ? selectedWeapon.ranks.map((_, index) => ({ label: index.toString(), value: index.toString() })) : []
                 }
@@ -82,16 +88,16 @@ export function ModifiersTab({ value }: ModifiersTabProps) {
                 }}
                 variant="default"
               />
-            </Group>
-          </Group>
-        )}
-      </Group>
-      <Stack gap="xs">
+            </Text>
+          </Box>
+        )
+      }
+    >
+      <Box className={classes.modifiers}>
         {selectedWeapon?.ranks[rank]?.map((modifier: RivenAttribute, index: number) => (
           <RivenAttributeCon key={index} value={modifier} hideDetails={false} />
         ))}
-      </Stack>
-    </Box>
+      </Box>
+    </DetailsSection>
   );
 }
-

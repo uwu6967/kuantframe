@@ -1,4 +1,4 @@
-import { Box, Group, Select, Table, Title, useMantineTheme } from "@mantine/core";
+import { Box, Group, Table, Title } from "@mantine/core";
 import { TauriTypes } from "$types";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
@@ -11,9 +11,9 @@ import { FinancialReportCard } from "@components/Shared/FinancialReportCard";
 import { GenerateReport, GenerateYearlyReport } from "./helper";
 import ta from "../../../../TradingAnalytics.module.css";
 import classes from "../../WFGDPR.module.css";
-import { BarCardChart } from "@components/Shared/BarCardChart";
 import i18next from "i18next";
-import { BarChartFinancialSummary } from "@components/DataDisplay/BarChartFinancialSummary";
+import { useChartPalette } from "../../../../chartTheme";
+import { resolveReportYear, YearlyChart } from "../../YearlyChart";
 
 interface PurchasePanelProps {
   value: TauriTypes.WFGDPRAccount | null;
@@ -28,7 +28,7 @@ interface QueryData {
   to_date?: string;
 }
 export const PurchasePanel = ({ value }: PurchasePanelProps) => {
-  const theme = useMantineTheme();
+  const palette = useChartPalette();
   const [queryData, setQueryData] = useState<QueryData>({
     page: 1,
     limit: 50,
@@ -66,6 +66,11 @@ export const PurchasePanel = ({ value }: PurchasePanelProps) => {
     setFinancialReport(report);
     setFinancialReportYears(GenerateYearlyReport(filteredTrades));
   }, [showReport]);
+
+  // The report opens on the most recent year until one is picked.
+  const years = Object.keys(financialReportYears);
+  const year = resolveReportYear(reportYear, years);
+  const yearly = year ? financialReportYears[year] : undefined;
 
   return (
     <Box className={`${ta.view} ${ta.search} ${classes.grid} ${showReport ? ta.scroll : ""}`} data-report={showReport}>
@@ -137,28 +142,14 @@ export const PurchasePanel = ({ value }: PurchasePanelProps) => {
                 hidePercentBar
               />
             </Box>
-            <BarCardChart
-              title={useTranslate("yearly_trade_overview.title", { year: reportYear })}
-              boxHeight={300}
+            <YearlyChart
+              title={useTranslate("yearly_trade_overview.title", { year: year ?? "" })}
               labels={i18next.t("months", { returnObjects: true }) as string[]}
-              chartStyle={{ background: theme.colors.dark[9], height: "200px" }}
-              datasets={[
-                {
-                  label: useTranslate("yearly_trade_overview.total_purchases"),
-                  data: financialReportYears[reportYear]?.total_purchases || [],
-                  backgroundColor: theme.other.transactionType.purchase,
-                },
-              ]}
-              context={
-                <Group>
-                  <Group flex={1}>
-                    <BarChartFinancialSummary statistics={financialReportYears[reportYear]?.report} />
-                  </Group>
-                  <Group flex={"1 auto"} justify={"flex-end"}>
-                    <Select w={100} data={Object.keys(financialReportYears)} value={reportYear} onChange={(value) => setReportYear(value || "")} />
-                  </Group>
-                </Group>
-              }
+              years={years}
+              year={year}
+              onYearChange={setReportYear}
+              statistics={yearly?.report}
+              series={[{ label: useTranslate("yearly_trade_overview.total_purchases"), data: yearly?.total_purchases || [], color: palette.purchase }]}
             />
           </Box>
           <Box className={`kf-panel ${ta.panel}`} data-kf-quiet>

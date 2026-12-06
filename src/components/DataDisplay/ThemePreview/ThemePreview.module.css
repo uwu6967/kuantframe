@@ -1,0 +1,107 @@
+/*
+ * Theme tile (Void Terminal). The face is painted with the theme's own background, text
+ * and primary colour so the tile is a real preview; the strip below shows its grey scale
+ * and signal colours. The frame and the active state belong to the app: hairline border,
+ * accent bar on the left + lit marker when the theme is the one in use.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 250px;
+  overflow: hidden;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--tp-bg);
+  color: var(--tp-fg);
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    border-color: var(--kf-gold-line-strong);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--kf-focus);
+    outline-offset: 2px;
+  }
+
+  &[data-active] {
+    border-color: var(--kf-gold);
+    box-shadow:
+      inset 2px 0 0 var(--kf-gold),
+      var(--kf-glow-gold);
+  }
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+}
+
+.icon {
+  flex: none;
+  border-radius: var(--kf-radius);
+}
+
+.meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.led {
+  color: var(--tp-accent);
+  opacity: 0.35;
+
+  &[data-lit="true"] {
+    opacity: 1;
+  }
+}
+
+/* Palette strip: ten greys, then primary / positive / negative / profit. */
+.palette {
+  display: flex;
+  gap: 6px;
+  height: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+
+  & i {
+    display: block;
+    flex: 1;
+  }
+}
+
+.scale {
+  display: flex;
+  flex: 1;
+}
+
+.signals {
+  display: flex;
+  flex: none;
+  width: 72px;
+}

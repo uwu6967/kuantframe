@@ -1,4 +1,4 @@
-import { Grid, Title } from "@mantine/core";
+import { Box, Grid, Text } from "@mantine/core";
 import { GenericItemList, GenericItemListProps } from "@components/Forms/GenericItemList";
 import { useEffect, useState } from "react";
 
@@ -76,11 +76,23 @@ export function SelectMultipleItems<T>({
   return (
     <Grid>
       <Grid.Col span={6}>
-        {leftTitle && <Title order={4}>{leftTitle}</Title>}
+        {leftTitle && (
+          <Box className="kf-head" px={0} mb="sm" mih={32}>
+            <span className="kf-diamond" />
+            <Text className="kf-title">{leftTitle}</Text>
+            <Text className="kf-tag kf-text-dim">{leftItems.length}</Text>
+          </Box>
+        )}
         <GenericItemList {...leftConfig} items={leftItems} onAddItem={OnAddItem} onAddAll={OnAddAll} />
       </Grid.Col>
       <Grid.Col span={6}>
-        {rightTitle && <Title order={4}>{rightTitle}</Title>}
+        {rightTitle && (
+          <Box className="kf-head" px={0} mb="sm" mih={32}>
+            <span className="kf-diamond" data-lit="true" />
+            <Text className="kf-title">{rightTitle}</Text>
+            <Text className="kf-tag kf-text-dim">{rightItems.length}</Text>
+          </Box>
+        )}
         <GenericItemList {...rightConfig} items={rightItems} onAddItem={OnRemoveItem} onAddAll={OnRemoveAll} />
       </Grid.Col>
     </Grid>

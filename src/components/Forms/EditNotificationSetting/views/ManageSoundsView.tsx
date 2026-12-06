@@ -2,7 +2,8 @@ import { Box, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { DataTable, DataTableSortStatus, type DataTableColumn } from "mantine-datatable";
 import { SearchField } from "@components/Forms/SearchField";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
-import { faPlus, faTrash, faVolumeHigh } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faPlus, faTrash, faVolumeHigh } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { open as openFile } from "@tauri-apps/plugin-dialog";
@@ -12,6 +13,7 @@ import api from "@api/index";
 import { PlaySound } from "@utils/helper";
 import { toCustomSoundValue } from "@utils/sound";
 import { createEditNotificationSettingTranslations } from "../translations";
+import classes from "../EditNotificationSetting.module.css";
 
 export type ManageSoundsViewProps = {
   query: string;
@@ -162,7 +164,7 @@ export const ManageSoundsView = ({
   ];
 
   return (
-    <Stack h={"calc(80vh - 100px)"} gap="xs">
+    <Stack className={classes.sounds} gap="sm">
       <Box>
         <CreateSoundForm
           onConfirm={handleAddSound}
@@ -176,10 +178,10 @@ export const ManageSoundsView = ({
         onSearch={() => {}}
       />
 
-      <Box style={{ flex: 1, minHeight: 0 }}>
+      <Box className={classes.soundsTable}>
         <DataTable
           height="100%"
-          mt="md"
+          highlightOnHover
           withColumnBorders
           withTableBorder
           striped
@@ -197,9 +199,11 @@ export const ManageSoundsView = ({
           columns={columns}
         />
       </Box>
-      <Button mt="lg" variant="light" onClick={onBack}>
-        {t.manageSounds("buttons.back")}
-      </Button>
+      <Box className={classes.soundsFooter}>
+        <Button variant="default" leftSection={<FontAwesomeIcon icon={faArrowLeft} />} onClick={onBack}>
+          {t.manageSounds("buttons.back")}
+        </Button>
+      </Box>
     </Stack>
   );
 };

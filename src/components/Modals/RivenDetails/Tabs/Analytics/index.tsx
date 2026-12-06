@@ -1,8 +1,10 @@
-import { Grid, ScrollArea, Title } from "@mantine/core";
+import { Box, ScrollArea } from "@mantine/core";
 import { TauriTypes } from "$types";
-import { useTranslateModals } from "@hooks/useTranslate.hook";
+import { useTranslateModals, useTranslatePages } from "@hooks/useTranslate.hook";
 import { TransactionListItem } from "@components/DataDisplay/TransactionListItem";
 import { FinancialReportCard } from "@components/Shared/FinancialReportCard";
+import { DetailsSection } from "../../../ItemDetails/Section";
+import classes from "../../../ItemDetails/Details.module.css";
 
 interface Properties {
   last_transactions: TauriTypes.TransactionDto[];
@@ -20,25 +22,22 @@ export function AnalyticsTab({ value }: AnalyticsTabProps) {
     useTranslateModals(`item_details.tabs.analytics.${key}`, { ...context }, i18Key);
   if (!value) return <></>;
 
+  const transactions = value.properties.last_transactions || [];
+  const emptyLabel = useTranslatePages("home.cards.last_transaction.empty");
+
   return (
-    <Grid mt="lg">
-      <Grid.Col span={3.5}>
-        <Title order={3} mb="md">
-          {useTranslate("titles.last_transactions")}
-        </Title>
-        <ScrollArea>
-          {value.properties.last_transactions.map((transaction, index) => (
+    <Box className={classes.split}>
+      <DetailsSection title={useTranslate("titles.last_transactions")} bodyClassName={classes.listBody}>
+        <ScrollArea className={classes.listScroll} scrollbarSize={8}>
+          {transactions.map((transaction, index) => (
             <TransactionListItem key={index} transaction={transaction} orientation="vertical" />
           ))}
+          {transactions.length === 0 && <Box className={`kf-empty ${classes.listEmpty}`}>{emptyLabel}</Box>}
         </ScrollArea>
-      </Grid.Col>
-      <Grid.Col span={8.5}>
-        <Title order={3} mb="md">
-          {useTranslate("titles.financial_summary")}
-        </Title>
+      </DetailsSection>
+      <DetailsSection title={useTranslate("titles.financial_summary")}>
         <FinancialReportCard hideTradeCount data={value.properties.report} />
-      </Grid.Col>
-    </Grid>
+      </DetailsSection>
+    </Box>
   );
 }
-

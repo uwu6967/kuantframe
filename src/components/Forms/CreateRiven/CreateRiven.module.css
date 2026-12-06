@@ -1,0 +1,58 @@
+/*
+ * Create riven (Void Terminal): weapon, a framed attribute block, then the mod facts on
+ * one grid line and the gold Create key in a footer strip.
+ */
+.root {
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: var(--kf-label-size);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--kf-label-track);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.weapon {
+  margin-bottom: 14px;
+}
+
+.attributes {
+  padding: 14px;
+}
+
+.error {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kf-negative);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.6fr) repeat(4, minmax(118px, 1fr)) minmax(150px, 1.3fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 14px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.modName {
+  min-width: 0;
+}
+
+.footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kf-line);
+}

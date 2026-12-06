@@ -36,11 +36,11 @@ export function RivenFilterAttribute({ value, onChange: onChanges }: RivenFilter
     useTranslateForm(`fields.${key}`, { ...context }, i18Key);
   return (
     <Box data-positive={value.positive} className={classes.root}>
-      <Text>{nameMap[value.url_name]}</Text>
+      <Text className={classes.name}>{nameMap[value.url_name]}</Text>
       <Tooltip label={useTranslateFormFields("is_required.tooltip")} position="left">
         <span>
           <Switch
-            color="blue"
+            size="sm"
             checked={value.is_required}
             onChange={(event) => {
               onChanges({ ...value, is_required: event.currentTarget.checked });

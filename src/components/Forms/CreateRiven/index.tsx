@@ -4,12 +4,13 @@ import { TokenSearchSelect } from "@components/Forms/TokenSearchSelect";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { getPolarityIcon } from "@icons";
-import { Box, Button, Flex, Grid, Group, NumberInput, Select, SelectProps, Text } from "@mantine/core";
+import { Box, Button, Group, NumberInput, Select, SelectProps, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CreateRivenAttributes } from "../CreateRivenAttributes";
 import { SelectRivenWeapon } from "../SelectRivenWeapon";
+import classes from "./CreateRiven.module.css";
 
 export type CreateRivenProps = {
   value?: TauriTypes.StockRiven;
@@ -131,126 +132,111 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
   }, [form.values.attributes, availableAttributes]);
 
   return (
-    <Box w={"100%"}>
+    <Box w={"100%"} className={classes.root}>
       <form
         onSubmit={form.onSubmit((data) => {
           onSubmit(data as TauriTypes.StockRiven);
         })}
       >
-        <Grid mb={75}>
-          <Grid.Col span={4} p={0}></Grid.Col>
-          <Grid.Col span={8}>
-            <Group gap="md" grow>
-              <SelectRivenWeapon
-                value={form.values.wfm_weapon_url || ""}
-                onChange={(item) => {
-                  if (item.wfmRivenUrl === form.values.wfm_weapon_url) return;
-                  resetFormForWeapon(item.wfmRivenUrl);
-                }}
-              />
-            </Group>
-            <Group>
-              <CreateRivenAttributes
-                key={form.values.wfm_weapon_url || "no-weapon"}
-                maxNegative={1}
-                maxPositive={3}
-                attributes={availableAttributes}
-                value={form.values.attributes || []}
-                onSubmit={(values) => form.setFieldValue("attributes", values)}
-              />
-            </Group>
-            {form.errors.attributes && <Text c="red">{form.errors.attributes}</Text>}
-            <Group grow>
-              <TokenSearchSelect
-                key={`mod-name-${form.values.wfm_weapon_url || "no-weapon"}`}
-                size="sm"
-                autoSelectOnBlur
-                selectFirstOptionOnChange
-                required
-                allowDeselect={false}
-                label={useTranslateFormFields("mod_name.label")}
-                value={form.values.mod_name}
-                onChange={(event) => form.setFieldValue("mod_name", event || "")}
-                error={form.errors.mod_name && useTranslateFormFields("mod_name.error")}
-                data={modNames}
-              />
-            </Group>
-            <Flex gap="md">
-              <NumberInput
-                size="sm"
-                required
-                w={250}
-                max={16}
-                min={8}
-                label={useTranslateFormFields("mastery_rank.label")}
-                placeholder={useTranslateFormFields("mastery_rank.placeholder")}
-                value={form.values.mastery_rank}
-                onChange={(event) => form.setFieldValue("mastery_rank", Number(event))}
-                error={form.errors.mastery_rank && useTranslateFormFields("mastery_rank.error")}
-                radius="md"
-              />
-              <NumberInput
-                required
-                size="sm"
-                min={0}
-                label={useTranslateFormFields("re_rolls.label")}
-                placeholder={useTranslateFormFields("re_rolls.placeholder")}
-                value={form.values.re_rolls}
-                onChange={(event) => form.setFieldValue("re_rolls", Number(event))}
-                error={form.errors.re_rolls && useTranslateFormFields("re_rolls.error")}
-                radius="md"
-              />
-              <NumberInput
-                required
-                size="sm"
-                min={0}
-                label={useTranslateFormFields("bought.label")}
-                placeholder={useTranslateFormFields("bought.placeholder")}
-                value={form.values.bought || 0}
-                onChange={(event) => form.setFieldValue("bought", Number(event))}
-                error={form.errors.bought && useTranslateFormFields("bought.error")}
-                radius="md"
-              />
-              <NumberInput
-                required
-                size="sm"
-                max={8}
-                min={0}
-                label={useTranslateFormFields("rank.label")}
-                placeholder={useTranslateFormFields("rank.placeholder")}
-                value={form.values.sub_type?.rank || 0}
-                onChange={(event) => form.setFieldValue("sub_type.rank", Number(event))}
-                error={form.errors.rank && useTranslateFormFields("rank.error")}
-                radius="md"
-              />
-              <Select
-                required
-                size="sm"
-                w={350}
-                allowDeselect={false}
-                label={useTranslateFormFields("polarity.label")}
-                value={form.values.polarity}
-                onChange={(event) => form.setFieldValue("polarity", event || "")}
-                leftSection={<FontAwesomeIcon icon={getPolarityIcon(form.values.polarity)} />}
-                data={[
-                  { value: "madurai", label: "Madurai" },
-                  { value: "naramon", label: "Naramon" },
-                  { value: "vazarin", label: "Vazarin" },
-                ]}
-                renderOption={renderSelectOption}
-              />
-            </Flex>
-          </Grid.Col>
-        </Grid>
-        <Group
-          justify="flex-end"
-          style={{
-            position: "absolute",
-            bottom: 25,
-            right: 25,
-          }}
-        >
-          <Button type="submit" variant="light" color="blue">
+        <Box className={classes.weapon}>
+          <SelectRivenWeapon
+            value={form.values.wfm_weapon_url || ""}
+            onChange={(item) => {
+              if (item.wfmRivenUrl === form.values.wfm_weapon_url) return;
+              resetFormForWeapon(item.wfmRivenUrl);
+            }}
+          />
+        </Box>
+        <Box className={`kf-panel ${classes.attributes}`} data-kf-quiet>
+          <CreateRivenAttributes
+            key={form.values.wfm_weapon_url || "no-weapon"}
+            maxNegative={1}
+            maxPositive={3}
+            attributes={availableAttributes}
+            value={form.values.attributes || []}
+            onSubmit={(values) => form.setFieldValue("attributes", values)}
+          />
+          {form.errors.attributes && <Text className={classes.error}>{form.errors.attributes}</Text>}
+        </Box>
+        <Box className={classes.details}>
+          <TokenSearchSelect
+            key={`mod-name-${form.values.wfm_weapon_url || "no-weapon"}`}
+            className={classes.modName}
+            size="sm"
+            autoSelectOnBlur
+            selectFirstOptionOnChange
+            required
+            allowDeselect={false}
+            label={useTranslateFormFields("mod_name.label")}
+            value={form.values.mod_name}
+            onChange={(event) => form.setFieldValue("mod_name", event || "")}
+            error={form.errors.mod_name && useTranslateFormFields("mod_name.error")}
+            data={modNames}
+          />
+          <NumberInput
+            size="sm"
+            required
+            max={16}
+            min={8}
+            label={useTranslateFormFields("mastery_rank.label")}
+            placeholder={useTranslateFormFields("mastery_rank.placeholder")}
+            value={form.values.mastery_rank}
+            onChange={(event) => form.setFieldValue("mastery_rank", Number(event))}
+            error={form.errors.mastery_rank && useTranslateFormFields("mastery_rank.error")}
+            radius="md"
+          />
+          <NumberInput
+            required
+            size="sm"
+            min={0}
+            label={useTranslateFormFields("re_rolls.label")}
+            placeholder={useTranslateFormFields("re_rolls.placeholder")}
+            value={form.values.re_rolls}
+            onChange={(event) => form.setFieldValue("re_rolls", Number(event))}
+            error={form.errors.re_rolls && useTranslateFormFields("re_rolls.error")}
+            radius="md"
+          />
+          <NumberInput
+            required
+            size="sm"
+            min={0}
+            label={useTranslateFormFields("bought.label")}
+            placeholder={useTranslateFormFields("bought.placeholder")}
+            value={form.values.bought || 0}
+            onChange={(event) => form.setFieldValue("bought", Number(event))}
+            error={form.errors.bought && useTranslateFormFields("bought.error")}
+            radius="md"
+          />
+          <NumberInput
+            required
+            size="sm"
+            max={8}
+            min={0}
+            label={useTranslateFormFields("rank.label")}
+            placeholder={useTranslateFormFields("rank.placeholder")}
+            value={form.values.sub_type?.rank || 0}
+            onChange={(event) => form.setFieldValue("sub_type.rank", Number(event))}
+            error={form.errors.rank && useTranslateFormFields("rank.error")}
+            radius="md"
+          />
+          <Select
+            required
+            size="sm"
+            allowDeselect={false}
+            label={useTranslateFormFields("polarity.label")}
+            value={form.values.polarity}
+            onChange={(event) => form.setFieldValue("polarity", event || "")}
+            leftSection={<FontAwesomeIcon icon={getPolarityIcon(form.values.polarity)} />}
+            data={[
+              { value: "madurai", label: "Madurai" },
+              { value: "naramon", label: "Naramon" },
+              { value: "vazarin", label: "Vazarin" },
+            ]}
+            renderOption={renderSelectOption}
+          />
+        </Box>
+        <Group justify="flex-end" className={classes.footer}>
+          <Button type="submit" className="kf-primary kf-cut">
             {useTranslateButton("submit.label")}
           </Button>
         </Group>
@@ -258,4 +244,3 @@ export function CreateRiven({ value, onSubmit }: CreateRivenProps) {
     </Box>
   );
 }
-

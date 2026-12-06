@@ -164,6 +164,7 @@ export function CreateRivenAttribute({
       />
       <NumberInput
         w={150}
+        styles={{ input: { fontFamily: "var(--kf-font-num)", fontVariantNumeric: "tabular-nums" } }}
         disabled={form.values.wfmUrl == "N/A" || form.values.wfmUrl == ""}
         step={currentValue?.unit == "multiply" ? 0.1 : 1}
         decimalScale={currentValue?.unit == "multiply" ? 2 : 1}
@@ -182,6 +183,8 @@ export function CreateRivenAttribute({
           icon={faClose}
           tooltip={useTranslateFormButtons("remove")}
           color="red"
+          actionProps={{ size: "sm" }}
+          iconProps={{ size: "xs" }}
           onClick={() => {
             onRemove && onRemove(0);
           }}

@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { SearchField } from "@components/Forms/SearchField";
 import { useState } from "react";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable } from "mantine-datatable";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import classes from "../../Debug.module.css";
 import { modals } from "@mantine/modals";
 interface LoggingPanelProps {}
@@ -47,39 +47,53 @@ export const LoggingPanel = ({}: LoggingPanelProps) => {
     });
   };
   return (
-    <Box>
-      <SearchField value={search} onChange={(e) => setSearch(e)} />
-      <DataTable
-        className={`${classes.databaseLogging}`}
-        data-alert={useHasAlert()}
-        mt={10}
-        striped
-        idAccessor={"command"}
-        records={data || []}
-        columns={[
-          { accessor: "command", title: useTranslateDataGridColumns("command") },
-          { accessor: "count", title: useTranslateDataGridColumns("count") },
-          {
-            accessor: "actions",
-            title: useTranslateDataGridColumns("actions.title"),
-            render: (record) => (
-              <ActionWithTooltip
-                tooltip={useTranslateDataGridColumns("actions.buttons.remove_tooltip")}
-                icon={faTrash}
-                color="red"
-                onClick={async (e) => {
-                  e.stopPropagation();
-                  await api.removeLog(record.command);
-                  refetch();
-                }}
-              />
-            ),
-          },
-        ]}
-      />
-      <Button mt={10} onClick={async () => OpenAddLogModal()}>
-        {useTranslateTabLogging("buttons.add_log")}
-      </Button>
+    <Box className={classes.panel}>
+      <Box className={`kf-panel ${classes.toolbar}`}>
+        <Box className={classes.search}>
+          <SearchField value={search} onChange={(e) => setSearch(e)} />
+        </Box>
+        <Button
+          className={`kf-primary kf-cut ${classes.toolbarAction}`}
+          leftSection={<FontAwesomeIcon icon={faPlus} />}
+          onClick={async () => OpenAddLogModal()}
+        >
+          {useTranslateTabLogging("buttons.add_log")}
+        </Button>
+      </Box>
+      <Box className={`kf-panel ${classes.tableFrame}`} data-kf-quiet>
+        <DataTable
+          className={classes.table}
+          height={"100%"}
+          striped
+          highlightOnHover
+          idAccessor={"command"}
+          records={data || []}
+          columns={[
+            { accessor: "command", title: useTranslateDataGridColumns("command"), cellsClassName: classes.command },
+            { accessor: "count", title: useTranslateDataGridColumns("count"), width: 140, textAlign: "right", cellsClassName: classes.num },
+            {
+              accessor: "actions",
+              title: useTranslateDataGridColumns("actions.title"),
+              width: 110,
+              textAlign: "right",
+              render: (record) => (
+                <ActionWithTooltip
+                  tooltip={useTranslateDataGridColumns("actions.buttons.remove_tooltip")}
+                  icon={faTrash}
+                  color="red"
+                  actionProps={{ size: "sm" }}
+                  iconProps={{ size: "xs" }}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    await api.removeLog(record.command);
+                    refetch();
+                  }}
+                />
+              ),
+            },
+          ]}
+        />
+      </Box>
     </Box>
   );
 };

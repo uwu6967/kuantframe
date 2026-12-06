@@ -235,9 +235,11 @@
   white-space: nowrap;
   color: var(--kf-text);
 
+  /* The mod name (TextTranslate colours it inline). */
   & :global(.mantine-Text-root) {
     font-size: inherit;
     font-weight: 600;
+    color: var(--kf-riven) !important;
   }
 }
 

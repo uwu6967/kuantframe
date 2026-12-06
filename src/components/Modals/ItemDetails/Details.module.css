@@ -140,9 +140,20 @@
   color: var(--kf-negative) !important;
 }
 
+/* Riven grade: a badge well mirroring the thumbnail on the other side of the header. */
 .grade {
   flex: none;
-  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  background: var(--kf-surface-1);
+}
+
+@media (max-width: 760px) {
+  .grade {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -177,6 +188,42 @@
   }
 }
 
+/* Controls in a section title strip: inline caption + compact select, legend chips, counters. */
+.headControls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+
+  & :global(.kf-chip)[data-roll="mandatory"] {
+    --color: var(--kf-riven);
+  }
+
+  & :global(.kf-chip)[data-roll="optional"] {
+    --color: var(--kf-text-mute);
+  }
+}
+
+.headControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  & :global(.mantine-Select-input) {
+    min-height: 28px;
+    height: 28px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.count {
+  flex: none;
+  color: var(--kf-text-dim);
+}
+
 /* A list section whose height follows its neighbour: the list scrolls inside. */
 .listBody {
   position: relative;
@@ -188,6 +235,10 @@
   position: absolute;
   inset: 0;
   padding: 10px;
+}
+
+.listEmpty {
+  min-height: 240px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -268,9 +319,225 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* DynamicForm brings its own side padding; the section body already has it. */
+  & :global(.mantine-NumberInput-input)::placeholder {
+    font-family: var(--mantine-font-family);
+    font-size: 12px;
+  }
+
+  /* DynamicForm brings its own side padding (inline); the section body already has it. */
   & form > :global(.mantine-Box-root),
   & form > div {
-    padding-inline: 0;
+    padding-inline: 0 !important;
+  }
+
+  /* Field rows: hidden fields must not reserve a share, the visible ones split the row. */
+  & :global(.mantine-Group-root)[data-grow] > * {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  /* The action row of DynamicForm: a footer strip. */
+  & form > div > :global(.mantine-Group-root):last-child:not([data-grow]) {
+    margin-top: 16px !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--kf-line);
+  }
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 14px;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kf-line);
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: modifier meters.                                              */
+/* ------------------------------------------------------------------ */
+.modifiers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: similar auctions on Warframe Market.                          */
+/* ------------------------------------------------------------------ */
+.auctionsBody {
+  padding: 10px 6px 10px 10px;
+}
+
+.auctions {
+  padding-right: 10px;
+}
+
+.auction {
+  min-height: 132px;
+  transition: border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--kf-riven) 55%, transparent);
+  }
+
+  & > :global(.mantine-Card-section)[data-section="header"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 32px;
+    background: var(--kf-surface-1);
+  }
+}
+
+/* Similarity score and asking price: mono readouts in the card header. */
+.similarity,
+.auctionPrice {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* TextTranslate sets its colour inline. */
+.similarity {
+  padding-left: 7px;
+  color: var(--kf-riven) !important;
+}
+
+.auctionPrice {
+  padding-right: 6px;
+  color: var(--kf-text) !important;
+
+  & svg {
+    margin-left: 3px;
+    color: var(--kf-text-dim);
+  }
+}
+
+.auctionBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 100%;
+  min-height: 84px;
+  padding-block: 4px;
+
+  & :global(.mantine-Text-root) {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Attributes the stock riven does not share are struck through: dim them as well. */
+  & :global(.mantine-Text-root)[style*="line-through"] {
+    opacity: 0.6;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: roll evaluation. Roll sets on the left, tolerated negatives   */
+/* on the right. A lit marker = the riven has that attribute.           */
+/* ------------------------------------------------------------------ */
+.rollLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 280px);
+  gap: 12px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rolls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.roll,
+.rollNegatives {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+}
+
+.rollIndex {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--kf-text-mute);
+}
+
+.rollNegativesTitle {
+  color: var(--kf-negative);
+}
+
+.rollBlock {
+  --_roll: var(--kf-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+  box-shadow: inset 2px 0 0 var(--_roll);
+
+  &[data-roll="mandatory"] {
+    --_roll: var(--kf-riven);
+    background: color-mix(in srgb, var(--kf-riven) 12%, var(--kf-surface-0));
+  }
+
+  &[data-roll="negative"] {
+    --_roll: var(--kf-negative);
+    background: color-mix(in srgb, var(--kf-negative) 10%, var(--kf-surface-0));
+  }
+}
+
+.rollAttr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 24px;
+}
+
+.rollMark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--kf-text-mute);
+}
+
+.rollAttr[data-match="true"] .rollMark {
+  border-color: var(--kf-positive);
+  background: var(--kf-positive);
+  box-shadow: 0 0 8px var(--kf-positive);
+}
+
+.rollText {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--kf-text-dim);
+
+  &[data-match="true"] {
+    font-weight: 700;
+    color: var(--kf-text);
   }
 }

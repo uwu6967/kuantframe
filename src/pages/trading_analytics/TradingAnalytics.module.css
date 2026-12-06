@@ -264,11 +264,21 @@
   padding-top: 12px;
   border-top: 1px solid var(--kf-line);
 
+  /*
+   * Captions are one fixed 23px line: MinMax (shared) offsets its unlabelled upper bound
+   * by exactly that much, so both bounds and every other control sit on one baseline.
+   */
   & :global(.mantine-InputWrapper-label) {
+    display: block;
+    height: 23px;
+    overflow: hidden;
     font-size: 11px;
     font-weight: 700;
+    line-height: 17px;
     letter-spacing: 0.12em;
+    text-overflow: ellipsis;
     text-transform: uppercase;
+    white-space: nowrap;
     color: var(--kf-text-mute);
   }
 
@@ -286,6 +296,11 @@
   & :global(.mantine-InputWrapper-description) {
     order: 3;
     margin-top: 5px;
+  }
+
+  /* Mantine leaves room above an input for the description that used to sit there. */
+  & :global(.mantine-Input-wrapper) {
+    margin-top: 0;
   }
 
   & :global(.mantine-NumberInput-input) {
@@ -710,9 +725,12 @@
   }
 
   & :global(.mantine-DatePickerInput-input) {
+    overflow: hidden;
     font-family: var(--kf-font-num);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -787,7 +805,13 @@
   }
 
   .split {
-    grid-template-columns: minmax(0, 1fr) 232px;
+    grid-template-columns: minmax(0, 1fr) 244px;
+  }
+
+  /* Six data sets on one line at the minimum window width (1024px). */
+  .tab {
+    padding: 0 11px;
+    letter-spacing: 0.08em;
   }
 }
 

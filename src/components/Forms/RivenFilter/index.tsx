@@ -1,9 +1,10 @@
-import { Group, Box, Button, Collapse, Switch, Grid, NumberInput, Stack } from "@mantine/core";
+import { Group, Box, Button, Collapse, Switch, NumberInput, Stack } from "@mantine/core";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { useForm } from "@mantine/form";
 import { TauriTypes } from "$types";
 import { MinMax } from "@components/Forms/MinMax";
 import { RivenFilterAttribute } from "@components/Forms/RivenFilterAttribute";
+import classes from "./RivenFilter.module.css";
 
 export type RivenFilterProps = {
   value: TauriTypes.StockRivenFilter;
@@ -28,23 +29,23 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
     validate: {},
   });
   return (
-    <Box w={"100%"} p={"sm"}>
+    <Box w={"100%"} className={classes.root}>
       <form
         onSubmit={form.onSubmit((data) => {
           console.log("RivenFilter onSubmit", data);
           onSubmit(data);
         })}
       >
-        <Group gap="md">
+        <Box className={`kf-well ${classes.master}`} data-active={form.values.enabled}>
           <Switch
             label={useTranslateFormFields("enabled.label")}
             checked={form.values.enabled}
             onChange={(event) => form.setFieldValue("enabled", event.currentTarget.checked)}
           />
-        </Group>
+        </Box>
         <Collapse expanded={form.values.enabled}>
-          <Grid>
-            <Grid.Col span={6}>
+          <Box className={classes.grid}>
+            <Box className={`kf-panel ${classes.card} ${classes.ranges}`} data-kf-quiet>
               <MinMax
                 label={useTranslateFormFields("re_rolls.label")}
                 value={form.values.re_rolls}
@@ -58,30 +59,31 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
                 value={form.values.mastery_rank}
                 onChange={(mastery_rank) => form.setFieldValue("mastery_rank", mastery_rank)}
               />
-            </Grid.Col>
-            <Grid.Col span={6}>
-              <Group gap="md">
+            </Box>
+            <Box className={`kf-panel ${classes.card}`} data-kf-quiet>
+              <Group gap="md" align="flex-end" wrap="nowrap">
+                <NumberInput
+                  className={classes.similarity}
+                  label={useTranslateFormFields("similarity.label")}
+                  placeholder="0"
+                  value={form.values.similarity || 0}
+                  min={0}
+                  max={100}
+                  onChange={(event) => {
+                    const value = Number(event);
+                    if (value == 0) form.setFieldValue("similarity", undefined);
+                    else form.setFieldValue("similarity", value);
+                  }}
+                  suffix=" %"
+                />
                 <Switch
+                  className={classes.negative}
                   label={useTranslateFormFields("required_negative.label")}
                   checked={form.values.required_negative}
                   onChange={(event) => form.setFieldValue("required_negative", event.currentTarget.checked)}
                 />
               </Group>
-              <NumberInput
-                label={useTranslateFormFields("similarity.label")}
-                placeholder="0"
-                value={form.values.similarity || 0}
-                min={0}
-                max={100}
-                onChange={(event) => {
-                  const value = Number(event);
-                  if (value == 0) form.setFieldValue("similarity", undefined);
-                  else form.setFieldValue("similarity", value);
-                }}
-                suffix=" %"
-                mt="md"
-              />
-              <Stack mt="md" gap="md">
+              <Stack mt="md" gap={6}>
                 {(form.values.attributes ?? []).map((attribute, index) => (
                   <RivenFilterAttribute
                     key={index}
@@ -94,16 +96,17 @@ export function RivenFilter({ value, onSubmit }: RivenFilterProps) {
                   />
                 ))}
               </Stack>
-            </Grid.Col>
-          </Grid>
+            </Box>
+          </Box>
         </Collapse>
         {form.isDirty() && (
-          <Button mt={15} type="submit" color="blue" radius="md" fullWidth>
-            {useTranslateButtons("save.label")}
-          </Button>
+          <Group justify="flex-end" className={classes.footer}>
+            <Button type="submit" className="kf-primary kf-cut">
+              {useTranslateButtons("save.label")}
+            </Button>
+          </Group>
         )}
       </form>
     </Box>
   );
 }
-

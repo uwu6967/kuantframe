@@ -1,19 +1,337 @@
+/*
+ * Debug console (Void Terminal).
+ * Same build as the other book pages: a fixed-height column under the 65px shell header
+ * (tab bar, toolbar panel, framed table). The table frame is the flex child, so nothing
+ * is measured and the page itself never scrolls.
+ */
 .container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--kf-shell-header-h));
+  padding: 16px 16px 14px;
+
+  /* The alert ticker hangs 40px under the header: start below it. */
   &.alert {
-    margin-top: 30px;
+    padding-top: calc(var(--kf-shell-alert-h) + 8px);
   }
 }
 
-.databaseLogging {
-  margin-top: 30px;
+/* ------------------------------------------------------------------ */
+/* Tab bar (same build as the Live Scraper / inventory tab bars).       */
+/* ------------------------------------------------------------------ */
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.databaseLogging,
-.dataTableEELog {
-  --offset: 300px;
-  height: calc(100vh - var(--offset)) !important;
+.tabList {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--kf-line);
+  border-radius: 0;
+  background: transparent;
+}
 
-  &[data-alert="true"] {
-    --offset: 350px;
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
   }
+
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
+  }
+
+  &[data-active] :global(.mantine-Tabs-tabSection) {
+    color: var(--kf-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
+  }
+}
+
+.tabPanel {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar panel: search / entry form on the left, actions on the right. */
+/* ------------------------------------------------------------------ */
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px 14px;
+
+  &[data-wrap] {
+    flex-wrap: wrap;
+  }
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+
+  /* The label stays for screen readers, hidden visually. */
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Input-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+}
+
+.toolbarAction {
+  flex: none;
+  height: var(--kf-control-h);
+  padding-inline: 18px;
+}
+
+/* Filter drawer under the search field. */
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 10px 12px;
+}
+
+.entryForm {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * Minimum window: the entry form takes the full row (item + numbers, then operations)
+ * and the fake orders key sits at the end of the operations row.
+ */
+@media (max-width: 1200px) {
+  .toolbar[data-wrap] {
+    position: relative;
+  }
+
+  .toolbar[data-wrap] .entryForm {
+    flex-basis: 100%;
+  }
+
+  .toolbar[data-wrap] .flag {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+  }
+}
+
+/* Fake orders switch: a chip-sized well next to the entry form. */
+.flag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--kf-control-h);
+  padding: 0 12px;
+
+  & :global(.mantine-Checkbox-label) {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--kf-text-dim);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Framed table: takes the remaining height, scrolls inside.            */
+/* ------------------------------------------------------------------ */
+.tableFrame {
+  flex: 1;
+  min-height: 0;
+}
+
+.table {
+  height: 100%;
+  border-radius: var(--kf-radius);
+  background-color: var(--kf-surface-0);
+}
+
+.num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--kf-text);
+}
+
+.mono {
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--kf-text-dim);
+  word-break: break-word;
+}
+
+.command {
+  font-family: var(--kf-font-num);
+  font-size: 13px;
+  color: var(--kf-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* States: accordion of read-only state dumps.                          */
+/* ------------------------------------------------------------------ */
+.states {
+  height: 100%;
+}
+
+.statesInner {
+  margin-right: 12px;
+}
+
+/* One framed row per state dump: title strip with the Orokin marker, black body. */
+.stateItem {
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background-color: var(--kf-surface-0);
+
+  & + & {
+    margin-top: 6px;
+  }
+
+  &[data-active] {
+    border-color: var(--kf-gold-line);
+  }
+}
+
+.stateControl {
+  min-height: 42px;
+  padding-inline: 14px;
+  border-radius: var(--kf-radius);
+  color: var(--kf-text-dim);
+
+  &:hover {
+    background-color: var(--kf-surface-2);
+    color: var(--kf-text);
+  }
+
+  &[data-active] {
+    box-shadow: inset 2px 0 0 var(--kf-accent);
+    background-color: var(--kf-gold-tint);
+  }
+}
+
+.stateLabel {
+  padding-block: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-text-dim);
+
+  .stateControl:hover &,
+  .stateControl[data-active] & {
+    color: var(--kf-gold-hi);
+  }
+}
+
+.stateContent {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--kf-line);
+}
+
+.json :global(.mantine-JsonInput-input),
+.json :global(.mantine-Input-input) {
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--kf-text-dim);
+}
+
+.stateBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.stateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stateCell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stateTable {
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background-color: var(--kf-surface-0);
+}
+
+/* Operation chips: the LED carries the book colour. */
+.ops :global(.kf-chip)[data-op="buy"] {
+  --color: var(--kf-buy);
+}
+
+.ops :global(.kf-chip)[data-op="sell"] {
+  --color: var(--kf-sell);
+}
+
+.ops :global(.kf-chip)[data-op="wishlist"] {
+  --color: var(--kf-wishlist);
+}
+
+.ops :global(.kf-chip)[data-op="syndicate"] {
+  --color: var(--kf-syndicate);
 }

@@ -1,0 +1,19 @@
+/* Positive / negative attribute group captions: lit marker + label in the semantic colour. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 20px;
+  color: var(--kf-positive);
+
+  &[data-positive="false"] {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--kf-line-soft);
+    color: var(--kf-negative);
+  }
+
+  & :global(.kf-label) {
+    color: inherit;
+  }
+}

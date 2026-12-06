@@ -2186,7 +2186,8 @@
     },
     "price_history_popover": {
       "labels": {
-        "price_history": "Price History"
+        "price_history": "Price History",
+        "empty": "No price changes recorded"
       }
     },
     "item_hover_card": {

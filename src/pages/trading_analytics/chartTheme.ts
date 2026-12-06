@@ -20,6 +20,7 @@ export type ChartPalette = {
   info: string;
   sale: string;
   purchase: string;
+  trade: string;
   fontNum: string;
 };
 
@@ -37,6 +38,7 @@ const TOKENS: Record<keyof ChartPalette, [string, string]> = {
   info: ["--kf-info", "#5b9dff"],
   sale: ["--qf-transaction-type-sale", "#3ddc84"],
   purchase: ["--qf-transaction-type-purchase", "#ff5c6c"],
+  trade: ["--qf-transaction-type-trade", "#5b9dff"],
   fontNum: ["--kf-font-num", "ui-monospace, Consolas, Menlo, monospace"],
 };
 

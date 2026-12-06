@@ -1,0 +1,69 @@
+/*
+ * Summary category form (Void Terminal): icon + name on one row, then the tag and type
+ * pickers at full width. The modal frame, the input wells and the buttons come from the
+ * global skins; this only sets the grid, the captions and the action row.
+ */
+.root {
+  width: 100%;
+}
+
+.form {
+  /* DynamicForm lays the fields out in one Mantine Group: make it the form grid. */
+  & form > div > :global(.mantine-Group-root):first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 12px;
+  }
+
+  /* Tags and types take the whole row. */
+  & form > div > :global(.mantine-Group-root):first-child > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  /* Caption, control, then the helper text under it: the icon / name pair stays on one line. */
+  & :global(.mantine-InputWrapper-root) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-InputWrapper-description) {
+    order: 3;
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-InputWrapper-error) {
+    order: 4;
+  }
+
+  /* Mantine leaves room above an input for the description that used to sit there. */
+  & :global(.mantine-Input-wrapper) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* The help icon in an input is a hint, not an action. */
+  & :global(.mantine-TextInput-section) svg {
+    color: var(--kf-text-mute);
+  }
+
+  /* Action row: one hairline above the commit key. */
+  & form > div > :global(.mantine-Group-root):last-child {
+    margin-top: 18px !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--kf-line);
+  }
+}

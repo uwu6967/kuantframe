@@ -1,6 +1,89 @@
+/*
+ * One line of a price ledger (Void Terminal): mono price on the left, age and the
+ * optional delete key on the right. Stacked lines read as one ledger: hairline frame,
+ * 4px apart, no glow, no fill beyond the strip face.
+ */
 .root {
-  border: 1px solid var(--mantine-color-dark-3);
-  &[data-order-type='sell'] {
-    box-shadow: inset 4px 0 0 0 var(--trade-type-sale);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background-color: var(--kf-surface-1);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &:hover {
+    border-color: var(--kf-line-strong);
+    background-color: var(--kf-surface-2);
+  }
+
+  /* Order side, when the caller marks the line. */
+  &[data-order-type="sell"] {
+    box-shadow: inset 2px 0 0 0 var(--kf-sell);
+  }
+
+  &[data-order-type="buy"] {
+    box-shadow: inset 2px 0 0 0 var(--kf-buy);
+  }
+}
+
+.price {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--kf-text);
+}
+
+.plat {
+  align-self: center;
+  font-size: 11px;
+  color: var(--kf-info);
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+
+  /* TimerStamp is shared and sets its size and colour inline (style props): hence !important. */
+  & :global(.mantine-Text-root) {
+    overflow: hidden;
+    font-family: var(--kf-font-num);
+    font-size: 12px !important;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--kf-text-dim) !important;
+  }
+}
+
+/* Without a delete key the age keeps the same inset as the price. */
+.meta > :global(.mantine-Text-root):last-child {
+  margin-right: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
   }
 }

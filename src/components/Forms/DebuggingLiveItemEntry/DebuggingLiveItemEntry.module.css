@@ -1,0 +1,58 @@
+/*
+ * Debug live item entry (Void Terminal): one wrapping row of compact fields with
+ * uppercase captions and mono numerals, the add / edit key aligned on the input baseline.
+ */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: var(--kf-label-size);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--kf-label-track);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+  }
+}
+
+.number {
+  width: 132px;
+}
+
+/* Minimum window: the five numbers stay on the item row. */
+@media (max-width: 1200px) {
+  .number {
+    width: 104px;
+  }
+}
+
+/* Operations + the add / edit key: one unit, so the key never wraps away from its field. */
+.submit {
+  display: flex;
+  flex: 1 1 270px;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 270px;
+  max-width: 410px;
+}
+
+.operations {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  flex: none;
+  height: 36px;
+}
