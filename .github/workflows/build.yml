@@ -32,41 +32,18 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Use the pushed git tag (v1.6.28.6), not Cargo/npm's 1.6.28+6 SemVer.
+          # Use the pushed git tag (v1.6.28.7), not Cargo/npm's 1.6.28+7 SemVer.
           tagName: ${{ github.ref_name }}
           releaseName: "Kuantframe ${{ github.ref_name }}"
-          releaseBody: |
-            Windows installers for **Kuantframe** v1.6.28.6 (Quantframe fork).
-
-            App/Cargo version is `1.6.28+6` (valid SemVer). Windows file version and this release tag are **1.6.28.6**.
-
-            ### Download
-            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+6_x64-setup.exe`
-            - **MSI** installer if you prefer: `Kuantframe_1.6.28+6_x64_en-US.msi`
-
-            Install, then open Kuantframe from the Start Menu / Desktop shortcut.
-
-            Windows SmartScreen may warn because the installer isn't signed. More info, then Run anyway, if you trust this repo.
-
-            ### What's new
-            - The whole app has a new look, "Void Terminal": true black with thin gold lines, cut-corner buttons and monospace numbers.
-            - Settings uses a left-side menu instead of top tabs.
-            - Kuantframe Black is the default theme. Default and Catppuccin Mocha are still under Appearance, Theme.
-            - Live Scraper has one control bar with colour-coded Trade Mode toggles, and hovering an item shows it as a mod-style card.
-
-            Still here from 1.6.28.5: buy orders come down when Buy is off, the riven price model, and the upstream fixes for overfilled buy orders, Portuguese and the login form.
-
-            ### Important
-            Do **not** run `src-tauri\target\debug\Kuantframe.exe` from a source checkout. That debug build expects Vite on localhost and shows a blank window / `localhost refused to connect`. Use this installer (or `pnpm run tauri:dev` when developing).
-
-            ### Blank slate
-            This build ships **no personal data**: no login, stock/items, settings, or webhooks.
-            First launch creates empty defaults in `%LOCALAPPDATA%\dev.kuantframe`.
-
-            ### Notes
-            - Separate from official Quantframe (`dev.kenya.quantframe`)
-            - Login/cache still use `https://api.quantframe.app`
-            - Windows SmartScreen may warn (unsigned) — More info → Run anyway if you trust the source
           releaseDraft: false
           prerelease: false
           args: ""
+
+      # tauri-action leaves the title and notes alone when the release already exists
+      # (published by hand), so write them here.
+      - name: set release title and notes
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ github.ref_name }}" --title "Kuantframe ${{ github.ref_name }}" --notes-file .github/release-notes.md

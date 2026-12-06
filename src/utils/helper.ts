@@ -182,7 +182,7 @@ export interface DisplaySettings {
 export const ApplyTemplate = (template: string, data: Record<string, DisplaySettings>) => {
   return template.replace(/<([^>]+)>/g, (_, key) => {
     const { value, prefix, suffix } = data[key] || {};
-    return String(`${prefix || ""}${value || ""}${suffix || ""}`);
+    return String(`${prefix || ""}${value ?? ""}${suffix || ""}`);
   });
 };
 

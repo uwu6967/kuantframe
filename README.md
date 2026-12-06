@@ -8,8 +8,8 @@ Releases are Windows only. That's what I run and what the installers are built f
 
 ## Install
 
-1. Go to [Releases](https://github.com/uwu6967/kuantframe/releases). The latest is [v1.6.28.6](https://github.com/uwu6967/kuantframe/releases/tag/v1.6.28.6).
-2. Download `Kuantframe_1.6.28+6_x64-setup.exe` and run it. There's an `.msi` too if you'd rather have that.
+1. Go to [Releases](https://github.com/uwu6967/kuantframe/releases). The latest is [v1.6.28.7](https://github.com/uwu6967/kuantframe/releases/tag/v1.6.28.7).
+2. Download `Kuantframe_1.6.28+7_x64-setup.exe` and run it. There's an `.msi` too if you'd rather have that.
 3. Windows will probably show a SmartScreen warning, because the installer isn't signed. Click "More info", then "Run anyway".
 4. Open Kuantframe from the Start Menu and log in with your warframe.market email and password.
 
@@ -85,7 +85,7 @@ This build follows official Quantframe through v1.6.31, plus the riven price mod
 | **Item-mode status** | With Stock Mode set to Item, an empty pass says "No items to update this pass", and starting or stopping clears the old line. Same report as [upstream issue #133](https://github.com/Kenya-DK/quantframe-react/issues/133) |
 | **Trade Mode on the Live Scraper page** | The Buy / Sell / Wish List picker sits next to Start and saves as soon as you change it. It's no longer in Settings. Each mode is its own colour-coded toggle |
 | **Turning Buy off removes buy orders** | With Wish List on, turning Buy off used to leave every buy order up. Now buy orders are deleted unless the item is on your wish list, and turning Sell off deletes sell orders whatever else is on. Needs **Delete conflicting orders** or **Auto delete** ticked |
-| **Void Terminal redesign** | The whole app has a new look: true black with thin gold lines, cut-corner buttons and monospace numbers. Settings uses a left-side menu instead of top tabs. **Kuantframe Black** is the default theme; Default and Catppuccin Mocha are still under Appearance → Theme |
+| **Void Terminal redesign** | The whole app has a new look: true black with thin gold lines, straight-edged buttons and monospace numbers. Settings uses a left-side menu instead of top tabs. **Kuantframe Black** is the default theme; Default and Catppuccin Mocha are still under Appearance → Theme |
 | **Mod card on hover** | Hovering an item name in the Live Scraper tables shows it as a mod-style card with the in-game art, rarity frame, stat text, rank and trade tax. Rivens show the riven card. The stat text is loaded from warframe.market |
 
 Kuantframe still depends on Kenya-DK's backend at `api.quantframe.app` for login, prices, the item cache and everything else Quantframe does in the cloud. I don't run a server.
@@ -113,7 +113,7 @@ The `.exe` and `.msi` land in `src-tauri\target\release\bundle\nsis\` and `src-t
 
 `pnpm run lint` and `pnpm run build` check the frontend. `cargo test` inside `src-tauri` runs the Rust tests. Pushing a `v*` tag kicks off `.github/workflows/build.yml`, which builds the installers on `windows-latest` and attaches them to a GitHub Release. No signing keys needed. The code compiles on Linux as well and CI checks that on pull requests, but I don't use or test it there.
 
-One quirk: Cargo and npm won't accept a four-part version, so the app reports itself as `1.6.28+6` while the release tag is `v1.6.28.6`. Same build.
+One quirk: Cargo and npm won't accept a four-part version, so the app reports itself as `1.6.28+7` while the release tag is `v1.6.28.7`. Same build.
 
 ## Contact
 

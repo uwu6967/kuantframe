@@ -1,13 +1,11 @@
 ## Changes
 
-- ✨ The whole app has a new look, "Void Terminal": true black with thin gold lines, cut-corner buttons and monospace numbers. Every page and pop-up is restyled.
-- ✨ Settings uses a left-side menu with section cards instead of top tabs.
-- ✨ **Kuantframe Black** is the default theme. If you were on the old default you are moved to it once. A theme you picked yourself is left alone, and Default and Catppuccin Mocha are still under Appearance → Theme.
-- ✨ Live Scraper: one control bar with a status light, the current step, colour-coded Trade Mode toggles and Start/Stop. Each tab has its own accent colour.
-- ✨ Hovering an item name in the Live Scraper tables shows it as a mod-style card with the in-game art, rarity frame, stat text, rank and trade tax. Rivens show the riven card.
+- 🛠️ Buttons and tabs are straight rectangles now. The diagonal cut corners are gone because they looked crooked.
+- 🛠️ Alignment pass over every page, the Settings panes and the pop-ups at small, medium and large window sizes: buttons, inputs and icon keys in one row share the same height, tables no longer run a pixel past their panel, and dropdowns stay inside the window at the minimum size.
+- 🛠️ Rank 0 items show "Rank 0" instead of just "Rank".
+- 🛠️ The Trade Messages price pop-up shows real labels instead of raw translation keys.
 
 ## Dev Notes
 
-- The mod card loads stat text from `api.warframe.market/v2/item/*` through the Tauri HTTP plugin. That is the only address the plugin is allowed to reach.
-- Shared design tokens live in `src/kuantframe.css`.
-- App version is `1.6.28+6`. Release tag is `v1.6.28.6`. Windows file version is 1.6.28.6.
+- The build now writes the release title and notes itself from `.github/release-notes.md`.
+- App version is `1.6.28+7`. Release tag is `v1.6.28.7`. Windows file version is 1.6.28.7.

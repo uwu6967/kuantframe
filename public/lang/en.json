@@ -572,6 +572,15 @@
           }
         }
       },
+      "price": {
+        "title": "Set Price",
+        "fields": {
+          "price": {
+            "label": "Price",
+            "description": "The price to use in the trade message"
+          }
+        }
+      },
       "minimum_price": {
         "title": "Minimum Price",
         "fields": {
@@ -1864,7 +1873,8 @@
           },
           "template": {
             "label": "Trade Message Template",
-            "description": "The template to use for generating the message."
+            "description": "The template to use for generating the message.",
+            "placeholder": "Write a template or pick one from the list"
           },
           "chat_icon": {
             "label": "Chat Icons",
