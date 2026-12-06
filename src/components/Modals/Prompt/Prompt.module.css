@@ -36,7 +36,6 @@
 /* Confirm: the gold chamfered primary (stays gold while loading). */
 .root :global(.mantine-Button-root):where([type="submit"]) {
   border-radius: 0;
-  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% calc(100% - var(--kf-cut)), calc(100% - var(--kf-cut)) 100%, 0 100%, 0 var(--kf-cut));
 }
 
 .root :global(.mantine-Button-root):where([type="submit"]):where(:not(:disabled:not([data-loading]), [data-disabled]:not([data-loading]))) {

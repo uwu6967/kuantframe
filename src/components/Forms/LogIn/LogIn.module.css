@@ -122,14 +122,6 @@
   border-radius: 0;
   font-size: 13px;
   letter-spacing: 0.22em;
-  clip-path: polygon(
-    var(--kf-cut-lg) 0,
-    100% 0,
-    100% calc(100% - var(--kf-cut-lg)),
-    calc(100% - var(--kf-cut-lg)) 100%,
-    0 100%,
-    0 var(--kf-cut-lg)
-  );
 }
 
 /* Gold unless really disabled (a loading button is disabled too, but stays gold). */

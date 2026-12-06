@@ -52,7 +52,6 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--kf-text-mute);
-  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
   transition:
     background var(--kf-dur-fast) var(--kf-ease),
     color var(--kf-dur-fast) var(--kf-ease),

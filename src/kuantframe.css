@@ -976,19 +976,16 @@
 }
 
 /*
- * .kf-cut: the Warframe diagonal (top-left + bottom-right chamfer). LEAF CONTROLS ONLY
- * (buttons, tabs): clip-path clips outlines and shadows, so focus is an inset ring.
- * Do not draw an outline/ring border on a .kf-cut element: it is lost on the diagonals.
+ * .kf-cut: marks the primary leaf control (primary button). Straight edges: the
+ * diagonal chamfer was dropped because it read as crooked next to square controls.
  */
 .kf-cut {
-  --_c: var(--kf-cut);
-  border-radius: 0;
-  clip-path: polygon(var(--_c) 0, 100% 0, 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, 0 100%, 0 var(--_c));
+  border-radius: var(--kf-radius, 2px);
 }
 
 .kf-cut:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--kf-focus);
+  outline: 2px solid var(--kf-focus);
+  outline-offset: 2px;
 }
 
 /* .kf-diamond: status / section marker. Colour = currentColor. data-lit adds glow, data-pulse animates. */
