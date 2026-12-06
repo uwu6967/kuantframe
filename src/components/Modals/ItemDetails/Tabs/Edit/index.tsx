@@ -4,6 +4,8 @@ import { SelectSubType } from "@components/Forms/SelectSubType";
 import { TooltipIcon } from "@components/Shared/TooltipIcon";
 import { useTranslateCommon, useTranslateModals } from "@hooks/useTranslate.hook";
 import { Box } from "@mantine/core";
+import { DetailsSection } from "../../Section";
+import classes from "../../Details.module.css";
 
 interface Properties {
   t_type?: TauriTypes.CacheTradableItemSubType;
@@ -143,14 +145,16 @@ export function EditTab({ lookup, value, onSave }: EditTabProps) {
   };
 
   return (
-    <Box>
-      <DynamicForm<EditFormValues>
-        i18n_key="components.modals.item_details.tabs.edit.fields"
-        value={formValue}
-        items={items}
-        onSubmit={handleSave}
-        confirmLabel={useTranslateCommon("buttons.save.label")}
-      />
-    </Box>
+    <DetailsSection title={useTranslateTab("title")}>
+      <Box className={classes.form}>
+        <DynamicForm<EditFormValues>
+          i18n_key="components.modals.item_details.tabs.edit.fields"
+          value={formValue}
+          items={items}
+          onSubmit={handleSave}
+          confirmLabel={useTranslateCommon("buttons.save.label")}
+        />
+      </Box>
+    </DetailsSection>
   );
 }

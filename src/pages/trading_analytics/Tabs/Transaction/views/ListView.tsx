@@ -2,10 +2,9 @@ import { TauriTypes } from "$types";
 import { ItemName } from "@components/DataDisplay/ItemName";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faHammer, faTrash } from "@fortawesome/free-solid-svg-icons";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTranslateCommon, useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
 import { getSafePage } from "@utils/helper";
-import { Group, NumberFormatter, Text } from "@mantine/core";
+import { Group, NumberFormatter } from "@mantine/core";
 import dayjs from "dayjs";
 import { DataTable, DataTableSortStatus } from "mantine-datatable";
 import classes from "../../../TradingAnalytics.module.css";
@@ -17,7 +16,6 @@ export type ListViewProps = {
   totalPages?: number;
   totalRecords: number;
   recordsPerPage: number;
-  filterOpened: boolean;
   loadingRows: string[];
   selectedRecords: TauriTypes.TransactionDto[];
   sortStatus: DataTableSortStatus<TauriTypes.TransactionDto>;
@@ -36,7 +34,6 @@ export function ListView({
   totalPages,
   totalRecords,
   recordsPerPage,
-  filterOpened,
   loadingRows,
   selectedRecords,
   sortStatus,
@@ -58,9 +55,9 @@ export function ListView({
 
   return (
     <DataTable
-      className={`${classes.databaseTransactions} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
-      mt={"md"}
+      className={classes.table}
       striped
+      highlightOnHover
       fetching={fetching}
       records={records}
       page={getSafePage(page, totalPages)}
@@ -86,57 +83,67 @@ export function ListView({
           title: useTranslateCommon("item_name.title"),
           sortable: true,
           width: 250,
-          render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+          render: (row) => <ItemName color="gray.4" size="sm" value={row} />,
         },
         {
           accessor: "item_type",
           title: useTranslateDataGridColumns("item_type"),
           sortable: true,
           render: ({ item_type }) => (
-            <Text data-color-mode="text" data-item-type={item_type}>
+            <span className={`kf-tag ${classes.typeTag}`} data-item-type={item_type}>
               {useTranslateTransactionItemType(item_type)}
-            </Text>
+            </span>
           ),
         },
         {
           accessor: "user_name",
           title: useTranslateDataGridColumns("user_name"),
           sortable: true,
+          cellsClassName: classes.user,
         },
         {
           accessor: "quantity",
           title: useTranslateCommon("datatable_columns.quantity.title"),
           sortable: true,
+          textAlign: "right",
+          cellsClassName: classes.num,
         },
         {
           accessor: "price",
           title: useTranslateDataGridColumns("price"),
           sortable: true,
+          textAlign: "right",
+          cellsClassName: classes.num,
         },
         {
           accessor: "profit",
           title: useTranslateDataGridColumns("profit"),
           sortable: true,
-          render: ({ profit }) => (profit ? <Text c={profit >= 0 ? "green.7" : "red.7"}>{profit.toFixed(2)}</Text> : <Text>N/A</Text>),
+          textAlign: "right",
+          cellsClassName: classes.num,
+          render: ({ profit }) =>
+            profit ? <span className={profit >= 0 ? classes.pos : classes.neg}>{profit.toFixed(2)}</span> : <span className={classes.na}>N/A</span>,
         },
         {
           accessor: "credits",
           title: useTranslateDataGridColumns("credits"),
           sortable: true,
+          textAlign: "right",
+          cellsClassName: `${classes.num} ${classes.numDim}`,
           render: ({ credits }) => <NumberFormatter value={credits} thousandSeparator="," thousandsGroupStyle="thousand" />,
         },
         {
           accessor: "created_at",
           title: useTranslateDataGridColumns("created_at"),
           sortable: true,
-          render: ({ created_at }) => {
-            return <Text>{dayjs(created_at).format("DD.MM.YYYY HH:mm")}</Text>;
-          },
+          textAlign: "right",
+          cellsClassName: classes.stamp,
+          render: ({ created_at }) => dayjs(created_at).format("DD.MM.YYYY HH:mm"),
         },
         {
           accessor: "actions",
           title: useTranslateCommon("datatable_columns.actions.title"),
-          width: 75,
+          width: 92,
           render: (row) => (
             <Group gap={3}>
               <ActionWithTooltip

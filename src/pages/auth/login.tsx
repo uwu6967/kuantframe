@@ -4,11 +4,12 @@ import { LogInForm } from "@components/Forms/LogIn";
 import { TextTranslate } from "@components/Shared/TextTranslate";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
 import { useTranslateContexts, useTranslatePages } from "@hooks/useTranslate.hook";
-import { Center, Progress } from "@mantine/core";
+import { Progress } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
 import { PlaySound } from "@utils/helper";
 import { useState } from "react";
+import classes from "./Login.module.css";
 
 export default function LoginPage() {
   // States
@@ -70,7 +71,12 @@ export default function LoginPage() {
 
   useTauriEvent(TauriTypes.Events.OnStartingUp, handleStartupProgress, []);
   return (
-    <Center w={"100%"} h={"92vh"}>
+    <div className={`kf-grid ${classes.page}`}>
+      <div className={classes.reticle} aria-hidden>
+        <span className={classes.axis} />
+        <span className={classes.ring} />
+        <span className={classes.ringDashed} />
+      </div>
       <LogInForm
         hide_submit={is_banned}
         is_loading={logInMutation.isPending}
@@ -78,16 +84,19 @@ export default function LoginPage() {
         footerContent={
           <>
             {logInMutation.isPending && (
-              <Progress.Root size="xl">
-                <Progress.Section value={(interval / 5) * 100}>
-                  <Progress.Label>{progressText}</Progress.Label>
-                </Progress.Section>
-              </Progress.Root>
+              <div className={classes.progress}>
+                <span className="kf-label">{progressText}</span>
+                <Progress className={classes.progressBar} value={(interval / 5) * 100} aria-label={progressText} />
+              </div>
             )}
-            {is_banned && <TextTranslate i18nKey={useTranslateErrors("login.ban_reason")} values={{ reason: banned_reason || "" }} />}
+            {is_banned && (
+              <div className={classes.banned}>
+                <TextTranslate i18nKey={useTranslateErrors("login.ban_reason")} values={{ reason: banned_reason || "" }} />
+              </div>
+            )}
           </>
         }
       />
-    </Center>
+    </div>
   );
 }

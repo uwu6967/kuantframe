@@ -1,0 +1,92 @@
+/*
+ * Riven filter (Void Terminal): master switch, then two framed cards (numeric ranges |
+ * similarity + attribute rules) and an in-flow Save key that appears once the filter is dirty.
+ */
+.root {
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: var(--kf-label-size);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--kf-label-track);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :global(.mantine-NumberInput-input)::placeholder {
+    font-family: var(--mantine-font-family);
+    font-size: 12px;
+  }
+
+  & :global(.mantine-Switch-label) {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--kf-text);
+  }
+}
+
+/* Master switch: lit with the running colour while the filter is on. */
+.master {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    background-color var(--kf-dur-fast) var(--kf-ease);
+
+  &[data-active="true"] {
+    border-color: color-mix(in srgb, var(--kf-live) 45%, transparent);
+    background-color: color-mix(in srgb, var(--kf-live) 8%, var(--kf-surface-0));
+    box-shadow: inset 2px 0 0 var(--kf-live);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 12px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  padding: 14px;
+}
+
+.ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  /* MinMax: the arrow between the two bounds. */
+  & :global(.mantine-Group-root) > svg {
+    color: var(--kf-text-mute);
+  }
+}
+
+.similarity {
+  width: 160px;
+}
+
+.negative {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kf-line);
+}

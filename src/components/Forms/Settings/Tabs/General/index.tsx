@@ -7,6 +7,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useEffect, useState } from "react";
+import sub from "../../SettingsSub.module.css";
 export type GeneralPanelProps = {
   form: UseFormReturnType<TauriTypes.Settings>;
 };
@@ -105,8 +106,8 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
   };
 
   return (
-    <Box h="100%" p={"md"}>
-      <Stack>
+    <Box className={sub.stack}>
+      <Box className={`kf-panel ${sub.card}`} data-kf-quiet data-padded>
         <Group gap="md">
           <Select
             allowDeselect={false}
@@ -118,6 +119,8 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
             radius="md"
           />
         </Group>
+      </Box>
+      <Box className={`kf-panel ${sub.card}`} data-kf-quiet data-padded>
         <Stack gap="xs" maw={520}>
           <Text size="sm" c="dimmed">
             {useTranslateForm("import_quantframe.description")}
@@ -126,12 +129,16 @@ export const GeneralPanel = ({ form }: GeneralPanelProps) => {
             {useTranslateFormButtons("import_quantframe_label")}
           </Button>
         </Stack>
-        {isDefaultSettings() && (
-          <Button onClick={handleReset} color="red.7" pos={"absolute"} bottom={55} right={45}>
-            {useTranslateFormButtons("reset_settings_label")}
-          </Button>
-        )}
-      </Stack>
+      </Box>
+      {isDefaultSettings() && (
+        <Box className={`kf-panel ${sub.card} ${sub.danger}`} data-kf-quiet data-padded>
+          <Group justify="flex-end">
+            <Button onClick={handleReset} color="red.7">
+              {useTranslateFormButtons("reset_settings_label")}
+            </Button>
+          </Group>
+        </Box>
+      )}
     </Box>
   );
 };

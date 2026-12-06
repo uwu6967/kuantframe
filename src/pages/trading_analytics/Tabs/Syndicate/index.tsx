@@ -7,9 +7,8 @@ import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { Loading } from "@components/Shared/Loading";
 import { PatreonOverlay } from "@components/Shared/PatreonOverlay";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook";
-import { Box, Group, MultiSelect, NumberFormatter, Paper, SimpleGrid } from "@mantine/core";
+import { Box, Group, MultiSelect, NumberFormatter } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useQuery } from "@tanstack/react-query";
 import { getSafePage } from "@utils/helper";
@@ -39,7 +38,6 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
     useTranslateTabItem(`fields.${key}`, { ...context }, i18Key);
 
   // States
-  const [filterOpened, setFilterOpened] = useState<boolean>(false);
   const [canExport, setCanExport] = useState<boolean>(false);
   const [canUse, setCanUse] = useState<boolean>(false);
 
@@ -63,56 +61,61 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
   const IsLoading = () => (paginationQuery.isFetching || exportMutation.isPending) && !(paginationQuery.isSuccess && exportMutation.isSuccess);
 
   return (
-    <Box p={"md"} pos={"relative"}>
+    <Box className={classes.view}>
       <PatreonOverlay permission={TauriTypes.PermissionsFlags.SYNDICATE_PRICES_SEARCH} tier="T2+" />
-      <SearchField
-        value={queryData.values.query || ""}
-        onSearch={() => {
-          refetchQueries();
-        }}
-        searchDisabled={paginationQuery.isLoading}
-        onChange={(text) => queryData.setFieldValue("query", text)}
-        onFilterToggle={(s) => setFilterOpened(s)}
-        rightSectionWidth={35 * 3}
-        rightSection={
-          <Group gap={3}>
-            <ActionWithTooltip
-              tooltip={useTranslateTabItem("export_json_tooltip")}
-              icon={faDownload}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
-              onClick={() => exportMutation.mutate(queryData.values)}
-            />
-          </Group>
-        }
-        filter={
-          <Paper p={"sm"} mt={"md"}>
-            <SimpleGrid cols={3} spacing={"sm"}>
-              <MultiSelect
-                searchable
-                limit={5}
-                label={useTranslateFormFields("syndicate.label")}
-                data={data?.filter((item) => item.canSelect).map((item) => ({ label: item.name, value: item.uniqueName })) ?? []}
-                value={queryData.values.syndicates || []}
-                onChange={(value) => queryData.setFieldValue("syndicates", value)}
-                clearable
-              />
-              <MinMax
-                label={useTranslateTabItem("volume_label")}
-                value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
-                onChange={(value) => {
-                  queryData.setFieldValue("volume_gt", value?.min);
-                  queryData.setFieldValue("volume_lt", value?.max);
-                }}
-              />
-            </SimpleGrid>
-          </Paper>
-        }
-      />
+      <Box className={`kf-panel ${classes.deck}`} data-kf-quiet>
+        <Box className={classes.search}>
+          <SearchField
+            value={queryData.values.query || ""}
+            onSearch={() => {
+              refetchQueries();
+            }}
+            searchDisabled={paginationQuery.isLoading}
+            onChange={(text) => queryData.setFieldValue("query", text)}
+            rightSectionWidth={35 * 3}
+            rightSection={
+              <Group gap={3}>
+                <ActionWithTooltip
+                  tooltip={useTranslateTabItem("export_json_tooltip")}
+                  icon={faDownload}
+                  iconProps={{ size: "xs" }}
+                  actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
+                  onClick={() => exportMutation.mutate(queryData.values)}
+                />
+              </Group>
+            }
+            filter={
+              <Box className={classes.filters}>
+                <Box className={classes.filterTags}>
+                  <MultiSelect
+                    searchable
+                    limit={5}
+                    label={useTranslateFormFields("syndicate.label")}
+                    data={data?.filter((item) => item.canSelect).map((item) => ({ label: item.name, value: item.uniqueName })) ?? []}
+                    value={queryData.values.syndicates || []}
+                    onChange={(value) => queryData.setFieldValue("syndicates", value)}
+                    clearable
+                  />
+                </Box>
+                <Box className={classes.filterRanges}>
+                  <MinMax
+                    label={useTranslateTabItem("volume_label")}
+                    value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
+                    onChange={(value) => {
+                      queryData.setFieldValue("volume_gt", value?.min);
+                      queryData.setFieldValue("volume_lt", value?.max);
+                    }}
+                  />
+                </Box>
+              </Box>
+            }
+          />
+        </Box>
+      </Box>
       <DataTable
-        className={`${classes.databaseSyndicate} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
-        mt={"md"}
+        className={classes.table}
         striped
+        highlightOnHover
         customLoader={<Loading />}
         fetching={IsLoading()}
         records={IsLoading() ? [] : paginationQuery.data?.results || []}
@@ -139,7 +142,7 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
             title: useTranslateCommon("item_name.title"),
             sortable: true,
             width: 250,
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => <ItemName color="gray.4" size="sm" value={row} />,
           },
           {
             accessor: "syndicate",
@@ -149,24 +152,32 @@ export const SyndicatePanel = ({ isActive }: SyndicatePanelProps = {}) => {
           {
             accessor: "standingCost",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("standing_cost"),
             render: ({ standingCost }) => <NumberFormatter decimalScale={2} value={standingCost} />,
           },
           {
             accessor: "volume",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("volume"),
             render: ({ volume }) => <NumberFormatter decimalScale={2} value={volume} />,
           },
           {
             accessor: "minPrice",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("min_price"),
             render: ({ minPrice }) => <NumberFormatter decimalScale={2} value={minPrice} />,
           },
           {
             accessor: "maxPrice",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("max_price"),
             render: ({ maxPrice }) => <NumberFormatter decimalScale={2} value={maxPrice} />,
           },

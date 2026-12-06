@@ -1,9 +1,10 @@
 import { TauriTypes } from "$types";
 import { EditNotificationSetting } from "@components/Forms/EditNotificationSetting";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
-import { Tabs, Text } from "@mantine/core";
+import { Box, Tabs, Text } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { useState } from "react";
+import sub from "../../SettingsSub.module.css";
 export type NotificationsPanelProps = {
   form: UseFormReturnType<TauriTypes.Settings>;
   onHideButtons?: (value: boolean) => void;
@@ -48,7 +49,7 @@ export const NotificationsPanel = ({ form, onHideButtons }: NotificationsPanelPr
   });
 
   return (
-    <Tabs h={"82vh"} orientation="vertical" defaultValue={panels[0].id}>
+    <Tabs variant="unstyled" classNames={{ root: sub.root, list: sub.list, tab: sub.tab, panel: sub.panel }} defaultValue={panels[0].id}>
       <Tabs.List display={hideTab ? "none" : ""}>
         {panels.map((panel) => (
           <Tabs.Tab value={panel.id} key={panel.id}>
@@ -60,7 +61,9 @@ export const NotificationsPanel = ({ form, onHideButtons }: NotificationsPanelPr
       </Tabs.List>
       {panels.map((panel) => (
         <Tabs.Panel value={panel.id} key={panel.id}>
-          {panel.component}
+          <Box className={`kf-panel ${sub.card} ${sub.uncapped}`} data-kf-quiet>
+            {panel.component}
+          </Box>
         </Tabs.Panel>
       ))}
     </Tabs>

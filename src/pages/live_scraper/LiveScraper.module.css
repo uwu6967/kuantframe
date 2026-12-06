@@ -1,27 +1,410 @@
+/* Deck wrapper. The margins feed the table --offset maths below: keep 16px / 41px. */
 .liveScraper {
-  margin-top: 25px;
+  margin-top: 16px;
+  margin-bottom: 12px;
 
   &[data-has-alert="true"] {
-    margin-top: 50px;
+    margin-top: 41px;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Book tabs. Each book carries its own accent, on the tab and its panel. */
+/* ------------------------------------------------------------------ */
+.tab[data-tab="item"],
+.tabPanel[data-tab="item"] {
+  --kf-accent: var(--kf-item);
+}
+
+.tab[data-tab="riven"],
+.tabPanel[data-tab="riven"] {
+  --kf-accent: var(--kf-riven);
+}
+
+.tab[data-tab="wish_list"],
+.tabPanel[data-tab="wish_list"] {
+  --kf-accent: var(--kf-wishlist);
+}
+
+.tab[data-tab="syndicate"],
+.tabPanel[data-tab="syndicate"] {
+  --kf-accent: var(--kf-syndicate);
+}
+
+.tabList {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--kf-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
+  }
+
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
+  }
+
+  &[data-active] :global(.mantine-Tabs-tabSection) {
+    color: var(--kf-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
+  }
+}
+
+.tabPanel {
+  animation: fadeIn 0.16s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-book toolbar: create form + status chips | stats.                */
+/* ------------------------------------------------------------------ */
+.toolbar {
+  --kf-frame: var(--kf-accent);
+  padding: 12px 14px;
+}
+
+/* Both columns centre their content, so books without a create form still look composed. */
+.toolbar :global(.mantine-Grid-col) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Upstream leaves an empty spacer row in the syndicate book. */
+.toolbar :global(.mantine-Group-root):empty {
+  display: none;
+}
+
+.toolbar :global(.mantine-Input-input):not([data-error]),
+.search :global(.mantine-Input-input):not([data-error]) {
+  background: var(--kf-surface-0);
+  border-color: var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+}
+
+.toolbar :global(.mantine-Input-input):not([data-error]):focus,
+.toolbar :global(.mantine-Input-input):not([data-error]):focus-within,
+.search :global(.mantine-Input-input):not([data-error]):focus,
+.search :global(.mantine-Input-input):not([data-error]):focus-within {
+  border-color: var(--kf-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+}
+
+.toolbar :global(.mantine-InputWrapper-label) {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  margin-bottom: 5px;
+}
+
+/* Status filter chips: one fixed-height line, scrolls sideways when it overflows. */
+.chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 24px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  /* Fade the right edge so an overflowing row reads as scrollable. */
+  padding-right: 28px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  white-space: nowrap;
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  & p {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kf-text-dim);
+    text-decoration: none !important;
+  }
+
+  & [data-color-mode="bg"] {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 0;
+    box-shadow: 0 0 8px var(--color);
+  }
+
+  &:hover {
+    background: var(--kf-surface-2);
+  }
+
+  &[data-active="true"] {
+    border-color: var(--color);
+    background: color-mix(in srgb, var(--color) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--color);
+  }
+
+  &[data-active="true"] p {
+    color: var(--kf-text);
+  }
+
+  & button:focus-visible {
+    outline: 1px solid var(--kf-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Second chip group (syndicates after statuses): a little air between the two. */
+.chip:not([data-chip-group]) + .chip[data-chip-group] {
+  margin-left: 10px;
+}
+
+/* Stats column (StatsWithSegments is shared: style it only through Mantine's static classes). */
+.stats {
+  border-left: 1px solid var(--kf-line);
+  padding-left: 14px;
+
+  & > div {
+    padding: 0 !important;
+  }
+
+  & :global(.mantine-Progress-root) {
+    position: relative;
+    height: 16px;
+    border-radius: var(--kf-radius);
+    background: var(--kf-surface-2);
+  }
+
+  & :global(.mantine-Progress-section) {
+    border-radius: 0 !important;
+  }
+
+  /* Segmented meter: tick marks cut into the bar. */
+  & :global(.mantine-Progress-root)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 6px, var(--kf-surface-0) 6px 8px);
+  }
+
+  /* The ticks make in-bar labels unreadable; every percentage is repeated under the bar. */
+  & :global(.mantine-Progress-label) {
+    display: none;
+  }
+
+  & :global(.mantine-SimpleGrid-root) > div {
+    border-bottom-width: 2px;
+    padding-bottom: 4px;
+  }
+
+  & :global(.mantine-SimpleGrid-root) > div > :first-child {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-SimpleGrid-root) > div > :last-child :global(.mantine-Text-root),
+  & :global(.mantine-SimpleGrid-root) > div > :last-child span {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+/* Search strip between the toolbar and the table. */
+.search {
+  margin-top: 8px;
+
+  /* Label stays for screen readers, hidden visually. */
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Input-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables.                                                              */
+/* height = 100vh - --offset, where --offset = (table top in the app) + 31px bottom gap. */
+/* Table top = 65px AppShell header + everything above the table, so the values are     */
+/* MEASURED (1280x800, chips present) and must be re-measured if the deck, tab bar or   */
+/* toolbar change height. With an alert banner the deck moves down: +19px.              */
+/*   item / wish list (create form in the toolbar): top 375px -> 406px                  */
+/*   riven / syndicate (no create form):            top 351px -> 382px                  */
+/* ------------------------------------------------------------------ */
 .databaseStockItems,
 .databaseStockRivens,
 .databaseSyndicateItems,
 .databaseStockWishlist {
-  --offset: 400px;
+  --offset: 406px;
   height: calc(100vh - var(--offset)) !important;
+  border-radius: var(--kf-radius);
+  border: 1px solid var(--kf-line);
+  border-top-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  --mantine-datatable-background-color: var(--kf-surface-0);
+  --mantine-datatable-striped-color: var(--kf-surface-2);
+  --mantine-datatable-highlight-on-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+  --mantine-datatable-selection-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-border-color: var(--kf-line);
+  --mantine-datatable-row-border-color: var(--kf-line-soft);
+  --mantine-datatable-pagination-active-background-color-dark: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-pagination-active-text-color-dark: var(--kf-accent);
 
   &.alert {
-    --offset: 419px;
-  }
-
-  &.running {
     --offset: 425px;
   }
 
-  &.alert.running {
-    --offset: 445px;
+  & :global(.mantine-datatable-header) th {
+    background: var(--kf-surface-1);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-datatable-header) th:global(.mantine-datatable-header-cell-sortable):hover {
+    background: var(--kf-surface-2);
+  }
+
+  & :global(.mantine-datatable-pagination) {
+    background: var(--kf-surface-1);
+    font-family: var(--kf-font-num);
+    font-size: 12px;
+    color: var(--kf-text-dim);
+  }
+
+  & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control),
+  & :global(.mantine-datatable-pagination) button {
+    border-radius: var(--kf-radius);
+  }
+
+  /*
+   * Row faces. mantine-datatable ships its CSS in a layer and Mantine's unlayered Table
+   * rule (tr { background-color: transparent }) wins over it, so stripes and hover never
+   * showed. Apply them here.
+   */
+  & :global(.mantine-datatable-table[data-striped]) tbody tr:nth-of-type(odd) {
+    background-color: var(--mantine-datatable-striped-color);
+  }
+
+  & :global(.mantine-datatable-table[data-highlight-on-hover]) tbody tr:hover {
+    background-color: var(--mantine-datatable-highlight-on-hover-color);
+  }
+
+  /* Opaque hairline: a translucent one changes shade under the sticky selector cell. */
+  & tbody tr {
+    border-bottom-color: color-mix(in srgb, #fff 8%, var(--kf-surface-0));
+  }
+
+  /*
+   * Status stripe. The global rule draws it as an inset shadow on the row, but a row's
+   * own background (stripe / hover) and a selected row's cell faces paint over that.
+   * Redraw it on the first cell, and on the overlay a selected selector cell gets.
+   */
+  & tr[data-color-mode="box-shadow"] td:first-child,
+  & tr[data-color-mode="box-shadow"][data-selected] td:first-child::before {
+    box-shadow: inset 4px 0 0 0 var(--color);
+  }
+
+  /* Mantine's own Pagination rule is unlayered and beats the datatable variables: set the face directly. */
+  & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control)[data-active] {
+    background: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+    color: var(--kf-accent);
+    border-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  }
+}
+
+.databaseStockRivens,
+.databaseSyndicateItems {
+  --offset: 382px;
+
+  &.alert {
+    --offset: 401px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPanel {
+    animation: none;
   }
 }

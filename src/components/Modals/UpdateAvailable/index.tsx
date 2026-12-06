@@ -1,5 +1,7 @@
 import { useTranslateModals } from "@hooks/useTranslate.hook";
-import { Box, Button, Group, Progress, ScrollAreaAutosize, Stack, Text } from "@mantine/core";
+import { Button, Progress, ScrollAreaAutosize } from "@mantine/core";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowUpRightFromSquare, faDownload } from "@fortawesome/free-solid-svg-icons";
 import { RichTextEditor } from "@mantine/tiptap";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { open } from "@tauri-apps/plugin-shell";
@@ -8,6 +10,7 @@ import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useState } from "react";
 import { Markdown } from "tiptap-markdown";
+import classes from "./UpdateAvailable.module.css";
 export interface UpdateAvailableModalProps {
   context?: string;
   is_manual?: boolean;
@@ -38,31 +41,31 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
   });
 
   return (
-    <Box>
-      <RichTextEditor editor={editor} style={{ border: "none" }}>
-        <ScrollAreaAutosize mah="60vh" scrollbarSize={3}>
+    <div className={classes.root}>
+      <ScrollAreaAutosize className={classes.document} mah="56vh" type="auto" scrollbarSize={8}>
+        <RichTextEditor editor={editor} className={classes.editor}>
           <RichTextEditor.Content />
-        </ScrollAreaAutosize>
-      </RichTextEditor>
+        </RichTextEditor>
+      </ScrollAreaAutosize>
 
       {isDownloading && (
-        <Stack gap="xs" mt="md">
-          <Progress value={downloadProgress} size="lg" radius="md" striped animated={downloadProgress < 100} />
+        <div className={classes.progress}>
+          <Progress className={classes.progressBar} value={downloadProgress} />
           {(downloaded > 0 || contentLength > 0) && (
-            <Group justify="space-between">
-              <Text size="xs" c="dimmed">
+            <div className={classes.progressNumbers}>
+              <span>
                 {formatBytes(downloaded)} / {formatBytes(contentLength)}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {contentLength > 0 ? `${((downloaded / contentLength) * 100).toFixed(1)}%` : "0%"}
-              </Text>
-            </Group>
+              </span>
+              <span>{contentLength > 0 ? `${((downloaded / contentLength) * 100).toFixed(1)}%` : "0%"}</span>
+            </div>
           )}
-        </Stack>
+        </div>
       )}
 
-      <Group grow justify="space-between" mt={"md"}>
+      <div className={classes.actions}>
         <Button
+          className="kf-primary kf-cut"
+          leftSection={<FontAwesomeIcon icon={faDownload} />}
           loading={isDownloading}
           onClick={async () => {
             if (is_manual) return;
@@ -98,6 +101,8 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
           {is_manual ? useTranslateModal("buttons.download_manual") : useTranslateModal("buttons.download")}
         </Button>
         <Button
+          variant="default"
+          rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
           disabled={isDownloading}
           onClick={async () => {
             open(`https://github.com/Kenya-DK/quantframe-react/releases/tag/v${updater?.version || new_version}`);
@@ -105,7 +110,7 @@ export function UpdateAvailableModal({ is_manual, download_url, updater, new_ver
         >
           {useTranslateModal("buttons.read_more")}
         </Button>
-      </Group>
-    </Box>
+      </div>
+    </div>
   );
 }

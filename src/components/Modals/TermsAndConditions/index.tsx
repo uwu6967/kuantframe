@@ -3,7 +3,7 @@ import { useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "tiptap-markdown";
 import { useTranslateModals } from "@hooks/useTranslate.hook";
-import { Button, Container, Group } from "@mantine/core";
+import { Button, ScrollArea } from "@mantine/core";
 import classes from "./TermsAndConditions.module.css";
 export type TermsAndConditionsProps = {
   content?: string;
@@ -22,12 +22,22 @@ export function TermsAndConditions({ content, onAccept, onDecline }: TermsAndCon
     content: content,
   });
   return (
-    <Container p={0} m={0} size={"100%"}>
-      <RichTextEditor editor={editor} variant="subtle" className={classes.editor}>
-        <RichTextEditor.Content />
-      </RichTextEditor>
-      <Group justify="flex-end" mt={"md"}>
+    <div className={classes.root}>
+      {/* The document takes the initial focus, so it scrolls from the keyboard straight away. */}
+      <ScrollArea.Autosize
+        className={classes.document}
+        mah="62vh"
+        type="auto"
+        scrollbarSize={8}
+        viewportProps={{ tabIndex: 0, "data-autofocus": true } as React.ComponentProps<"div">}
+      >
+        <RichTextEditor editor={editor} variant="subtle" className={classes.editor}>
+          <RichTextEditor.Content />
+        </RichTextEditor>
+      </ScrollArea.Autosize>
+      <div className={classes.actions}>
         <Button
+          variant="default"
           onClick={() => {
             onDecline && onDecline();
           }}
@@ -35,14 +45,14 @@ export function TermsAndConditions({ content, onAccept, onDecline }: TermsAndCon
           {useTranslateButtons("decline")}
         </Button>
         <Button
+          className="kf-primary kf-cut"
           onClick={() => {
             onAccept && onAccept();
           }}
         >
           {useTranslateButtons("accept")}
         </Button>
-      </Group>
-    </Container>
+      </div>
+    </div>
   );
 }
-

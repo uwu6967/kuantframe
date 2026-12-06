@@ -1,4 +1,4 @@
-import { Avatar, Badge, Box, getGradient, Group, ScrollArea, SimpleGrid, Stack, Text, useMantineTheme } from "@mantine/core";
+import { Avatar, Badge, Box, Group } from "@mantine/core";
 import { StatsWithIcon } from "@components/Shared/StatsWithIcon";
 import { TauriTypes } from "$types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,21 +11,28 @@ import {
   faExchangeAlt,
   faCoins,
   faNetworkWired,
+  type IconDefinition,
 } from "@fortawesome/free-solid-svg-icons";
 import dayjs from "dayjs";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
+import ta from "../../../../TradingAnalytics.module.css";
+import classes from "../../WFGDPR.module.css";
 
 interface OverviewPanelProps {
   value: TauriTypes.WFGDPRAccount | null;
 }
 
-export const OverviewPanel = ({ value }: OverviewPanelProps) => {
-  const theme = useMantineTheme();
+// A stat tile takes the tone of what it counts: a 14% tint as the tile face, the tone itself on the icon.
+const tile = (tone: string) => `color-mix(in srgb, ${tone} 14%, transparent)`;
+const toneIcon = (icon: IconDefinition, tone: string) => (
+  <FontAwesomeIcon icon={icon} className={classes.statIcon} style={{ ["--tone" as string]: tone }} />
+);
 
+export const OverviewPanel = ({ value }: OverviewPanelProps) => {
   if (!value)
     return (
-      <Box p="xs" h="85vh">
-        <Text c="dimmed">No account selected.</Text>
+      <Box className={ta.view}>
+        <div className="kf-empty">No account selected.</div>
       </Box>
     );
 
@@ -37,13 +44,22 @@ export const OverviewPanel = ({ value }: OverviewPanelProps) => {
   const totalSpent = value.purchases.reduce((sum, p) => sum + p.price, 0);
   const uniqueIPs = new Set(value.ips).size;
 
+  const tones = {
+    trade: "var(--qf-transaction-type-trade, var(--kf-info))",
+    platinum: "var(--kf-profit)",
+    purchase: "var(--qf-transaction-type-purchase, var(--kf-negative))",
+    credits: "var(--kf-warn)",
+    money: "var(--kf-positive)",
+    neutral: "var(--kf-gold)",
+  };
+
   return (
-    <ScrollArea h="85vh">
-      <Stack p="xs" gap="md">
+    <Box className={`${ta.view} ${ta.scroll}`}>
+      <Box className={classes.overview}>
         {/* Profile Header */}
         <StatsWithIcon
           icon={
-            <Avatar size="lg" radius="xl" color="blue">
+            <Avatar size={46} className={classes.avatar}>
               {value.display_name.slice(0, 2).toUpperCase()}
             </Avatar>
           }
@@ -52,68 +68,76 @@ export const OverviewPanel = ({ value }: OverviewPanelProps) => {
           color="transparent"
           footer={
             <Group gap="xs" wrap="wrap">
-              <Text size="xs" c="dimmed">
-                <FontAwesomeIcon icon={faEnvelope} style={{ marginRight: 4 }} />
+              <span className={classes.mail}>
+                <FontAwesomeIcon icon={faEnvelope} />
                 {value.email}
-              </Text>
-              {value.subscribed_to_emails && <Badge color="teal">{useTranslate("labels.subscribed")}</Badge>}
-              <Badge color="gray" leftSection={<FontAwesomeIcon icon={faGlobe} style={{ fontSize: 10 }} />}>
+              </span>
+              {value.subscribed_to_emails && (
+                <Badge variant="light" color="green">
+                  {useTranslate("labels.subscribed")}
+                </Badge>
+              )}
+              <Badge variant="light" color="gray" leftSection={<FontAwesomeIcon icon={faGlobe} style={{ fontSize: 10 }} />}>
                 {value.country_code}
               </Badge>
-              <Badge color="gray" leftSection={<FontAwesomeIcon icon={faLanguage} style={{ fontSize: 10 }} />}>
+              <Badge variant="light" color="gray" leftSection={<FontAwesomeIcon icon={faLanguage} style={{ fontSize: 10 }} />}>
                 {value.language}
               </Badge>
-              {value.signup_page && <Badge color="gray">via {value.signup_page}</Badge>}
+              {value.signup_page && (
+                <Badge variant="light" color="gray">
+                  via {value.signup_page}
+                </Badge>
+              )}
             </Group>
           }
         />
 
         {/* Stats */}
-        <SimpleGrid cols={4}>
+        <Box className={classes.statGrid}>
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faExchangeAlt} />}
+            icon={toneIcon(faExchangeAlt, tones.trade)}
             title={useTranslate("labels.trades")}
             count={value.trades.length.toLocaleString()}
-            color={getGradient({ from: theme.colors.cyan[7], to: theme.colors.teal[5], deg: 135 }, theme)}
+            color={tile(tones.trade)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faCoins} />}
+            icon={toneIcon(faCoins, tones.platinum)}
             title={useTranslate("labels.platinum_traded")}
             count={totalPlatinumTraded.toLocaleString()}
-            color={getGradient({ from: theme.colors.yellow[5], to: theme.colors.orange[5], deg: 135 }, theme)}
+            color={tile(tones.platinum)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faShoppingCart} />}
+            icon={toneIcon(faShoppingCart, tones.purchase)}
             title={useTranslate("labels.purchases")}
             count={value.purchases.length.toLocaleString()}
-            color={getGradient({ from: theme.colors.lime[6], to: theme.colors.green[6], deg: 135 }, theme)}
+            color={tile(tones.purchase)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faCoins} />}
+            icon={toneIcon(faCoins, tones.credits)}
             title={useTranslate("labels.total_spent")}
             count={`${totalSpent.toLocaleString()} cr`}
-            color={getGradient({ from: theme.colors.red[7], to: theme.colors.orange[6], deg: 135 }, theme)}
+            color={tile(tones.credits)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faExchangeAlt} />}
+            icon={toneIcon(faExchangeAlt, tones.money)}
             title={useTranslate("labels.transactions")}
             count={value.transactions.length.toLocaleString()}
-            color={getGradient({ from: theme.colors.grape[6], to: theme.colors.violet[5], deg: 135 }, theme)}
+            color={tile(tones.money)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faNetworkWired} />}
+            icon={toneIcon(faNetworkWired, tones.neutral)}
             title={useTranslate("labels.unique_ips")}
             count={uniqueIPs}
-            color={getGradient({ from: theme.colors.blue[9], to: theme.colors.indigo[8], deg: 135 }, theme)}
+            color={tile(tones.neutral)}
           />
           <StatsWithIcon
-            icon={<FontAwesomeIcon icon={faCalendar} />}
+            icon={toneIcon(faCalendar, tones.neutral)}
             title={useTranslate("labels.total_logins")}
             count={value.logins.length.toLocaleString()}
-            color={getGradient({ from: theme.colors.pink[6], to: theme.colors.red[5], deg: 135 }, theme)}
+            color={tile(tones.neutral)}
           />
-        </SimpleGrid>
-      </Stack>
-    </ScrollArea>
+        </Box>
+      </Box>
+    </Box>
   );
 };

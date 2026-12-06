@@ -1,4 +1,4 @@
-import { Box, Grid, Group, NumberFormatter, Paper, Select, Table, Text, Title, useMantineTheme } from "@mantine/core";
+import { Box, Group, NumberFormatter, Table, Title } from "@mantine/core";
 import { TauriTypes } from "$types";
 import { useTranslateEnums, useTranslatePages } from "@hooks/useTranslate.hook";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
@@ -10,14 +10,14 @@ import dayjs from "dayjs";
 import { DataTableSearch } from "@components/Shared/DataTableSearch";
 import { SelectItemTags } from "@components/Forms/SelectItemTags";
 import { FinancialReportCard } from "@components/Shared/FinancialReportCard";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { GenerateReport, GenerateYearlyReport } from "./helper";
+import ta from "../../../../TradingAnalytics.module.css";
 import classes from "../../WFGDPR.module.css";
 import { BestByCategoryTable } from "@components/DataDisplay/BestByCategoryTable";
 import { useAppContext } from "@contexts/app.context";
-import { BarCardChart } from "@components/Shared/BarCardChart";
 import i18next from "i18next";
-import { BarChartFinancialSummary } from "@components/DataDisplay/BarChartFinancialSummary";
+import { useChartPalette } from "../../../../chartTheme";
+import { resolveReportYear, YearlyChart } from "../../YearlyChart";
 interface TradePanelProps {
   value: TauriTypes.WFGDPRAccount | null;
 }
@@ -35,7 +35,7 @@ interface QueryData {
 
 export const TradePanel = ({ value }: TradePanelProps) => {
   const { settings } = useAppContext();
-  const theme = useMantineTheme();
+  const palette = useChartPalette();
   const [queryData, setQueryData] = useState<QueryData>({
     page: 1,
     limit: 50,
@@ -79,10 +79,17 @@ export const TradePanel = ({ value }: TradePanelProps) => {
     setFinancialReportYears(GenerateYearlyReport(filteredTrades));
   }, [showReport]);
 
+  // The report opens on the most recent year until one is picked.
+  const years = Object.keys(financialReportYears);
+  const year = resolveReportYear(reportYear, years);
+  const yearly = year ? financialReportYears[year] : undefined;
+
   return (
-    <Box p={3}>
+    <Box className={`${ta.view} ${ta.search} ${classes.grid} ${showReport ? ta.scroll : ""}`} data-report={showReport} data-chips={!showReport}>
       <DataTableSearch
-        className={`${classes.databaseTrades} ${useHasAlert() ? classes.alert : ""} `}
+        className={ta.table}
+        striped
+        highlightOnHover
         idAccessor={"tradeTime"}
         query={queryData.query}
         hideComponents={showReport ? ["context", "table"] : []}
@@ -101,32 +108,29 @@ export const TradePanel = ({ value }: TradePanelProps) => {
           </Group>
         }
         filter={
-          <Paper p={"sm"} mt={"md"}>
-            <Group>
+          <Box className={ta.filters}>
+            <Box className={ta.filterTags}>
               <SelectItemTags value={queryData.tags || []} onChange={(value) => setQueryData((prev) => ({ ...prev, tags: value }))} />
-            </Group>
-          </Paper>
+            </Box>
+          </Box>
         }
         context={
-          <Group gap={"md"} mt={"md"} grow>
-            <Group>
-              {Object.values([TauriTypes.TransactionType.Purchase, TauriTypes.TransactionType.Sale, TauriTypes.TransactionType.Trade]).map(
-                (status) => (
-                  <ColorInfo
-                    active={status == queryData.type}
-                    key={status}
-                    onClick={() => setQueryData((prev) => ({ ...prev, type: status == prev.type ? undefined : status }))}
-                    infoProps={{
-                      "data-color-mode": "bg",
-                      "data-transaction-type": status,
-                    }}
-                    text={useTranslateTransactionType(`${status}`)}
-                    tooltip={useTranslateTransactionType(`details.${status}`)}
-                  />
-                ),
-              )}
-            </Group>
-          </Group>
+          <Box className={classes.chipsRow}>
+            {Object.values([TauriTypes.TransactionType.Purchase, TauriTypes.TransactionType.Sale, TauriTypes.TransactionType.Trade]).map((status) => (
+              <Box key={status} className={ta.chip} data-active={status == queryData.type} data-transaction-type={status}>
+                <ColorInfo
+                  active={status == queryData.type}
+                  onClick={() => setQueryData((prev) => ({ ...prev, type: status == prev.type ? undefined : status }))}
+                  infoProps={{
+                    "data-color-mode": "bg",
+                    "data-transaction-type": status,
+                  }}
+                  text={useTranslateTransactionType(`${status}`)}
+                  tooltip={useTranslateTransactionType(`details.${status}`)}
+                />
+              </Box>
+            ))}
+          </Box>
         }
         records={value?.trades || []}
         customRowAttributes={(record) => ({
@@ -143,122 +147,114 @@ export const TradePanel = ({ value }: TradePanelProps) => {
             accessor: "created_at",
             title: useTranslateDataGridColumns("created_at"),
             sortable: true,
-            render: ({ tradeTime }) => {
-              return <Text>{dayjs(tradeTime).format("DD.MM.YYYY HH:mm")}</Text>;
-            },
+            cellsClassName: ta.stamp,
+            render: ({ tradeTime }) => dayjs(tradeTime).format("DD.MM.YYYY HH:mm"),
           },
           {
             accessor: "offered_items",
             title: useTranslateDataGridColumns("offered_items"),
             sortable: true,
-            render: ({ offeredItems }) => <Text>{offeredItems.length}</Text>,
+            textAlign: "right",
+            cellsClassName: ta.num,
+            render: ({ offeredItems }) => offeredItems.length,
           },
           {
             accessor: "received_items",
             title: useTranslateDataGridColumns("received_items"),
             sortable: true,
-            render: ({ receivedItems }) => <Text>{receivedItems.length}</Text>,
+            textAlign: "right",
+            cellsClassName: ta.num,
+            render: ({ receivedItems }) => receivedItems.length,
           },
           {
             accessor: "credits",
             title: useTranslateDataGridColumns("credits"),
             sortable: true,
+            textAlign: "right",
+            cellsClassName: `${ta.num} ${ta.numDim}`,
             render: ({ credits }) => <NumberFormatter value={credits} thousandSeparator="," thousandsGroupStyle="thousand" />,
           },
         ]}
       />
       {showReport && (
-        <Box mt={"md"}>
-          <Grid>
-            <Grid.Col span={6}>
+        <>
+          <Box className={classes.reportRow} data-layout="chart">
+            <Box className={`kf-panel ${ta.panel} ${ta.reportCard}`} data-kf-quiet>
               <FinancialReportCard data={financialReport} hidePercentBar />
-            </Grid.Col>
-            <Grid.Col span={6}>
-              <BestByCategoryTable records={financialReport?.properties?.categories || []} />
-            </Grid.Col>
-          </Grid>
+            </Box>
+            <YearlyChart
+              title={useTranslate("yearly_trade_overview.title", { year: year ?? "" })}
+              labels={i18next.t("months", { returnObjects: true }) as string[]}
+              years={years}
+              year={year}
+              onYearChange={setReportYear}
+              statistics={yearly?.report}
+              series={[
+                { label: useTranslate("yearly_trade_overview.total_trades"), data: yearly?.total_trades || [], color: palette.trade },
+                { label: useTranslate("yearly_trade_overview.total_purchases"), data: yearly?.total_purchases || [], color: palette.purchase },
+                { label: useTranslate("yearly_trade_overview.total_sales"), data: yearly?.total_sales || [], color: palette.sale },
+              ]}
+            />
+          </Box>
 
-          <Grid mt={3}>
-            <Grid.Col span={3}>
-              <Title order={4} mb={"sm"}>
-                {useTranslate("titles.most_purchased_items")}
-              </Title>
-              <Table>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {financialReport?.properties?.most_purchased_items.map((item: { name: string; quantity: number }) => (
-                    <Table.Tr key={item.name}>
-                      <Table.Td>{item.name}</Table.Td>
-                      <Table.Td>{item.quantity}</Table.Td>
+          <Box className={classes.reportRow} data-layout="lists">
+            <Box className={`kf-panel ${ta.panel}`} data-kf-quiet>
+              <Box className={`kf-head ${ta.panelHead}`}>
+                <span className="kf-diamond" />
+                <Title order={4} className="kf-title">
+                  {useTranslate("titles.most_purchased_items")}
+                </Title>
+              </Box>
+              <Box className={ta.rank}>
+                <Table>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
+                      <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
                     </Table.Tr>
-                  )) || null}
-                </Table.Tbody>
-              </Table>
-            </Grid.Col>
-            <Grid.Col span={3}>
-              <Title order={4} mb={"sm"}>
-                {useTranslate("titles.most_sold_items")}
-              </Title>
-              <Table>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
-                    <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {financialReport?.properties?.most_sold_items.map((item: { name: string; quantity: number }) => (
-                    <Table.Tr key={item.name}>
-                      <Table.Td>{item.name}</Table.Td>
-                      <Table.Td>{item.quantity}</Table.Td>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {financialReport?.properties?.most_purchased_items.map((item: { name: string; quantity: number }) => (
+                      <Table.Tr key={item.name}>
+                        <Table.Td>{item.name}</Table.Td>
+                        <Table.Td>{item.quantity}</Table.Td>
+                      </Table.Tr>
+                    )) || null}
+                  </Table.Tbody>
+                </Table>
+              </Box>
+            </Box>
+            <Box className={`kf-panel ${ta.panel}`} data-kf-quiet>
+              <Box className={`kf-head ${ta.panelHead}`}>
+                <span className="kf-diamond" />
+                <Title order={4} className="kf-title">
+                  {useTranslate("titles.most_sold_items")}
+                </Title>
+              </Box>
+              <Box className={ta.rank}>
+                <Table>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
+                      <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
                     </Table.Tr>
-                  )) || null}
-                </Table.Tbody>
-              </Table>
-            </Grid.Col>
-            <Grid.Col span={6}>
-              <BarCardChart
-                title={useTranslate("yearly_trade_overview.title", { year: reportYear })}
-                boxHeight={400}
-                showDatasetLabels
-                labels={i18next.t("months", { returnObjects: true }) as string[]}
-                chartStyle={{ background: theme.colors.dark[7], height: "200px" }}
-                datasets={[
-                  {
-                    label: useTranslate("yearly_trade_overview.total_trades"),
-                    data: financialReportYears[reportYear]?.total_trades || [],
-                    backgroundColor: theme.other.transactionType.trade,
-                  },
-                  {
-                    label: useTranslate("yearly_trade_overview.total_purchases"),
-                    data: financialReportYears[reportYear]?.total_purchases || [],
-                    backgroundColor: theme.other.transactionType.purchase,
-                  },
-                  {
-                    label: useTranslate("yearly_trade_overview.total_sales"),
-                    data: financialReportYears[reportYear]?.total_sales || [],
-                    backgroundColor: theme.other.transactionType.sale,
-                  },
-                ]}
-                context={
-                  <Group>
-                    <Group flex={1}>
-                      <BarChartFinancialSummary statistics={financialReportYears[reportYear]?.report} />
-                    </Group>
-                    <Group flex={"1 auto"} justify={"flex-end"}>
-                      <Select w={100} data={Object.keys(financialReportYears)} value={reportYear} onChange={(value) => setReportYear(value || "")} />
-                    </Group>
-                  </Group>
-                }
-              />
-            </Grid.Col>
-          </Grid>
-        </Box>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {financialReport?.properties?.most_sold_items.map((item: { name: string; quantity: number }) => (
+                      <Table.Tr key={item.name}>
+                        <Table.Td>{item.name}</Table.Td>
+                        <Table.Td>{item.quantity}</Table.Td>
+                      </Table.Tr>
+                    )) || null}
+                  </Table.Tbody>
+                </Table>
+              </Box>
+            </Box>
+            <Box className={`kf-panel ${ta.panel}`} data-kf-quiet>
+              <BestByCategoryTable records={financialReport?.properties?.categories || []} />
+            </Box>
+          </Box>
+        </>
       )}
     </Box>
   );

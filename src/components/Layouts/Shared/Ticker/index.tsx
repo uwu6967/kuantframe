@@ -47,8 +47,8 @@ export function Ticker({ loop, speed, itemStyle, direction, delay, tickerClassNa
               style={itemStyle}
               {...item.props}
             >
-              <Text fw={700} fs={"14"} className={classes.tickerText}>
-                {item.onClick && <FontAwesomeIcon icon={faMousePointer} />}
+              <Text component="span" className={classes.tickerText}>
+                {item.onClick && <FontAwesomeIcon icon={faMousePointer} size="sm" />}
                 {item.label}
               </Text>
             </Group>

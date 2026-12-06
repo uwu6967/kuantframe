@@ -1,79 +1,828 @@
+/*
+ * Trading Analytics, Void Terminal.
+ *
+ * The page is one fixed-height flex column (window minus the 65px shell header), so it
+ * never scrolls: tab bar, then the active view. Every view is a flex column too:
+ *   deck    framed toolbar: search line, collapsible filters, filter / view strip
+ *   table   takes whatever height is left (flex: 1), so opening the filters simply
+ *           shrinks the table: no measured offsets to keep in sync.
+ * The alert ticker (40px) hangs over the top of the page: the padding makes room for it.
+ * Each data set carries its own accent as --kf-accent, on its tab and on its view.
+ */
+.page {
+  --ta-gap: 10px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--kf-shell-header-h));
+  min-width: 0;
+  padding: 12px 14px 14px;
+  overflow: hidden;
+}
+
+.page[data-has-alert="true"] {
+  padding-top: calc(var(--kf-shell-alert-h) + 10px);
+}
+
 .tabs {
-  margin-top: 25px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
 
-  &[data-has-alert="true"] {
-    margin-top: 45px;
+/* ------------------------------------------------------------------ */
+/* Data-set tabs. Same key shape as the Live Scraper books.            */
+/* ------------------------------------------------------------------ */
+.tab[data-tab="item"],
+.tabPanel[data-tab="item"] {
+  --kf-accent: var(--kf-item);
+}
+
+.tab[data-tab="syndicate"],
+.tabPanel[data-tab="syndicate"] {
+  --kf-accent: var(--kf-syndicate);
+}
+
+.tab[data-tab="riven"],
+.tabPanel[data-tab="riven"] {
+  --kf-accent: var(--kf-riven);
+}
+
+.tabList {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--ta-gap);
+  border: 0;
+  border-bottom: 1px solid var(--kf-line);
+  border-radius: 0;
+  background: transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
-.databaseTransactions {
-  --offset: 267px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
 
-  &.alert {
-    --offset: 295px;
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
   }
 
-  &.filterOpened {
-    --offset: 391px;
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
   }
 
-  &.alert.filterOpened {
-    --offset: 410px;
-  }
-}
-
-.databaseItem {
-  --offset: 230px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
-
-  &.alert {
-    --offset: 250px;
+  &[data-active] :global(.mantine-Tabs-tabSection[data-position="left"]) {
+    color: var(--kf-accent);
   }
 
-  &.filterOpened {
-    --offset: 397px;
-  }
-
-  &.alert.filterOpened {
-    --offset: 416px;
-  }
-}
-
-.databaseTradingPartners {
-  --offset: 500px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
-
-  &.alert {
-    --offset: 520px;
-  }
-
-  &.filterOpened {
-    --offset: 618px;
-  }
-
-  &.alert.filterOpened {
-    --offset: 636px;
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
   }
 }
 
-.databaseSyndicate {
-  --offset: 230px;
-  height: calc(100vh - var(--offset)) !important;
-  transition: height 0.2s ease;
+/* Supporter-only data sets. */
+.crown {
+  font-size: 10px;
+  color: var(--kf-warn);
+  opacity: 0.75;
+}
 
-  &.alert {
-    --offset: 250px;
+.tab[data-active] .crown {
+  opacity: 1;
+}
+
+.tabPanel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  animation: fadeIn 0.16s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* View: the content of one tab.                                        */
+/* ------------------------------------------------------------------ */
+.view {
+  position: relative; /* PatreonOverlay / Loading cover the view */
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--ta-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Lower part of a view when it holds more than one block (report, chart + controls). */
+.body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--ta-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Reports are taller than a small window: they scroll inside the view, never the page. */
+.scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Deck: search line + filters + strip.                                 */
+/* ------------------------------------------------------------------ */
+.deck {
+  --kf-frame: var(--kf-accent);
+  flex: none;
+  padding: 10px 12px;
+}
+
+/* SearchField is shared: restyle it through Mantine's static classes only. */
+.search {
+  /* The label stays for screen readers, hidden visually. */
+  & :global(.mantine-TextInput-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
-  &.filterOpened {
-    --offset: 332px;
+  /* Prompt glyph in front of the query. */
+  & :global(.mantine-TextInput-wrapper)::before {
+    content: ">";
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    z-index: 1;
+    transform: translateY(-50%);
+    font-family: var(--kf-font-num);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--kf-accent);
+    pointer-events: none;
   }
 
-  &.alert.filterOpened {
-    --offset: 416px;
+  & :global(.mantine-TextInput-input) {
+    padding-left: 30px;
+  }
+
+  & :global(.mantine-TextInput-input):not([data-error]):focus {
+    border-color: var(--kf-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+  }
+
+  & :global(.mantine-TextInput-section) :global(.mantine-Divider-root) {
+    align-self: stretch;
+    height: 20px;
+  }
+
+  /* A control nested in the action cluster (the period picker): an inset segment. */
+  & :global(.mantine-TextInput-section) :global(.mantine-DatePickerInput-input) {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 9px;
+    overflow: hidden;
+    border-color: var(--kf-line-strong);
+    background-color: var(--kf-surface-1);
+    font-family: var(--kf-font-num);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--kf-text);
+  }
+
+  & :global(.mantine-TextInput-section) :global(.mantine-DatePickerInput-input):not([data-error]):is(:focus, :focus-within, [aria-expanded="true"]) {
+    border-color: var(--kf-accent);
+  }
+
+  & :global(.mantine-TextInput-section) :global(.mantine-DatePickerInput-placeholder) {
+    font-family: var(--mantine-font-family);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-TextInput-section) :global(.mantine-DatePickerInput-error) {
+    display: none; /* the red border already says it; a message would break the 36px line */
+  }
+}
+
+/* Filter drawer under the search line (inside SearchField's Collapse). */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--kf-line);
+
+  /*
+   * Captions are one fixed 23px line: MinMax (shared) offsets its unlabelled upper bound
+   * by exactly that much, so both bounds and every other control sit on one baseline.
+   */
+  & :global(.mantine-InputWrapper-label) {
+    display: block;
+    height: 23px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 17px;
+    letter-spacing: 0.12em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-InputWrapper-description) {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Helper text goes under its control, so every control in the drawer starts on one line. */
+  & :global(.mantine-InputWrapper-root) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & :global(.mantine-InputWrapper-description) {
+    order: 3;
+    margin-top: 5px;
+  }
+
+  /* Mantine leaves room above an input for the description that used to sit there. */
+  & :global(.mantine-Input-wrapper) {
+    margin-top: 0;
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :global(.mantine-NumberInput-input)::placeholder {
+    font-family: var(--mantine-font-family);
+    font-size: 12px;
+  }
+
+  /* MinMax: the arrow between the two bounds. */
+  & :global(.mantine-Group-root) > svg {
+    color: var(--kf-text-mute);
+  }
+}
+
+.filterTags {
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-width: 0;
+}
+
+.filterRanges {
+  display: grid;
+  flex: 999 1 480px;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 12px 20px;
+  min-width: 0;
+}
+
+/* Strip under the search line: [type chips] [view switch] [item-type chips]. */
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--kf-line);
+}
+
+/* A strip that is the only thing in its deck / follows nothing. */
+.strip:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chips[data-align="end"] {
+  justify-content: flex-end;
+}
+
+/* Filter chip around the shared ColorInfo (LED + label). Colour = --color of the wrapper. */
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  white-space: nowrap;
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  & p {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kf-text-dim);
+    text-decoration: none !important;
+  }
+
+  & [data-color-mode="bg"] {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 0;
+    box-shadow: 0 0 8px var(--color);
+  }
+
+  &:hover {
+    background: var(--kf-surface-2);
+  }
+
+  &[data-active="true"] {
+    border-color: var(--color);
+    background: color-mix(in srgb, var(--color) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--color);
+  }
+
+  &[data-active="true"] p {
+    color: var(--kf-text);
+  }
+
+  & button:focus-visible {
+    outline: 1px solid var(--kf-focus);
+    outline-offset: 2px;
+  }
+}
+
+.viewSwitch {
+  justify-self: center;
+
+  & svg {
+    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables (mantine-datatable). The global skin does faces and the pager; */
+/* this adds the frame, the fill-the-rest sizing and the cell types.    */
+/* ------------------------------------------------------------------ */
+.table {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 160px;
+  overflow: hidden;
+  border: 1px solid var(--kf-line);
+  border-top-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  border-radius: var(--kf-radius);
+  --mantine-datatable-highlight-on-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+  --mantine-datatable-selection-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+
+  & :global(.mantine-datatable-header) th {
+    white-space: nowrap;
+  }
+
+  /*
+   * Transaction-type stripe. The global rule draws it as an inset shadow on the row, but
+   * a row's own background (stripe / hover) and a selected row's cell faces paint over
+   * it: redraw it on the first cell, and on the overlay a selected selector cell gets.
+   */
+  & tr[data-color-mode="box-shadow"] td:first-child,
+  & tr[data-color-mode="box-shadow"][data-selected] td:first-child::before {
+    box-shadow: inset 3px 0 0 0 var(--color);
+  }
+
+  & tbody td {
+    font-size: 13px;
+  }
+
+  & :global(.mantine-datatable-pagination) :global(.mantine-Pagination-control),
+  & :global(.mantine-datatable-pagination) button {
+    border-radius: var(--kf-radius);
+  }
+}
+
+/* A table that sits inside a scrolling report keeps a readable height. */
+.tableFixed {
+  min-height: 260px;
+}
+
+/* Cell types. */
+.num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+  white-space: nowrap;
+}
+
+.numDim {
+  color: var(--kf-text-dim);
+}
+
+.stamp {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+.pos {
+  color: var(--kf-positive);
+}
+
+.neg {
+  color: var(--kf-negative);
+}
+
+.na {
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--kf-text-mute);
+}
+
+.user {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+/* Item-type tag in a row: bracket tag in the type's colour. */
+.typeTag {
+  color: var(--color, var(--kf-text-dim));
+}
+
+/* ------------------------------------------------------------------ */
+/* Panels: charts, ranked lists, readouts.                              */
+/* ------------------------------------------------------------------ */
+.panel {
+  --kf-frame: var(--kf-accent);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel[data-fill] {
+  flex: 1 1 0;
+}
+
+.panelHead {
+  flex: none;
+  min-height: 40px;
+  color: var(--kf-accent);
+}
+
+.panelBody {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 14px;
+}
+
+.panelBody[data-flush] {
+  padding: 0;
+}
+
+/* Compact select in a panel head (range, year). */
+.headSelect {
+  flex: none;
+
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Select-input) {
+    height: 28px;
+    min-height: 28px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Chart well: the canvas fills it; a minimum keeps it readable in a short window. */
+.chart {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 220px;
+  padding: 10px 12px 8px;
+}
+
+/* Chart.js sizes the canvas from this box: it must have a definite size and no padding. */
+.chartCanvas {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chartEmpty {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.chartEmpty svg {
+  font-size: 22px;
+  color: var(--kf-gold-lo);
+}
+
+/* Report: readout card + two ranked lists, then the partners table. */
+.reportGrid {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ta-gap);
+  min-width: 0;
+}
+
+.reportGrid[data-cols="2"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.reportGrid > .panel {
+  max-height: 364px;
+}
+
+.reportCard {
+  padding: 14px;
+}
+
+/* Ranked list inside a panel: a Mantine Table without its own frame. */
+.rank {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+
+  & :global(.mantine-Table-thead) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  & :global(.mantine-Table-th) {
+    padding: 8px 14px;
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Table-td) {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  & :global(.mantine-Table-tr) {
+    border-bottom-color: var(--kf-line-soft);
+  }
+
+  & :global(.mantine-Table-tbody) :global(.mantine-Table-tr):last-child {
+    border-bottom: 0;
+  }
+
+  & :global(.mantine-Table-th):not(:first-child),
+  & :global(.mantine-Table-td):not(:first-child) {
+    text-align: right;
+  }
+
+  & :global(.mantine-Table-td):not(:first-child) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Table-td):first-child {
+    color: var(--kf-text-dim);
+  }
+}
+
+/* Ranked list in a panel that is as tall as its content (the list brings its own scroll area). */
+.rankAuto {
+  flex: none;
+  overflow: visible;
+}
+
+/* Position number in front of a ranked row. */
+.rank tbody {
+  counter-reset: rank;
+}
+
+.rank tbody tr {
+  counter-increment: rank;
+}
+
+.rank tbody td:first-child {
+  position: relative;
+  padding-left: 40px;
+}
+
+.rank tbody td:first-child::before {
+  content: counter(rank, decimal-leading-zero);
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  font-family: var(--kf-font-num);
+  font-size: 11px;
+  color: var(--kf-text-mute);
+}
+
+/* Side controls of a chart view (User Activity). */
+.split {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: var(--ta-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 14px;
+  padding: 14px;
+
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-DatePickerInput-input) {
+    overflow: hidden;
+    font-family: var(--kf-font-num);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Chart legend drawn in HTML (the canvas legend stays off). */
+.legend {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 14px;
+}
+
+.legendKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+  cursor: pointer;
+  transition: color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.legendKey::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--key);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--key) 70%, transparent);
+}
+
+.legendKey[data-kind="line"]::before {
+  width: 14px;
+  height: 2px;
+}
+
+.legendKey:hover {
+  color: var(--kf-text);
+}
+
+.legendKey[aria-pressed="false"] {
+  color: var(--kf-text-mute);
+  text-decoration: line-through;
+}
+
+.legendKey[aria-pressed="false"]::before {
+  background: var(--kf-surface-3);
+  box-shadow: none;
+}
+
+.legendKey:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1180px) {
+  .reportGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .reportGrid > .reportCard {
+    grid-column: 1 / -1;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr) 244px;
+  }
+
+  /* Six data sets on one line at the minimum window width (1024px). */
+  .tab {
+    padding: 0 11px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPanel {
+    animation: none;
+  }
+
+  .tab,
+  .chip,
+  .legendKey {
+    transition: none;
   }
 }

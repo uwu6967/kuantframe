@@ -29,7 +29,7 @@ export function Countdown({ startDate, endDate, text, onFinish, onTick }: Countd
   }, []);
   return (
     <Text component="span">
-      {text} {getTimeLeftString(timeLeft)}
+      {text} <span className="kf-num">{getTimeLeftString(timeLeft)}</span>
     </Text>
   );
 }

@@ -1,35 +1,56 @@
+/* Icon rail. Rows span the rail; active = gold-ivory icon + gold tint + 2px left bar. */
 .navbar {
-  padding: var(--mantine-spacing-xs);
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding: 8px 0;
 }
 
 .navbarMain {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.navbarMain::-webkit-scrollbar {
+  display: none;
+}
+
+.navbarFoot {
+  flex: none;
+  padding-top: 8px;
+  border-top: 1px solid var(--kf-line);
 }
 
 .link {
-  --size: rem(50px);
   position: relative;
-  width: var(--size);
-  height: var(--size);
-  border-radius: var(--mantine-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-0));
+  width: 100%;
+  height: 46px;
+  color: var(--kf-text-mute);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+}
 
-  &:hover {
-    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-5));
-  }
-  
-  &[data-active] {
-    
-    &,
-    &:hover {
-      background-color: var(--mantine-color-blue-light);
-      color: var(--mantine-color-blue-light-color);
-    }
-  }
+.link:hover {
+  background-color: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.link[data-active],
+.link[data-active]:hover {
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--kf-gold-tint), transparent 90%);
+  box-shadow: inset 2px 0 0 var(--kf-gold);
+  color: var(--kf-gold-hi);
+}
+
+.link:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -3px;
 }

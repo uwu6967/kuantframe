@@ -1,0 +1,85 @@
+/* Find Interesting Rivens modal (Void Terminal): settings rail on the left, result table on the right. */
+.root {
+  --kf-accent: var(--kf-riven);
+  position: relative;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  margin-bottom: 12px;
+  color: var(--kf-accent);
+}
+
+.count {
+  color: var(--kf-accent);
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section {
+  --kf-frame: var(--kf-accent);
+}
+
+.sectionHead {
+  min-height: 36px;
+  color: var(--kf-accent);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :global(.mantine-Input-input):not([data-error]):focus,
+  & :global(.mantine-Input-input):not([data-error]):focus-within {
+    border-color: var(--kf-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+  }
+}
+
+.export {
+  height: 38px;
+  margin-top: 4px;
+}
+
+.num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.mute {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--kf-text-dim);
+}
+
+.profit {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--kf-profit);
+}

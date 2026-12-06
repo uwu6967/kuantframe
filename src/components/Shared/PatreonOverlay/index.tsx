@@ -1,4 +1,4 @@
-import { Button, Card, Center, Group, Overlay, Text } from "@mantine/core";
+import { Box, Button, Center, Overlay, Text } from "@mantine/core";
 import classes from "./PatreonOverlay.module.css";
 import { HasPermission } from "@api/index";
 import { TauriTypes } from "$types";
@@ -25,17 +25,13 @@ export function PatreonOverlay({ permission, tier }: PatreonOverlayProps) {
     HasPermission(permission).then((res) => setHasPermission(res));
   }, [permission]);
   return (
-    <Overlay hidden={hasPermission} backgroundOpacity={0.5} blur={3}>
+    <Overlay hidden={hasPermission} color="#000" backgroundOpacity={0.82} blur={0}>
       <Center style={{ height: "100%" }}>
-        <Card shadow="xl" radius="md" padding="lg" withBorder className={classes.patreonCard}>
-          <Group gap="xs" mb="sm">
-            <Text fw={700} size="lg">
-              {useTranslateForm("title")}
-            </Text>
-          </Group>
+        <Box className={`kf-panel ${classes.patreonCard}`}>
+          <Text className={`kf-title ${classes.title}`}>{useTranslateForm("title")}</Text>
 
           <TextTranslate i18nKey={useTranslateForm("description", undefined, true)} values={{ tier: tier || "T1+" }} />
-          <Text size="sm" c="dimmed" mb="md">
+          <Text className={classes.note}>
             You need to be a <b>Patreon {tier || "T1+"}</b> to access this content.
           </Text>
 
@@ -51,11 +47,11 @@ export function PatreonOverlay({ permission, tier }: PatreonOverlayProps) {
                 innerProps: patreonInfo,
               });
             }}
-            className={classes.patreonButton}
+            className={`kf-cut ${classes.patreonButton}`}
           >
             {useTranslateButtons("become_a_patron")}
           </Button>
-        </Card>
+        </Box>
       </Center>
     </Overlay>
   );

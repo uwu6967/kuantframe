@@ -1,4 +1,88 @@
+/* Brand block: emblem cell (aligned with the rail) + wordmark over version and build tags. */
+.brand {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.emblem {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kf-shell-nav-w);
+  height: 100%;
+  border-right: 1px solid var(--kf-line);
+}
+
+/* Bottom-right bracket where the header rule and the rail rule meet. */
+.emblem::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: var(--kf-bracket);
+  height: var(--kf-bracket);
+  pointer-events: none;
+  border-right: 1px solid var(--kf-gold-line-strong);
+  border-bottom: 1px solid var(--kf-gold-line-strong);
+}
+
 .logo {
-  width: rem(50px);
-  height: rem(50px);
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 45%, transparent));
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 16px;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-gold-hi);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.version {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+}
+
+.tag {
+  height: 15px;
+  padding: 0 5px;
+  font-size: 9px;
+  color: var(--kf-gold);
+}
+
+.tag[data-tone="warn"] {
+  color: var(--kf-warn);
+}
+
+.tag[data-tone="dev"] {
+  color: #ff9f43;
 }

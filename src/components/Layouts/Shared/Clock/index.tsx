@@ -1,8 +1,11 @@
-import { Group } from "@mantine/core";
+import { Box } from "@mantine/core";
 import classes from "./Clock.module.css";
 import { useEffect, useState } from "react";
+import { Trans } from "react-i18next";
 import { useTranslateComponent } from "@hooks/useTranslate.hook";
-import { TextTranslate } from "@components/Shared/TextTranslate";
+
+// Shown for the first second, before the first tick, so the header does not jump.
+const PLACEHOLDER = "--:--:--";
 
 export function Clock() {
   const [currentTime, setCurrentTime] = useState("");
@@ -41,11 +44,22 @@ export function Clock() {
       clearInterval(interval);
     };
   }, []);
+  // The translations wrap the time in <blue>: render it as the mono readout.
+  const value = <span className={classes.value} />;
+
   return (
-    <Group className={classes.clock}>
-      <TextTranslate size="md" i18nKey={useTranslateClock("gmt", undefined, true)} values={{ time: currentTime }} />
-      <TextTranslate size="md" i18nKey={useTranslateClock("time_until_midnight", undefined, true)} values={{ time: timeUntilMidnight }} />
-    </Group>
+    <Box className={classes.clock}>
+      <Box className={classes.readout}>
+        <Trans i18nKey={useTranslateClock("gmt", undefined, true)} values={{ time: currentTime || PLACEHOLDER }} components={{ blue: value }} />
+      </Box>
+      <Box className={classes.readout} data-kind="countdown">
+        <Trans
+          i18nKey={useTranslateClock("time_until_midnight", undefined, true)}
+          values={{ time: timeUntilMidnight || PLACEHOLDER }}
+          components={{ blue: value }}
+        />
+      </Box>
+    </Box>
   );
 }
 

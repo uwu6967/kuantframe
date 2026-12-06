@@ -1,4 +1,4 @@
-import { Group, useMantineTheme } from "@mantine/core";
+import { Box, useMantineTheme } from "@mantine/core";
 import classes from "./Header.module.css";
 import { Logo } from "../Logo";
 import { Clock } from "../Clock";
@@ -26,11 +26,11 @@ export function Header({}: HeaderProps) {
   };
   return (
     <>
-      <Group ml={"sm"} mr={"sm"} justify="space-between" className={classes.header}>
+      <Box className={classes.header}>
         <Logo color={theme.other.logoColor} />
         <Clock />
         <UserMenu />
-      </Group>
+      </Box>
       <Ticker
         data={alerts.map((alert) => ({
           label: alert.context,

@@ -87,12 +87,14 @@ export function StatsWithSegments({
     .filter((segment) => !segment.hide)
     .map((stat) => (
       <Box key={stat.label} style={{ borderBottomColor: stat.color }} className={classes.stat}>
-        <Text tt="uppercase" fz="xs" c="dimmed" fw={700}>
+        <Text tt="uppercase" fz="xs" c="dimmed" fw={700} className={classes.statLabel}>
           {stat.label}
         </Text>
 
         <Group justify="space-between" align="flex-end" gap={0}>
-          <Text fw={700}>{typeof stat.count === "number" ? <NumberFormatter value={stat.count} thousandSeparator /> : stat.count}</Text>
+          <Text fw={700} className={classes.statValue}>
+            {typeof stat.count === "number" ? <NumberFormatter value={stat.count} thousandSeparator /> : stat.count}
+          </Text>
           {showPercent && stat.part !== null && (
             <Tooltip label={stat.tooltip} withArrow disabled={!stat.tooltip}>
               <span>
@@ -128,7 +130,7 @@ export function StatsWithSegments({
       <Flex direction={isVertical ? "row" : "column"} gap="md" align={isVertical ? "flex-start" : "stretch"}>
         {showPercent && !hidePercentBar && (
           <Box style={{ position: "relative", flex: isVertical ? "0 0 auto" : "1" }} className={classes.progressWrapper}>
-            <Progress.Root size={34} h={h} data-empty={IsEmpty()} classNames={{ label: classes.progressLabel }} orientation={orientation}>
+            <Progress.Root size={isVertical ? 34 : 22} h={h} data-empty={IsEmpty()} classNames={{ label: classes.progressLabel }} orientation={orientation}>
               {progressSegments}
             </Progress.Root>
           </Box>

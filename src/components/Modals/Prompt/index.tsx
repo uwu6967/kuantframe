@@ -3,6 +3,7 @@ import { Container, FocusTrap } from "@mantine/core";
 import { ContextModalProps } from "@mantine/modals";
 import i18next from "i18next";
 import { useMemo } from "react";
+import classes from "./Prompt.module.css";
 
 export type PromptField = {
   type:
@@ -94,6 +95,8 @@ const FormatField = (field: PromptField): DynamicFormItem<Record<string, any>> |
     placeholder: field.placeholder,
     options: field.options,
     required: field.required,
+    // Lets the modal focus trap land on the field instead of the close button.
+    autofocus: field.autoFocus || undefined,
     props: {
       ...field.attributes,
       ...(field.autoFocus ? { autoFocus: true } : {}),
@@ -108,7 +111,7 @@ export function PromptModal({ context, id, innerProps }: ContextModalProps<Promp
   const items = useMemo(() => fields.map(FormatField).filter((item): item is DynamicFormItem<Record<string, any>> => item !== null), [fields]);
 
   return (
-    <Container size="auto" h={height} pt={25}>
+    <Container className={classes.root} size="auto" h={height}>
       <FocusTrap active={true}>
         <DynamicForm
           value={formValues}

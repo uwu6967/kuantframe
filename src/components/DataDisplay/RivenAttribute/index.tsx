@@ -105,9 +105,9 @@ export function RivenAttribute({
         />
       </Group>
       {!hideDetails && (
-        <Group gap="md" style={{ flex: "0 0 auto" }}>
+        <Group gap="md" className={classes.gauge} style={{ flex: "0 0 auto" }}>
           <Group gap={0}>
-            <Text size="md" fw={700} w={10} ta="center">
+            <Text size="md" fw={700} w={10} ta="center" className={classes.letter}>
               {value.properties?.letter_grade}
             </Text>
 
@@ -125,7 +125,7 @@ export function RivenAttribute({
               w={200}
               value={calculateProgress(value.properties.min, value.value, value.properties.max)}
               size="lg"
-              radius="md"
+              radius={0}
             />
           )}
           <Text size="sm" fw={500} w={40} ta="left">

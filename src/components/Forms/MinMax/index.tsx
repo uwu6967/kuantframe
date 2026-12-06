@@ -39,7 +39,7 @@ export function MinMax({ value, label, description, minAllowed, maxAllowed, onCh
         description={description}
         placeholder="0"
       />
-      <FontAwesomeIcon icon={faLeftRight} style={{ marginTop: 23 }} />
+      <FontAwesomeIcon icon={faLeftRight} size="sm" style={{ marginTop: 23, color: "var(--kf-text-mute)" }} />
       <NumberInput
         mt={23}
         w={"100px"}

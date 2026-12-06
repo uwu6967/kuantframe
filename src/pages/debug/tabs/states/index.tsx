@@ -1,4 +1,4 @@
-import { Accordion, Button, Grid, Group, JsonInput, Text, Title } from "@mantine/core";
+import { Accordion, Box, Button, JsonInput, ScrollArea, Text } from "@mantine/core";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { useAppContext } from "@contexts/app.context";
 import { useAuthContext } from "@contexts/auth.context";
@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
 import { useEffect, useState } from "react";
 import { DataTable } from "mantine-datatable";
+import classes from "../../Debug.module.css";
 interface StatesPanelProps {}
 export const StatesPanel = ({}: StatesPanelProps) => {
   const { app_info, app_error, alerts, settings } = useAppContext();
@@ -33,7 +34,11 @@ export const StatesPanel = ({}: StatesPanelProps) => {
   }, []);
 
   return (
-    <Accordion>
+    <ScrollArea className={classes.states} scrollbarSize={8}>
+      <Accordion
+        className={classes.statesInner}
+        classNames={{ item: classes.stateItem, control: classes.stateControl, label: classes.stateLabel, content: classes.stateContent }}
+      >
       <Accordion.Item value="app_info">
         <Accordion.Control>{useTranslateDataGridColumns("app_info")}</Accordion.Control>
         <Accordion.Panel>
@@ -45,7 +50,7 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
@@ -60,7 +65,7 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
@@ -75,7 +80,7 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
@@ -90,7 +95,7 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
@@ -105,7 +110,7 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
@@ -120,32 +125,36 @@ export const StatesPanel = ({}: StatesPanelProps) => {
             minRows={10}
             maxRows={20}
             readOnly
-            style={{ width: "100%" }}
+            className={classes.json}
           />
         </Accordion.Panel>
       </Accordion.Item>
       <Accordion.Item value="wfm_state">
         <Accordion.Control>{useTranslateDataGridColumns("wfm_state")}</Accordion.Control>
         <Accordion.Panel>
-          <Group>
-            <Button mb={"md"} onClick={() => refetchWfmState()}>
+          <Box className={classes.stateBar}>
+            <Button size="xs" variant="default" onClick={() => refetchWfmState()}>
               Refetch
             </Button>
-            <Text>Order Limit: {wfmState?.order_limit || "N/A"}</Text>
-          </Group>
-          <Grid>
-            <Grid.Col span={3}>
+            <Text className="kf-label">
+              Order Limit: <span className={classes.num}>{wfmState?.order_limit || "N/A"}</span>
+            </Text>
+          </Box>
+          <Box className={classes.stateGrid}>
+            <Box className={classes.stateCell}>
               <DataTable
+                className={classes.stateTable}
                 records={Object.entries(wfmState?.tracking || {}).map(([event, count]) => ({ event, count }))}
                 idAccessor={"event"}
                 columns={[
-                  { accessor: "event", title: "Event" },
-                  { accessor: "count", title: "Listener Count" },
+                  { accessor: "event", title: "Event", cellsClassName: classes.command },
+                  { accessor: "count", title: "Listener Count", textAlign: "right", cellsClassName: classes.num },
                 ]}
               />
-            </Grid.Col>
-            <Grid.Col span={3}>
+            </Box>
+            <Box className={classes.stateCell}>
               <DataTable
+                className={classes.stateTable}
                 records={Object.entries(wfmState?.limiters || {}).map(([key, data]) => ({
                   key,
                   limit: (data as any).limit,
@@ -154,17 +163,17 @@ export const StatesPanel = ({}: StatesPanelProps) => {
                 }))}
                 idAccessor={"key"}
                 columns={[
-                  { accessor: "key", title: "Key" },
-                  { accessor: "limit", title: "Limit" },
-                  { accessor: "wait_time_sec", title: "Wait Time (sec)" },
+                  { accessor: "key", title: "Key", cellsClassName: classes.command },
+                  { accessor: "limit", title: "Limit", textAlign: "right", cellsClassName: classes.num },
+                  { accessor: "wait_time_sec", title: "Wait Time (sec)", textAlign: "right", cellsClassName: classes.num },
                   { accessor: "quota_type", title: "Quota Type" },
                 ]}
               />
-            </Grid.Col>
-            <Grid.Col span={3}>
-              <Title order={3} mb={"md"}>
-                Buy Orders: {wfmState?.user_orders.buy_orders.length || 0}
-              </Title>
+            </Box>
+            <Box className={classes.stateCell}>
+              <Text className="kf-label">
+                Buy Orders: <span className={classes.num}>{wfmState?.user_orders.buy_orders.length || 0}</span>
+              </Text>
               <JsonInput
                 value={JSON.stringify(wfmState?.user_orders.buy_orders || {}, null, 2)}
                 validationError="Invalid JSON"
@@ -173,13 +182,13 @@ export const StatesPanel = ({}: StatesPanelProps) => {
                 minRows={10}
                 maxRows={20}
                 readOnly
-                style={{ width: "100%" }}
+                className={classes.json}
               />
-            </Grid.Col>
-            <Grid.Col span={3}>
-              <Title order={3} mb={"md"}>
-                Sell Orders: {wfmState?.user_orders.sell_orders.length || 0}
-              </Title>
+            </Box>
+            <Box className={classes.stateCell}>
+              <Text className="kf-label">
+                Sell Orders: <span className={classes.num}>{wfmState?.user_orders.sell_orders.length || 0}</span>
+              </Text>
               <JsonInput
                 value={JSON.stringify(wfmState?.user_orders.sell_orders || {}, null, 2)}
                 validationError="Invalid JSON"
@@ -188,25 +197,27 @@ export const StatesPanel = ({}: StatesPanelProps) => {
                 minRows={10}
                 maxRows={20}
                 readOnly
-                style={{ width: "100%" }}
+                className={classes.json}
               />
-            </Grid.Col>
-          </Grid>
+            </Box>
+          </Box>
         </Accordion.Panel>
       </Accordion.Item>
       <Accordion.Item value="tauri_events">
         <Accordion.Control>{useTranslateDataGridColumns("tauri_events")}</Accordion.Control>
         <Accordion.Panel>
           <DataTable
+            className={classes.stateTable}
             records={tauriEvents}
             idAccessor={"event"}
             columns={[
-              { accessor: "event", title: "Event" },
-              { accessor: "count", title: "Listener Count" },
+              { accessor: "event", title: "Event", cellsClassName: classes.command },
+              { accessor: "count", title: "Listener Count", textAlign: "right", cellsClassName: classes.num },
             ]}
           />
         </Accordion.Panel>
       </Accordion.Item>
-    </Accordion>
+      </Accordion>
+    </ScrollArea>
   );
 };

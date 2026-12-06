@@ -1,4 +1,4 @@
-import { Group, Text, ColorInput, Accordion, Box, Card, TextInput, Button } from "@mantine/core";
+import { Group, Text, ColorInput, Accordion, Box, TextInput, Button } from "@mantine/core";
 import { useTheme } from "@contexts/theme.context";
 import { useTranslateComponent, useTranslateEnums } from "@hooks/useTranslate.hook";
 import api from "../../api";
@@ -8,6 +8,7 @@ import { notifications } from "@mantine/notifications";
 import { ActionWithTooltip } from "../Shared/ActionWithTooltip";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { writeText, readText } from "@tauri-apps/plugin-clipboard-manager";
+import classes from "./ThemeEditor.module.css";
 interface ChartColorPaletteEditorProps {
   colorName: string;
   colors: { [key: string]: string };
@@ -16,24 +17,20 @@ interface ChartColorPaletteEditorProps {
 }
 function ChartColorPaletteEditor({ colorName, colors, onColorChange, baseTranslation }: ChartColorPaletteEditorProps) {
   return (
-    <Box mb="md">
-      <Text size="md" fw={500}>
-        {colorName}
-      </Text>
-      <Card shadow="sm">
-        <Group gap="xs">
-          {[...Object.keys(colors)].map((key) => (
-            <ColorInput
-              key={key}
-              label={baseTranslation(`${key}`, { colorName })}
-              size="xs"
-              value={colors[key as keyof typeof colors]}
-              onChangeEnd={(value) => onColorChange(key, value)}
-              withEyeDropper={false}
-            />
-          ))}
-        </Group>
-      </Card>
+    <Box className={classes.group}>
+      <Text className="kf-label">{colorName}</Text>
+      <Box className={`kf-well ${classes.swatches}`}>
+        {[...Object.keys(colors)].map((key) => (
+          <ColorInput
+            key={key}
+            label={baseTranslation(`${key}`, { colorName })}
+            size="xs"
+            value={colors[key as keyof typeof colors]}
+            onChangeEnd={(value) => onColorChange(key, value)}
+            withEyeDropper={false}
+          />
+        ))}
+      </Box>
     </Box>
   );
 }
@@ -44,26 +41,20 @@ interface ColorPaletteEditorProps {
 }
 function ColorPaletteEditor({ colorName, colors, onColorChange }: ColorPaletteEditorProps) {
   return (
-    <Box mb="md">
-      <Text size="md" fw={500}>
-        {colorName}
-      </Text>
-      <Card shadow="sm">
-        <Group gap="xs">
-          {colors.map((item, index) => (
-            <Box key={index} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-              <ColorInput
-                label={item.name}
-                size="xs"
-                value={item.value}
-                onChangeEnd={(value) => onColorChange(index, value)}
-                w={100}
-                withEyeDropper={false}
-              />
-            </Box>
-          ))}
-        </Group>
-      </Card>
+    <Box className={classes.group}>
+      <Text className="kf-label">{colorName}</Text>
+      <Box className={`kf-well ${classes.swatches} ${classes.scale}`}>
+        {colors.map((item, index) => (
+          <ColorInput
+            key={index}
+            label={item.name}
+            size="xs"
+            value={item.value}
+            onChangeEnd={(value) => onColorChange(index, value)}
+            withEyeDropper={false}
+          />
+        ))}
+      </Box>
     </Box>
   );
 }
@@ -123,14 +114,14 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
   const other = currentThemeData?.other || {};
 
   return (
-    <Accordion variant="separated">
+    <Accordion variant="separated" className={classes.root}>
       {/* Color Palettes */}
       <Accordion.Item value="color_palettes">
         <Accordion.Control>{useTranslateEditor("color_palettes.title")}</Accordion.Control>
         <Accordion.Panel>
           <ColorPaletteEditor
             colorName={useTranslateEditor("color_palettes.base_colors")}
-            colors={Object.values(colors["dark"] as string[]).map((c, _) => ({ value: c }))}
+            colors={Object.values(colors["dark"] as string[]).map((c, index) => ({ value: c, name: String(index) }))}
             onColorChange={(index, color) => handleColorChange(`dark`, index, color)}
           />
           <ChartColorPaletteEditor
@@ -173,13 +164,12 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
             colors={other.itemType}
             onColorChange={(property, color) => handlePropertyChange(`other.itemType.${property}`, color)}
           />
-          <Group>
+          <Box className={`kf-well ${classes.swatches}`}>
             <ColorInput
               label={useTranslateEditor("color_palettes.logo_color")}
               size="xs"
               value={other.logoColor}
               onChangeEnd={(value) => handlePropertyChange("other.logoColor", value)}
-              w={100}
               withEyeDropper={false}
             />
             <ColorInput
@@ -187,7 +177,6 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
               size="xs"
               value={other.positiveColor}
               onChangeEnd={(value) => handlePropertyChange("other.positiveColor", value)}
-              w={100}
               withEyeDropper={false}
             />
             <ColorInput
@@ -195,7 +184,6 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
               size="xs"
               value={other.negativeColor}
               onChangeEnd={(value) => handlePropertyChange("other.negativeColor", value)}
-              w={100}
               withEyeDropper={false}
             />
             <ColorInput
@@ -203,17 +191,16 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
               size="xs"
               value={other.profit}
               onChangeEnd={(value) => handlePropertyChange("other.profit", value)}
-              w={100}
               withEyeDropper={false}
             />
-          </Group>
+          </Box>
         </Accordion.Panel>
       </Accordion.Item>
       {/* Chart Styles */}
       <Accordion.Item value="chart_styles">
         <Accordion.Control>{useTranslateEditor("chart_styles.title")}</Accordion.Control>
         <Accordion.Panel>
-          <Group>
+          <Box className={classes.charts}>
             <ChartColorPaletteEditor
               colorName={useTranslateEditor("chart_styles.total")}
               baseTranslation={(key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
@@ -238,15 +225,16 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
               colors={other.chartStyles.lastDays}
               onColorChange={(property, color) => handlePropertyChange(`other.chartStyles.lastDays.${property}`, color)}
             />
-          </Group>
+          </Box>
         </Accordion.Panel>
       </Accordion.Item>
       {/* Sharing */}
       <Accordion.Item value="sharing">
         <Accordion.Control>{useTranslateEditor("sharing.title")}</Accordion.Control>
         <Accordion.Panel>
-          <Group>
+          <Group gap="sm">
             <Button
+              variant="default"
               onClick={() => {
                 writeText(JSON.stringify(currentThemeData, null, 2));
                 notifications.show({
@@ -259,6 +247,7 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
               {useTranslateButtons("copy_to_clipboard")}
             </Button>
             <Button
+              variant="default"
               onClick={() => {
                 readText().then((text) => {
                   if (text) {
@@ -274,9 +263,9 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
             >
               {useTranslateButtons("import_from_clipboard")}
             </Button>
-            <Button onClick={() => api.cache.openThemeFolder()}>{useTranslateButtons("open_themes_folder")}</Button>
+            <Button variant="default" onClick={() => api.cache.openThemeFolder()}>{useTranslateButtons("open_themes_folder")}</Button>
           </Group>
-          <Group mt={"md"}>
+          <Group mt={"md"} gap="sm" align="flex-start" className={classes.export}>
             <TextInput
               required
               label={useTranslateFormFields("export_name.label")}
@@ -296,6 +285,9 @@ export function LiveThemeEditor({ onNewTheme }: LiveThemeEditorProps) {
                 <ActionWithTooltip
                   tooltip={useTranslateFormFields("export_author.tooltip")}
                   icon={faPlus}
+                  color="green.7"
+                  actionProps={{ size: "sm" }}
+                  iconProps={{ size: "xs" }}
                   onClick={() => {
                     export_form.validate();
                     if (!export_form.isValid()) return;

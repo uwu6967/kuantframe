@@ -1,0 +1,73 @@
+/*
+ * Price history popover (Void Terminal). The dropdown face, hairline and shadow come
+ * from the global Popover skin: this only lays out the head, the cooldown strip and
+ * the ledger of the last prices.
+ */
+.dropdown {
+  width: 264px;
+  padding: 0;
+  pointer-events: none; /* opens on hover of the status icon: never steals the pointer */
+}
+
+.head {
+  min-height: 36px;
+  padding: 0 10px 0 12px;
+}
+
+/* Stock status of the listing, in its own colour (--color comes from data-stock-status). */
+.status {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color, var(--kf-text-dim));
+}
+
+/* Cooldown before the next price change: amber strip with a mono timer. */
+.cooldown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--kf-line);
+  background-color: color-mix(in srgb, var(--kf-warn) 10%, transparent);
+  box-shadow: inset 2px 0 0 0 var(--kf-warn);
+  color: var(--kf-warn);
+
+  & svg {
+    flex: none;
+    font-size: 11px;
+  }
+
+  & :global(.mantine-Text-root) {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kf-warn);
+  }
+
+  & :global(.kf-num) {
+    flex: none;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--kf-text);
+  }
+}
+
+.list {
+  padding: 8px;
+}
+
+.empty {
+  min-height: 0;
+  padding: 14px 8px;
+  font-size: 11px;
+}

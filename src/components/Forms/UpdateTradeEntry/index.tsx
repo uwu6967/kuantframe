@@ -1,10 +1,11 @@
-import { Box, Divider, Group, Text } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import { useTranslateCommon, useTranslateForms } from "@hooks/useTranslate.hook";
 import { TauriTypes } from "$types";
 import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
 import { ItemName } from "../../DataDisplay/ItemName";
 import { DynamicForm } from "../DynamicForm";
+import classes from "./UpdateTradeEntry.module.css";
 
 export type UpdateTradeEntryProps = {
   values?: number[];
@@ -23,30 +24,33 @@ export function UpdateTradeEntry({ values, onUpdate }: UpdateTradeEntryProps) {
     enabled: !!values && values.length === 1,
   });
 
+  // An entry without tags stores "": do not turn that into one empty pill.
   const formValue = (data ? { ...data, tags: data?.tags?.split(",") } : {}) as TauriTypes.UpdateTradeEntry;
 
   return (
-    <Box w={"100%"}>
-      <Group justify="space-between" mb={"md"}>
-        {data && <ItemName value={data} />}
-        {!data && <Text>{useTranslate("title", { count: values?.length || 0 })}</Text>}
-      </Group>
-      <Divider />
-      <DynamicForm<TauriTypes.UpdateTradeEntry>
-        key={data && values?.length === 1 ? `id-${values[0]}` : "multi"}
-        value={formValue}
-        items={[
-          { field: "price", type: "number", label: useTranslateFields("price_label"), props: { min: 0 } },
-          { field: "tags", type: "tagsinput", label: useTranslateFields("tags_label") },
-        ]}
-        onSubmit={(values) => {
-          const payload = { ...values };
-          if (typeof payload.price !== "number") delete payload.price;
-          if (!Array.isArray(payload.tags) || payload.tags.length === 0) delete payload.tags;
-          onUpdate(payload);
-        }}
-        confirmLabel={useTranslateCommon("buttons.save.label")}
-      />
+    <Box className={classes.root}>
+      <Box className={`kf-head ${classes.head}`}>
+        <span className="kf-diamond" />
+        {data && <ItemName color="gray.2" value={data} />}
+        {!data && <Text className="kf-title">{useTranslate("title", { count: values?.length || 0 })}</Text>}
+      </Box>
+      <Box className={classes.form}>
+        <DynamicForm<TauriTypes.UpdateTradeEntry>
+          key={data && values?.length === 1 ? `id-${values[0]}` : "multi"}
+          value={formValue}
+          items={[
+            { field: "price", type: "number", label: useTranslateFields("price_label"), props: { min: 0 } },
+            { field: "tags", type: "tagsinput", label: useTranslateFields("tags_label") },
+          ]}
+          onSubmit={(values) => {
+            const payload = { ...values };
+            if (typeof payload.price !== "number") delete payload.price;
+            if (!Array.isArray(payload.tags) || payload.tags.length === 0) delete payload.tags;
+            onUpdate(payload);
+          }}
+          confirmLabel={useTranslateCommon("buttons.save.label")}
+        />
+      </Box>
     </Box>
   );
 }

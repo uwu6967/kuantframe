@@ -1,9 +1,10 @@
 import { RivenAttribute, TauriTypes } from "$types";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
-import { Button, Group, Stack, Title } from "@mantine/core";
+import { Box, Button, Stack, Text } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
 import { CreateRivenAttribute } from "../CreateRivenAttribute";
+import classes from "./CreateRivenAttributes.module.css";
 
 export type CreateRivenAttributesProps = {
   attributes: TauriTypes.CacheRivenAttribute[];
@@ -53,10 +54,11 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
   };
 
   return (
-    <Stack w={"100%"} gap={"sm"}>
-      <Title order={5} c={"var(--qf-positive-color)"}>
-        {useTranslateFormFields("positive.title")}
-      </Title>
+    <Stack w={"100%"} gap={8}>
+      <Box className={classes.head} data-positive="true">
+        <span className="kf-diamond" data-lit="true" />
+        <Text className="kf-label">{useTranslateFormFields("positive.title")}</Text>
+      </Box>
       {form.values.positive_attributes.slice(0, showPositiveCount).map((item, index) => {
         return (
           <CreateRivenAttribute
@@ -76,8 +78,10 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
         );
       })}
       {showPositiveCount < maxPositive && (
-        <Group>
+        <Box>
           <Button
+            size="xs"
+            variant="default"
             onClick={() => {
               if (showPositiveCount < maxPositive) {
                 setShowPositiveCount(showPositiveCount + 1);
@@ -86,11 +90,12 @@ export function CreateRivenAttributes({ maxPositive, maxNegative, attributes, on
           >
             {useTranslateFormButtons("add")}
           </Button>
-        </Group>
+        </Box>
       )}
-      <Title order={5} c={"var(--qf-negative-color)"}>
-        {useTranslateFormFields("negative.title")}
-      </Title>
+      <Box className={classes.head} data-positive="false">
+        <span className="kf-diamond" data-lit="true" />
+        <Text className="kf-label">{useTranslateFormFields("negative.title")}</Text>
+      </Box>
       {form.values.negative_attributes.map((item, index) => {
         return (
           <CreateRivenAttribute

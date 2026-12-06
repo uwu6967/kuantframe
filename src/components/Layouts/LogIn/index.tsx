@@ -9,7 +9,7 @@ import { faWarframeMarket, facTradingAnalytics } from "@icons";
 import { AppShell, Box, Indicator } from "@mantine/core";
 import { open } from "@tauri-apps/plugin-shell";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { prefetchRoute } from "../routeLoaders";
 import classes from "./LogInLayout.module.css";
 
@@ -139,6 +139,13 @@ export function LogInLayout() {
     [user?.unread_messages, handleNavigate, devMode],
   );
 
+  // The rail highlight follows the route (reloads, redirects and in-page navigation included).
+  const { pathname } = useLocation();
+  const activeId = useMemo(() => {
+    const trim = (path: string) => path.replace(/^\/+|\/+$/g, "");
+    return links.find((link) => !link.hide && trim(link.link) === trim(pathname))?.id;
+  }, [links, pathname]);
+
   // Effects
   useEffect(() => {
     if (user?.qf_banned || user?.wfm_banned) navigate("/error/banned");
@@ -169,7 +176,7 @@ export function LogInLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar withBorder={false}>
-        <NavbarMinimalColored links={links} />
+        <NavbarMinimalColored links={links} activeId={activeId} />
       </AppShell.Navbar>
 
       <AppShell.Main>

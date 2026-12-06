@@ -1,4 +1,4 @@
-import { Center, Container, Group, Overlay, Table, Tabs, Text } from "@mantine/core";
+import { Box, Table, Tabs, Text, Title } from "@mantine/core";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { invoke } from "@tauri-apps/api/core";
 import { Loading } from "@components/Shared/Loading";
@@ -10,6 +10,10 @@ import { TauriTypes } from "$types";
 import { TradePanel, PurchasePanel, TransactionPanel } from "./Tabs";
 import { TimerStamp } from "@components/Shared/TimerStamp";
 import { OverviewPanel } from "./Tabs/Overview";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronLeft, faFileImport } from "@fortawesome/free-solid-svg-icons";
+import ta from "../../TradingAnalytics.module.css";
+import classes from "./WFGDPR.module.css";
 
 enum View {
   Details = "details",
@@ -39,6 +43,7 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState<TauriTypes.WFGDPRAccount | null>(null);
   const [view, setView] = useState<View>(View.Accounts);
   const tabs = [
@@ -64,7 +69,11 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
     },
   ];
   useTauriDragDrop({
+    onEnter: () => setDragging(true),
+    onLeave: () => setDragging(false),
+    onCancel: () => setDragging(false),
     onDrop: async (path) => {
+      setDragging(false);
       try {
         setLoading(true);
         await invoke("wfgdpr_load", { filePath: path });
@@ -78,82 +87,101 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
   });
 
   return (
-    <Container size={"100%"} h={"95vh"} p={0} pos={"relative"}>
+    <Box className={classes.root}>
       {!data?.was_initialized && (
-        <Overlay>
-          <Center h={"95vh"}>
-            <Text size="lg" fw={700} fs={"italic"}>
-              {useTranslateTabs("drag_and_drop_message")}
-            </Text>
-          </Center>
-        </Overlay>
+        <Box className={`kf-panel ${classes.dropZone}`} data-dragging={dragging}>
+          <Box className={classes.dropTarget}>
+            <span className={classes.dropIcon}>
+              <FontAwesomeIcon icon={faFileImport} />
+            </span>
+            <Text className={classes.dropText}>{useTranslateTabs("drag_and_drop_message")}</Text>
+          </Box>
+        </Box>
       )}
       {loading && <Loading />}
       {view === View.Accounts && (
-        <Table.ScrollContainer minWidth={800}>
-          <Table verticalSpacing="sm">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{useTranslateTabs("columns.account")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.logins")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.purchases")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.trades")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.transactions")}</Table.Th>
-                <Table.Th>{useTranslateTabs("columns.creation_date")}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {accounts?.map((account, i) => (
-                <Table.Tr
-                  key={i}
-                  onClick={() => {
-                    setSelectedAccount(account);
-                    setView(View.Details);
-                  }}
-                  style={{ cursor: "pointer" }}
-                >
-                  <Table.Td>
-                    <Group gap="sm">
-                      <div>
-                        <Text fz="sm" fw={500}>
-                          {account.display_name}
-                        </Text>
-                        <Text fz="xs" c="dimmed">
-                          {account.email}
-                        </Text>
-                      </div>
-                    </Group>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text fz="sm">{account.logins.length}</Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text fz="sm">{account.purchases.length}</Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text fz="sm">{account.trades.length}</Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text fz="sm">{account.transactions.length}</Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <TimerStamp date={account.account_creation_date} />
-                  </Table.Td>
+        <Box className={`kf-panel ${ta.panel}`} data-fill>
+          <Box className={`kf-head ${ta.panelHead}`}>
+            <span className="kf-diamond" />
+            <Title order={4} className="kf-title">
+              {useTranslateTabs("title")}
+            </Title>
+            {!!accounts?.length && <span className="kf-tag kf-text-gold">{accounts.length}</span>}
+          </Box>
+          <Box className={classes.accounts}>
+            <Table verticalSpacing="sm">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>{useTranslateTabs("columns.account")}</Table.Th>
+                  <Table.Th>{useTranslateTabs("columns.logins")}</Table.Th>
+                  <Table.Th>{useTranslateTabs("columns.purchases")}</Table.Th>
+                  <Table.Th>{useTranslateTabs("columns.trades")}</Table.Th>
+                  <Table.Th>{useTranslateTabs("columns.transactions")}</Table.Th>
+                  <Table.Th>{useTranslateTabs("columns.creation_date")}</Table.Th>
                 </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+              </Table.Thead>
+              <Table.Tbody>
+                {accounts?.map((account, i) => (
+                  <Table.Tr
+                    key={i}
+                    className={classes.accountRow}
+                    tabIndex={0}
+                    onClick={() => {
+                      setSelectedAccount(account);
+                      setView(View.Details);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      event.preventDefault();
+                      setSelectedAccount(account);
+                      setView(View.Details);
+                    }}
+                  >
+                    <Table.Td>
+                      <Text className={classes.accountName}>{account.display_name}</Text>
+                      <Text className={classes.accountMail}>{account.email}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text className={classes.count}>{account.logins.length}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text className={classes.count}>{account.purchases.length}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text className={classes.count}>{account.trades.length}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text className={classes.count}>{account.transactions.length}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <TimerStamp date={account.account_creation_date} />
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Box>
+        </Box>
       )}
       {view === View.Details && selectedAccount && (
-        <Tabs defaultValue={tabs[0].id} orientation="vertical" h={"100%"}>
-          <Tabs.List>
-            {tabs.map((tab) => (
-              <Tabs.Tab value={tab.id} key={tab.id}>
-                {tab.label}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
+        <Tabs defaultValue={tabs[0].id} orientation="vertical" classNames={{ root: classes.detail, list: classes.railList, tab: classes.railTab, panel: classes.sheet }}>
+          <Box className={`kf-panel ${classes.rail}`}>
+            <button type="button" className={classes.crumb} onClick={() => setView(View.Accounts)}>
+              <FontAwesomeIcon icon={faChevronLeft} />
+              <span>{useTranslateTabs("title")}</span>
+            </button>
+            <Box className={classes.account}>
+              <Text className={classes.railName}>{selectedAccount.display_name}</Text>
+              <Text className={classes.accountMail}>{selectedAccount.email}</Text>
+            </Box>
+            <Tabs.List>
+              {tabs.map((tab) => (
+                <Tabs.Tab value={tab.id} key={tab.id}>
+                  {tab.label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Box>
           {tabs.map((tab) => (
             <Tabs.Panel value={tab.id} key={tab.id}>
               {tab.component()}
@@ -161,6 +189,6 @@ export const WarframeGDPRParser = ({}: WarframeGDPRParserProps = {}) => {
           ))}
         </Tabs>
       )}
-    </Container>
+    </Box>
   );
 };

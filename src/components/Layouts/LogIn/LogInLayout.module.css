@@ -1,7 +1,33 @@
+/*
+ * Logged-in shell: 65px header, 70px rail, page on the near-black --kf-page.
+ * Do not change the header height: page tables size themselves from it (and from
+ * the 40px alert ticker that hangs under the header).
+ */
 :root {
   overflow-y: hidden;
 }
+
 .main {
-  background-color: var(--mantine-color-dark-8);
+  background-color: var(--kf-page);
   overflow-y: hidden;
+}
+
+/* Bottom hairline drawn as a background so the 65px box keeps its full content height. */
+.header {
+  background-color: var(--kf-surface-0);
+  background-image:
+    linear-gradient(90deg, transparent, var(--kf-gold-line-strong) 30%, var(--kf-gold-line-strong) 70%, transparent),
+    linear-gradient(var(--kf-line), var(--kf-line));
+  background-position:
+    bottom center,
+    bottom left;
+  background-size:
+    46% 1px,
+    100% 1px;
+  background-repeat: no-repeat;
+}
+
+.navbar {
+  background-color: var(--kf-surface-0);
+  border-right: 1px solid var(--kf-line);
 }

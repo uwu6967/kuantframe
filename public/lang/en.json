@@ -769,7 +769,13 @@
         "cooldown": "Riven Cooldown: <blue>{{seconds}}</blue> seconds remaining",
         "checking": "Checking Riven: <blue>{{name}}</blue> <blue>{{mod_name}}</blue> <blue>{{current}}</blue>/<blue>{{total}}</blue>",
         "rate_limited": "Rate Limited: Waiting for <blue>{{seconds}}</blue> seconds before continuing"
-      }
+      },
+      "title": "Live Scraper",
+      "status": {
+        "running": "Running",
+        "stopped": "Stopped"
+      },
+      "trade_modes_locked": "Set Stock Mode to Item or All in Settings to change trade modes"
     },
     "searchfield": {
       "label": "Search",
@@ -1356,7 +1362,8 @@
                 "message": "This will replace and reset all current Kuantframe data (settings, cache, login, and database) with the Quantframe save. Existing Kuantframe data will be backed up, then overwritten. Close Quantframe first. Click Cancel if you do not want to continue.",
                 "confirm": "Replace Kuantframe data"
               }
-            }
+            },
+            "description": "Language, data import and reset"
           },
           "live_scraper": {
             "title": "Live Scraper",
@@ -1672,7 +1679,8 @@
                   }
                 }
               }
-            }
+            },
+            "description": "Stock mode, pricing rules, blacklist and automation"
           },
           "appearance": {
             "title": "Appearance",
@@ -1716,13 +1724,15 @@
               "community_themes": "Community Themes",
               "get_more_out_of_themes": "Get more out of themes by using the Theme Editor Click Here",
               "theme_configuration": "Theme Configuration"
-            }
+            },
+            "description": "Dashboard layout and themes"
           },
           "notifications": {
             "title": "Notifications",
             "on_new_conversation_title": "On New Conversation",
             "on_new_trade_title": "On New Trade",
-            "on_wfm_chat_message_title": "On WFM Chat Message"
+            "on_wfm_chat_message_title": "On WFM Chat Message",
+            "description": "System, Discord and webhook alerts"
           },
           "advanced": {
             "title": "Advanced",
@@ -1798,15 +1808,18 @@
                 "update_success": "Inventory updated",
                 "update_error": "Failed to update inventory"
               }
-            }
+            },
+            "description": "HTTP server, logging and Warframe inventory"
           }
-        }
+        },
+        "unsaved_changes": "Unsaved changes"
       },
       "trade_entry_update": {
         "fields": {
           "price_label": "Price",
           "tags_label": "Tags"
-        }
+        },
+        "title": "Update {{count}} trade message(s)"
       }
     },
     "modals": {
@@ -2173,7 +2186,20 @@
     },
     "price_history_popover": {
       "labels": {
-        "price_history": "Price History"
+        "price_history": "Price History",
+        "empty": "No price changes recorded"
+      }
+    },
+    "item_hover_card": {
+      "rank": "Rank {{rank}} / {{max}}",
+      "mastery": "MR {{mr}}",
+      "trade_tax": "Trade tax {{tax}}",
+      "rarity": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "legendary": "Legendary",
+        "prime": "Prime"
       }
     }
   },
@@ -2226,7 +2252,11 @@
           "info_box": {
             "purchase": "Purchase {{count}}",
             "sale": "Sale {{count}}"
-          }
+          },
+          "empty": "No transactions yet"
+        },
+        "best_by_category": {
+          "title": "Best by Category"
         }
       }
     },
@@ -2363,6 +2393,9 @@
           "title": "Login Success",
           "message": "Welcome back! {{name}}"
         }
+      },
+      "progress": {
+        "logging_in": "Logging in..."
       }
     },
     "live_scraper": {
@@ -2451,7 +2484,8 @@
             "platinum": "<blue>{{platinum}}</blue> <plat/>",
             "mod_rank": "Rank: <blue>{{mod_rank}}</blue>/<blue>{{mod_max_rank}}</blue>",
             "subtype": "<blue>{{sub_type}}</blue>"
-          }
+          },
+          "empty": "No orders listed"
         },
         "auctions": {
           "title": "Auctions",
@@ -2466,7 +2500,8 @@
           },
           "auction_card": {
             "header_right": "{{price}} <plat/>"
-          }
+          },
+          "empty": "No auctions listed"
         }
       }
     },
@@ -2486,7 +2521,8 @@
         "refresh_tooltip": "Refresh the chat list",
         "delete_all_tooltip": "Delete all chats",
         "delete_tooltip": "Delete Conversation"
-      }
+      },
+      "empty": "No conversations"
     },
     "trading_analytics": {
       "tabs": {
@@ -2849,7 +2885,8 @@
             "arch": "Archwing",
             "veiled": "Veiled",
             "unveiled": "Unveiled"
-          }
+          },
+          "empty": "No rivens found"
         }
       }
     }

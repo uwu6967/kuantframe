@@ -1,0 +1,1312 @@
+/*
+ * ============================================================================
+ * KUANTFRAME "VOID TERMINAL" DESIGN SYSTEM - GUIDE FOR PAGE WORK
+ * Orokin hairlines on a true-black trading desk. Imported once in src/main.tsx
+ * after global.css. Everything is prefixed --kf- / .kf-.
+ * Reference pages: src/pages/live_scraper and src/components/Forms/Settings.
+ * ============================================================================
+ *
+ * RULES
+ *   - Black panels (--kf-surface-0) on a near-black page (--kf-page). Opaque surfaces
+ *     only: no backdrop-filter, no translucent panels.
+ *   - Gold = STRUCTURE (frames, hairlines, brackets, titles, navigation, the primary
+ *     action). State colours are semantic and never used for chrome:
+ *     --kf-positive / --kf-live (green), --kf-negative / --kf-danger (red),
+ *     --kf-buy / --kf-info (blue), --kf-riven / --kf-profit (violet),
+ *     --kf-wishlist (pink), --kf-syndicate / --kf-warn (amber).
+ *   - 2px radii (--kf-radius), 1px hairlines (--kf-line-soft < --kf-line < --kf-line-strong).
+ *     No clip-path on containers: only .kf-cut on a primary button / active tab.
+ *   - ONE active-state recipe: ivory / accent text + 10-14% accent tint + 2px accent bar
+ *     (bottom edge for horizontal items, left edge for vertical ones). No filled pills.
+ *   - Numbers use var(--kf-font-num) (class .kf-num). Captions are small uppercase
+ *     tracked labels (.kf-label). Dark text (--kf-on-bright) on bright fills.
+ *   - Text is never dimmer than --kf-text-mute.
+ *   - Every animation needs a prefers-reduced-motion fallback (the --kf-dur-* tokens
+ *     already collapse to ~0 there).
+ *   - --kf-accent is the contextual colour of the surface you are on (gold unless a
+ *     subtree overrides it). Custom properties that reference var(--kf-accent) are
+ *     resolved where they are DECLARED: if you override --kf-accent on an element,
+ *     write the color-mix() at the use site (tint 12%, rim 55%, glow 45%).
+ *
+ * APP SHELL (fixed, do not change)
+ *   --kf-shell-header-h 65px | --kf-shell-nav-w 70px | --kf-shell-alert-h 40px.
+ *   The alert ticker hangs under the header and overlaps the page top; pages move
+ *   their content with useHasAlert() exactly as before.
+ *
+ * UTILITY CLASSES (section 3 of this file)
+ *   .kf-panel            framed panel: black face, hairline, gold top line + corner
+ *                        brackets. data-kf-quiet = brackets only (nested cards).
+ *   .kf-head             panel / section header strip: [.kf-diamond] [.kf-title] actions.
+ *   .kf-title            section / panel title (gold-ivory, uppercase, tracked).
+ *   .kf-label            uppercase micro-caption for fields, columns, readouts.
+ *   .kf-num              mono tabular numerals.
+ *   .kf-strip            band between hairlines (toolbars, sub-navigation, footers).
+ *   .kf-well             inset black well with a control hairline.
+ *   .kf-item             THE active recipe for anything selectable (rows, keys, custom
+ *                        tabs). Active when data-active (not "false"),
+ *                        aria-selected="true" or aria-current. data-kf-bar="left" for
+ *                        vertical items.
+ *   .kf-chip             status / filter chip. Colour = --color (the data-stock-status,
+ *                        data-alert-type... bindings of global.css) or the accent.
+ *                        data-kf-led adds the LED, data-active lights it.
+ *   .kf-tag              tiny bracket tag (version, state); colour = currentColor.
+ *   .kf-stat (+ .kf-label, .kf-stat-value)   caption over a mono readout.
+ *   .kf-kv               key / value row of a fact list.
+ *   .kf-divider          hairline rule.       .kf-empty   empty / placeholder state.
+ *   .kf-diamond          Orokin marker; data-lit, data-pulse.
+ *   .kf-grid             faint terminal grid background for a page / large panel.
+ *   .kf-cut              chamfered leaf control (primary button, active tab) ONLY.
+ *   .kf-primary          gold gradient primary action: <Button className="kf-primary kf-cut">.
+ *                        One per view.
+ *   .kf-text-hi / -gold / -dim / -mute / -pos / -neg / -profit / -warn / -info   text colours.
+ *
+ * GLOBAL SKINS (section 2: you get these for free, do not re-implement them)
+ *   Mantine theme (src/contexts/static/kuantframe-black.ts): primary colour "gold" with
+ *   dark text on bright fills (autoContrast), 2px radius scale, variant="light" = 14%
+ *   tint + coloured text, flat black modal / drawer scrims.
+ *   Skinned here: scrollbars, ::selection, focus ring, Paper withBorder, Card, Divider,
+ *   Fieldset, Modal / Drawer (black body, hairline header, uppercase gold title, gold
+ *   brackets), Menu / Popover / HoverCard / Select + date dropdowns, Tooltip,
+ *   Notification, Alert, Input / Select / NumberInput / Textarea / PillsInput (black
+ *   wells, gold focus), Checkbox, Radio, Switch, SegmentedControl, Slider, Progress,
+ *   Skeleton, Button + ActionIcon (uppercase tracked key labels; colours stay with the
+ *   color / variant props), Badge, Kbd, Code, Tabs (default + pills variants; active =
+ *   tint + accent bar), Accordion, Pagination, Table and mantine-datatable (surface-1
+ *   header with .kf-label captions, soft row hairlines, stripe / hover / selection
+ *   tints, mono pager), AppShell faces.
+ *   So: use plain Mantine components. <Paper withBorder>, <Table>, <DataTable
+ *   withTableBorder striped highlightOnHover>, <Tabs>, <Modal title=...>, <Button>,
+ *   notifications.show({ color }) are already in the language.
+ *
+ * OVERRIDING A SKIN
+ *   Every skin is ONE Mantine static class (.mantine-X-part) plus :where() qualifiers,
+ *   i.e. specificity (0,1,0): any class in your CSS module wins, as does
+ *   ".wrapper :global(.mantine-X-part)". Mantine sets many colours as inline CSS
+ *   variables, so override CONCRETE properties (background-color, border-color, color),
+ *   not the variables. mantine-datatable ships in a CSS layer and Mantine's own Table
+ *   rules beat it: set row / stripe / hover / pager colours as concrete properties (see
+ *   LiveScraper.module.css). Exception: input wells are set through --input-bg /
+ *   --input-bd on .mantine-Input-wrapper at (0,3,0); restyle an input with concrete
+ *   properties on .mantine-Input-input instead.
+ *   Tabs with variant="unstyled" and modals whose only child is a .kf-panel (Settings)
+ *   are left alone.
+ *
+ * SHARED BUILDING BLOCKS (src/components/Shared, already restyled, same props)
+ *   StatsWithIcon, StatsWithSegments, FinancialReportCard, BarCardChart (no pop-out
+ *   top margin any more: they are flat panels), ColorInfo (LED + label), ButtonInterval(s),
+ *   ActionWithTooltip (filled key; defaults to blue), CompactSortSelect, ExpandableButton,
+ *   PaginationFooter, PreviewCard, Loading, PatreonOverlay, DateRangeSelect, Countdown,
+ *   TimerStamp, TooltipIcon, TextTranslate, DataTableSearch.
+ *   They are styled at single-class specificity: restyle them from a page through a
+ *   wrapper class and Mantine's static classes, never by editing them per page.
+ * ============================================================================
+ */
+
+/* ==========================================================================
+ * 1. TOKENS
+ * ========================================================================== */
+:root {
+  /* Surfaces: follow the active theme's dark scale; fallbacks are Kuantframe Black. */
+  --kf-page: var(--mantine-color-dark-8, #050506);
+  --kf-surface-0: var(--mantine-color-dark-9, #000000); /* panel face, table body, input wells */
+  --kf-surface-1: var(--mantine-color-dark-8, #050506); /* strips: table header, rail, sub-nav, striped rows */
+  --kf-surface-2: var(--mantine-color-dark-7, #0a0a0c); /* hover / raised */
+  --kf-surface-3: var(--mantine-color-dark-6, #141417); /* pressed / neutral active */
+
+  /* Hairlines */
+  --kf-line-soft: rgba(255, 255, 255, 0.05); /* row separators */
+  --kf-line: rgba(255, 255, 255, 0.09); /* default border */
+  --kf-line-strong: rgba(255, 255, 255, 0.17); /* control borders, emphasised dividers */
+
+  /* Text (never use anything dimmer than --kf-text-mute for text) */
+  --kf-text: var(--mantine-color-dark-0, #e4e4e7);
+  --kf-text-dim: var(--mantine-color-dark-1, #a1a1aa);
+  --kf-text-mute: var(--mantine-color-dark-2, #7c7c86);
+  --kf-on-bright: #08080a; /* text on gold / green / any bright fill */
+
+  /* Gold: structure */
+  --kf-gold: #d8b56a;
+  --kf-gold-hi: #f3e3b3;
+  --kf-gold-lo: #8a6f3a;
+  --kf-gold-line: rgba(216, 181, 106, 0.24);
+  --kf-gold-line-strong: rgba(216, 181, 106, 0.55);
+  --kf-gold-tint: rgba(216, 181, 106, 0.12);
+  --kf-gold-fill: linear-gradient(180deg, #ecd08c 0%, #c9a257 55%, #b08a43 100%);
+
+  /* Contextual accent + frame colour (override on a subtree) */
+  --kf-accent: var(--kf-gold);
+  --kf-frame: var(--kf-gold);
+
+  /* Data colours: trade modes and books */
+  --kf-buy: #5b9dff;
+  --kf-sell: #3ddc84;
+  --kf-wishlist: #f78fb3;
+  --kf-syndicate: #ffd166;
+  --kf-item: #5b9dff;
+  --kf-riven: #b38cff;
+
+  /* Semantic */
+  --kf-positive: var(--qf-positive-color, #3ddc84);
+  --kf-negative: var(--qf-negative-color, #ff5c6c);
+  --kf-profit: var(--qf-profit, #b38cff);
+  --kf-live: #3ddc84; /* running / committed */
+  --kf-danger: #ff5c6c; /* stop / destructive */
+  --kf-warn: #ffd166; /* unsaved / attention */
+  --kf-info: #5b9dff;
+  --kf-focus: var(--kf-gold-hi);
+
+  /* Geometry */
+  --kf-radius: 2px;
+  --kf-radius-lg: 4px;
+  --kf-cut: 8px; /* chamfer on leaf controls */
+  --kf-cut-lg: 12px;
+  --kf-bracket: 10px; /* corner bracket arm length on panels */
+  --kf-control-h: 34px;
+  --kf-rail-w: 232px;
+  --kf-header-h: 56px;
+  --kf-bar-h: 56px;
+  --kf-gap: 12px;
+  --kf-pad: 14px;
+
+  /* App shell (fixed: page height maths depends on them) */
+  --kf-shell-header-h: 65px;
+  --kf-shell-nav-w: 70px;
+  --kf-shell-alert-h: 40px; /* alert ticker under the header, only when there are alerts */
+
+  /* Elevation and glow */
+  --kf-shadow-panel: 0 18px 40px -22px rgba(0, 0, 0, 0.95);
+  --kf-shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--kf-line);
+  --kf-glow-gold: 0 0 16px rgba(216, 181, 106, 0.28);
+  --kf-glow-live: 0 0 12px rgba(61, 220, 132, 0.75);
+  --kf-glow-warn: 0 0 10px rgba(255, 209, 102, 0.7);
+  --kf-shadow-drop: 0 24px 60px -16px rgba(0, 0, 0, 0.95); /* floating layers that already have a border */
+
+  /* Type */
+  --kf-font-num: ui-monospace, "Cascadia Mono", "SF Mono", "Segoe UI Mono", Consolas, "Roboto Mono", Menlo, monospace;
+  --kf-label-size: 11px;
+  --kf-label-track: 0.12em;
+
+  /* Motion (collapsed to ~0 under reduced motion, see below) */
+  --kf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kf-dur-fast: 120ms;
+  --kf-dur: 180ms;
+  --kf-dur-slow: 320ms;
+
+  /* Backdrop grid */
+  --kf-grid-line: rgba(255, 255, 255, 0.032);
+  --kf-grid-size: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kf-dur-fast: 0.01ms;
+    --kf-dur: 0.01ms;
+    --kf-dur-slow: 0.01ms;
+  }
+}
+
+/* ==========================================================================
+ * 2. GLOBAL SKINS
+ * Mantine's own rules are single-class (0,1,0) and this file loads right after
+ * them, so every selector here is ONE static class plus :where() qualifiers:
+ * it beats Mantine by order and loses to any CSS module (loaded later) with a
+ * single class. Colours, hairlines, radii and type only: no box sizes change.
+ * ========================================================================== */
+
+/* ---- document ---- */
+:root {
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgba(216, 181, 106, 0.32);
+  color: #fff;
+}
+
+/* Scrollbars: a bare hairline thumb, no track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kf-line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--kf-line-strong);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--kf-gold-lo);
+}
+
+.mantine-ScrollArea-thumb {
+  border-radius: 0;
+  background-color: var(--kf-line-strong);
+}
+
+.mantine-ScrollArea-scrollbar:hover {
+  background-color: transparent;
+}
+
+.mantine-ScrollArea-scrollbar:hover > .mantine-ScrollArea-thumb {
+  background-color: var(--kf-gold-lo);
+}
+
+/* Focus: one thin ivory ring everywhere Mantine draws its automatic ring. */
+.mantine-focus-auto:focus-visible,
+.mantine-focus-always:focus {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+/* No backdrop blur anywhere: scrims are flat. */
+.mantine-Overlay-root {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---- surfaces ---- */
+.mantine-Paper-root:where([data-with-border]) {
+  border-color: var(--kf-line);
+}
+
+.mantine-Card-root {
+  background-color: var(--kf-surface-0);
+  border: 1px solid var(--kf-line);
+}
+
+.mantine-Card-section {
+  --border-color: var(--kf-line);
+}
+
+.mantine-Divider-root {
+  --divider-color: var(--kf-line);
+}
+
+.mantine-Divider-label {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+.mantine-Fieldset-root {
+  background-color: var(--kf-surface-0);
+  border-color: var(--kf-line);
+}
+
+.mantine-Fieldset-legend {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+/* ---- modal: black body, hairline header, gold frame brackets ---- */
+/* A modal whose body is a single .kf-panel (the Settings console) brings its own frame. */
+.mantine-Modal-content:where(:not(:has(> .mantine-Modal-body:only-child > .kf-panel))),
+.mantine-Drawer-content {
+  background-color: var(--kf-surface-0);
+  background-image:
+    linear-gradient(90deg, transparent, var(--kf-gold-line-strong) 30%, var(--kf-gold-line-strong) 70%, transparent),
+    linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong)), linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong)),
+    linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong)), linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong));
+  background-position:
+    top center,
+    top left,
+    top left,
+    bottom right,
+    bottom right;
+  background-size:
+    62% 1px,
+    var(--kf-bracket) 1px,
+    1px var(--kf-bracket),
+    var(--kf-bracket) 1px,
+    1px var(--kf-bracket);
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 0 1px var(--kf-line-strong),
+    var(--kf-shadow-drop);
+}
+
+/* The sticky header covers the top of the frame, so it repeats the top ornament. */
+.mantine-Modal-header,
+.mantine-Drawer-header {
+  min-height: 52px;
+  background-color: var(--kf-surface-0);
+  background-image:
+    linear-gradient(90deg, transparent, var(--kf-gold-line-strong) 30%, var(--kf-gold-line-strong) 70%, transparent),
+    linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong)), linear-gradient(var(--kf-gold-line-strong), var(--kf-gold-line-strong));
+  background-position:
+    top center,
+    top left,
+    top left;
+  background-size:
+    62% 1px,
+    var(--kf-bracket) 1px,
+    1px var(--kf-bracket);
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.mantine-Modal-title,
+.mantine-Drawer-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+/* The header now ends on a hairline, so the body needs its top padding back. */
+.mantine-Modal-body:where(:not(:only-child)),
+.mantine-Drawer-body:where(:not(:only-child)) {
+  padding-top: var(--mb-padding, var(--mantine-spacing-md));
+}
+
+.mantine-CloseButton-root {
+  color: var(--kf-text-dim);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-CloseButton-root:hover:where(:not([data-disabled], :disabled)) {
+  background-color: var(--kf-surface-3);
+  color: var(--kf-text);
+}
+
+/* ---- floating layers: menu, popover, hover card, select / date dropdowns ---- */
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-HoverCard-dropdown,
+.mantine-Combobox-dropdown,
+.mantine-Select-dropdown,
+.mantine-MultiSelect-dropdown,
+.mantine-Autocomplete-dropdown,
+.mantine-TagsInput-dropdown,
+.mantine-ColorInput-dropdown,
+.mantine-DatePickerInput-dropdown,
+.mantine-DateInput-dropdown,
+.mantine-DateTimePicker-dropdown {
+  --popover-border-color: var(--kf-line-strong);
+  background-color: var(--kf-surface-0);
+  box-shadow: var(--kf-shadow-drop);
+}
+
+.mantine-Menu-label {
+  padding-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+.mantine-Menu-divider {
+  border-color: var(--kf-line);
+}
+
+.mantine-Menu-item {
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-Menu-item:where(:hover, :focus, [data-menu-active]):where(:not(:disabled, [data-disabled])) {
+  background-color: var(--menu-item-hover, var(--kf-surface-3));
+}
+
+.mantine-Menu-itemSection {
+  color: var(--kf-text-mute);
+}
+
+.mantine-Menu-item:where([data-color]) .mantine-Menu-itemSection {
+  color: inherit;
+}
+
+/* Options: hover is a raise, the selected one takes the active recipe (tint + left bar). */
+.mantine-Combobox-option:hover:where(:not([data-combobox-selected], [data-combobox-disabled])) {
+  background-color: var(--kf-surface-3);
+}
+
+.mantine-Combobox-option:where([data-combobox-selected]) {
+  background-color: color-mix(in srgb, var(--kf-accent) 14%, var(--kf-surface-0));
+  box-shadow: inset 2px 0 0 var(--kf-accent);
+  color: var(--kf-gold-hi);
+}
+
+.mantine-Combobox-option:where([data-checked]) {
+  color: var(--kf-gold-hi);
+}
+
+.mantine-Combobox-search {
+  border-color: var(--kf-line);
+  background-color: var(--kf-surface-0);
+}
+
+.mantine-Combobox-header,
+.mantine-Combobox-footer {
+  border-color: var(--kf-line);
+}
+
+.mantine-Tooltip-tooltip {
+  padding: 5px 9px;
+  border: 1px solid var(--kf-line-strong);
+  background-color: var(--tooltip-bg, var(--kf-surface-3));
+  box-shadow: 0 10px 24px -10px #000;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--tooltip-color, var(--kf-text));
+}
+
+/* ---- toasts ---- */
+.mantine-Notification-root {
+  --notification-radius: var(--kf-radius);
+  padding-inline-start: 18px;
+  border: 1px solid var(--kf-line-strong);
+  background-color: var(--kf-surface-0);
+  box-shadow: var(--kf-shadow-drop);
+}
+
+/* Colour bar: flush on the left edge, the vertical version of the active bar. */
+.mantine-Notification-root::before {
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 0;
+  box-shadow: 0 0 12px var(--notification-color);
+}
+
+.mantine-Notification-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text);
+}
+
+.mantine-Notification-description {
+  font-size: 13px;
+  color: var(--kf-text-dim);
+}
+
+.mantine-Notification-icon {
+  border-radius: var(--kf-radius);
+}
+
+.mantine-Alert-root {
+  --alert-radius: var(--kf-radius);
+}
+
+.mantine-Alert-title {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---- inputs: black wells, hairline, gold on focus. Error / success / disabled stay Mantine's. ---- */
+[data-mantine-color-scheme="dark"] .mantine-Input-wrapper[data-variant="default"] {
+  --input-bg: var(--kf-surface-0);
+  --input-bd: var(--kf-line-strong);
+  --input-bd-focus: var(--kf-gold);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Input-wrapper[data-variant="filled"] {
+  --input-bg: var(--kf-surface-2);
+  --input-bd-focus: var(--kf-gold);
+}
+
+.mantine-Input-input {
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-Input-input:where(:not([data-variant="unstyled"]):not([data-error]):not([data-success])):where(:focus, :focus-within) {
+  box-shadow: 0 0 0 1px var(--kf-gold-line);
+}
+
+.mantine-InputWrapper-label {
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.mantine-InputWrapper-description {
+  color: var(--kf-text-mute);
+}
+
+/* NumberInput steppers. */
+.mantine-NumberInput-controls {
+  border-left: 1px solid var(--kf-line);
+}
+
+.mantine-NumberInput-control {
+  border-color: var(--kf-line);
+  color: var(--kf-text-mute);
+}
+
+.mantine-NumberInput-control:hover:where(:not(:disabled)) {
+  background-color: var(--kf-surface-3);
+  color: var(--kf-text);
+}
+
+.mantine-Pill-root {
+  --pill-radius: var(--kf-radius);
+  background-color: var(--kf-surface-3);
+  color: var(--kf-text);
+}
+
+/* Checkbox / radio: black well, hairline; the fill colour stays the component's own. */
+.mantine-Checkbox-input:where(:not(:checked):not([data-indeterminate]):not(:disabled):not([data-error])),
+.mantine-Radio-radio:where(:not(:checked):not(:disabled):not([data-error])) {
+  background-color: var(--kf-surface-0);
+  border-color: var(--kf-line-strong);
+}
+
+.mantine-Checkbox-input:where(:focus-visible),
+.mantine-Radio-radio:where(:focus-visible) {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+/* Switch: squared track, dark thumb on the lit track. */
+.mantine-Switch-root {
+  --switch-radius: var(--kf-radius);
+}
+
+.mantine-Switch-thumb {
+  border-radius: 1px;
+  background-color: var(--switch-thumb-bg, var(--kf-text-dim));
+}
+
+.mantine-Switch-track:where(:not(:checked + *):not(:disabled + *):not([data-disabled] + *)) {
+  background-color: var(--kf-surface-3);
+  box-shadow: inset 0 0 0 1px var(--kf-line-strong);
+}
+
+.mantine-Switch-thumb:where(:checked + * > *):where(:not(:disabled + * > *)) {
+  background-color: var(--kf-on-bright);
+}
+
+.mantine-Switch-track:where(:focus-visible + *) {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+/* Segmented control: a joined key row. Active = tint + bottom bar, never a filled pill. */
+.mantine-SegmentedControl-root {
+  padding: 3px;
+  border: 1px solid var(--kf-line-strong);
+  background-color: var(--kf-surface-0);
+}
+
+.mantine-SegmentedControl-indicator {
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--sc-color, var(--kf-accent)) 14%, var(--kf-surface-0));
+  box-shadow: inset 0 -2px 0 var(--sc-color, var(--kf-accent));
+}
+
+.mantine-SegmentedControl-label {
+  font-size: calc(var(--sc-font-size) - 2px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  transition: color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-SegmentedControl-label:hover:where(:not([data-disabled], [data-active], [data-read-only])) {
+  color: var(--kf-text);
+}
+
+.mantine-SegmentedControl-label:where([data-active]) {
+  color: var(--kf-gold-hi);
+}
+
+.mantine-SegmentedControl-control::before {
+  border-color: var(--kf-line);
+}
+
+.mantine-Slider-track {
+  --slider-track-bg: var(--kf-surface-3);
+}
+
+.mantine-Slider-thumb {
+  border-radius: var(--kf-radius);
+}
+
+.mantine-Progress-root {
+  background-color: var(--kf-surface-3);
+}
+
+.mantine-Skeleton-root {
+  --skeleton-radius: var(--kf-radius);
+}
+
+/* ---- buttons: terminal key labels. Colours stay with the variant / color props. ---- */
+.mantine-Button-root {
+  font-size: calc(var(--button-fz, var(--mantine-font-size-sm)) - 2px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    filter var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-ActionIcon-root {
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-Badge-root {
+  --badge-radius: var(--kf-radius);
+  letter-spacing: 0.08em;
+}
+
+.mantine-Kbd-root,
+.mantine-Code-root {
+  border-radius: var(--kf-radius);
+  border-color: var(--kf-line-strong);
+  background-color: var(--kf-surface-2);
+  font-family: var(--kf-font-num);
+  color: var(--kf-text);
+}
+
+/* ---- tabs, default variant: uppercase keys on a hairline, active = tint + accent bar ---- */
+[data-mantine-color-scheme="dark"] .mantine-Tabs-root {
+  --tab-border-color: var(--kf-line);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Tabs-root:where([data-variant="default"], [data-variant="pills"]) {
+  --tab-hover-color: var(--kf-surface-2);
+}
+
+/* Mantine draws the list rule as a 1px border on both sides of a zero-height box: keep one side. */
+.mantine-Tabs-list:where([data-variant="default"])::before {
+  border-width: 1px 0 0;
+}
+
+.mantine-Tabs-list:where([data-variant="default"][data-orientation="vertical"])::before {
+  border-width: 0 0 0 1px;
+}
+
+.mantine-Tabs-tab:where([data-variant="default"], [data-variant="pills"]) {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-Tabs-tab:where([data-variant="default"]) {
+  border-radius: 0;
+}
+
+.mantine-Tabs-tab:where([data-variant="default"], [data-variant="pills"]):hover:where(:not([data-active], :disabled, [data-disabled])) {
+  color: var(--kf-text);
+}
+
+.mantine-Tabs-tab:where([data-variant="default"]):hover:where(:not([data-active])) {
+  border-color: transparent;
+}
+
+.mantine-Tabs-tab:where([data-variant="default"], [data-variant="pills"]):where([data-active]) {
+  color: var(--kf-gold-hi);
+}
+
+.mantine-Tabs-tab:where([data-variant="default"][data-active]) {
+  border-color: var(--tabs-color, var(--kf-accent));
+  background-image: linear-gradient(0deg, color-mix(in srgb, var(--tabs-color, var(--kf-accent)) 14%, transparent), transparent 85%);
+}
+
+/* Vertical lists carry the bar on the left edge, like every other vertical item. */
+.mantine-Tabs-tab:where([data-variant="default"][data-orientation="vertical"]) {
+  border-width: 0 0 0 2px;
+}
+
+.mantine-Tabs-tab:where([data-variant="default"][data-active][data-orientation="vertical"]) {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--tabs-color, var(--kf-accent)) 14%, transparent), transparent 85%);
+}
+
+/* "pills" is not a pill here: same tint + bottom bar as every other active item. */
+.mantine-Tabs-tab:where([data-variant="pills"][data-active]) {
+  background-color: color-mix(in srgb, var(--tabs-color, var(--kf-accent)) 14%, var(--kf-surface-0));
+  box-shadow: inset 0 -2px 0 var(--tabs-color, var(--kf-accent));
+}
+
+.mantine-Tabs-tab:where([data-variant="pills"][data-active][data-orientation="vertical"]) {
+  box-shadow: inset 2px 0 0 var(--tabs-color, var(--kf-accent));
+}
+
+.mantine-Tabs-tab:where([data-variant="default"], [data-variant="pills"]):where([data-active]) .mantine-Tabs-tabSection {
+  color: var(--tabs-color, var(--kf-accent));
+}
+
+/* ---- accordion (default / separated / contained) ---- */
+.mantine-Accordion-item {
+  --item-border-color: var(--kf-line);
+  --item-filled-color: var(--kf-surface-2);
+}
+
+.mantine-Accordion-control {
+  transition: background-color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.mantine-Accordion-control:hover:where(:not(:disabled, [data-disabled])) {
+  background-color: var(--kf-surface-2);
+}
+
+.mantine-Accordion-label {
+  font-weight: 600;
+}
+
+.mantine-Accordion-chevron {
+  color: var(--kf-text-mute);
+}
+
+.mantine-Accordion-item:where([data-active]) > .mantine-Accordion-control .mantine-Accordion-chevron {
+  color: var(--kf-gold);
+}
+
+/* ---- pagination: mono numerals; the current page takes the active recipe ---- */
+.mantine-Pagination-control {
+  border-color: var(--mantine-color-default-border);
+  background-color: var(--kf-surface-0);
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--kf-text-dim);
+}
+
+.mantine-Pagination-control:hover:where(:not(:disabled, [data-disabled], [data-active])) {
+  background-color: var(--kf-surface-3);
+  color: var(--kf-text);
+}
+
+.mantine-Pagination-control:where([data-active]),
+.mantine-Pagination-control:where([data-active]):hover {
+  border-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  background-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  box-shadow: inset 0 -2px 0 var(--kf-accent);
+  color: var(--kf-accent);
+}
+
+.mantine-Pagination-dots {
+  color: var(--kf-text-mute);
+}
+
+/* ---- tables (Mantine Table, which mantine-datatable is built on) ---- */
+.mantine-Table-table {
+  --table-border-color: var(--kf-line);
+  --table-striped-color: var(--kf-surface-2);
+  --table-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+}
+
+.mantine-Table-th {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+.mantine-Table-thead {
+  background-color: var(--kf-surface-1);
+}
+
+.mantine-Table-caption {
+  color: var(--kf-text-mute);
+}
+
+/*
+ * mantine-datatable ships in a CSS layer, so Mantine's unlayered Table rules beat its
+ * stripe / hover rules. Set the faces as concrete properties. A page that styles its own
+ * table through a class on the DataTable (Live Scraper) overrides all of this.
+ */
+.mantine-datatable {
+  --mantine-datatable-background-color: var(--kf-surface-0);
+  --mantine-datatable-striped-color: var(--kf-surface-2);
+  --mantine-datatable-highlight-on-hover-color: color-mix(in srgb, var(--kf-accent) 9%, var(--kf-surface-0));
+  --mantine-datatable-selection-color: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-border-color: var(--kf-line);
+  --mantine-datatable-row-border-color: var(--kf-line-soft);
+  --mantine-datatable-pagination-active-background-color-dark: color-mix(in srgb, var(--kf-accent) 16%, var(--kf-surface-0));
+  --mantine-datatable-pagination-active-text-color-dark: var(--kf-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.mantine-datatable-with-border {
+  border-top-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  border-radius: var(--kf-radius);
+}
+
+.mantine-datatable-header :where(th) {
+  background: var(--kf-surface-1);
+}
+
+.mantine-datatable-header :where(th.mantine-datatable-header-cell-sortable:hover) {
+  background: var(--kf-surface-2);
+}
+
+.mantine-datatable-table:where([data-striped]) :where(tbody tr:nth-of-type(odd)) {
+  background-color: var(--mantine-datatable-striped-color);
+}
+
+.mantine-datatable-table:where([data-highlight-on-hover]) :where(tbody tr:hover) {
+  background-color: var(--mantine-datatable-highlight-on-hover-color);
+}
+
+.mantine-datatable-table :where(tbody tr.mantine-datatable-empty-row),
+.mantine-datatable-table :where(tbody tr.mantine-datatable-empty-row:hover) {
+  background-color: transparent;
+}
+
+/* Opaque hairline: a translucent one changes shade under sticky cells. */
+.mantine-datatable-table :where(tbody tr) {
+  border-bottom-color: color-mix(in srgb, #fff 8%, var(--kf-surface-0));
+}
+
+.mantine-datatable-pagination {
+  background: var(--kf-surface-1);
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  color: var(--kf-text-dim);
+}
+
+.mantine-datatable-empty-state {
+  color: var(--kf-text-mute);
+}
+
+.mantine-datatable-empty-state-icon {
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-2);
+}
+
+/* ---- app shell faces (layout lives in src/components/Layouts) ---- */
+.mantine-AppShell-header,
+.mantine-AppShell-navbar {
+  background-color: var(--kf-surface-0);
+}
+
+.mantine-AppShell-main {
+  background-color: var(--kf-page);
+}
+
+/* ==========================================================================
+ * 3. UTILITIES
+ * ========================================================================== */
+
+/*
+ * .kf-panel: the shared framed surface. True-black face, neutral hairline border,
+ * and one ::after ornament: a centred top hairline plus top-left / bottom-right
+ * corner brackets in --kf-frame. No clip-path, so dropdowns, tooltips and focus
+ * rings inside are never clipped. ::before stays free for the owner.
+ */
+.kf-panel {
+  position: relative;
+  background: var(--kf-surface-0);
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+}
+
+.kf-panel::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent, var(--kf-frame) 30%, var(--kf-frame) 70%, transparent) top center / 62% 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / 1px var(--kf-bracket) no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / 1px var(--kf-bracket) no-repeat;
+  opacity: 0.6;
+  transition: opacity var(--kf-dur) var(--kf-ease);
+}
+
+/* Quiet variant: brackets only, no top hairline (nested cards, toolbars). */
+.kf-panel[data-kf-quiet]::after {
+  background:
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) top left / 1px var(--kf-bracket) no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / var(--kf-bracket) 1px no-repeat,
+    linear-gradient(var(--kf-frame), var(--kf-frame)) bottom right / 1px var(--kf-bracket) no-repeat;
+  opacity: 0.45;
+}
+
+/* .kf-label: uppercase micro-label used for every section / field-group / column caption. */
+.kf-label {
+  font-size: var(--kf-label-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+}
+
+/* .kf-num: numerals and readouts. */
+.kf-num {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+}
+
+/*
+ * .kf-cut: the Warframe diagonal (top-left + bottom-right chamfer). LEAF CONTROLS ONLY
+ * (buttons, tabs): clip-path clips outlines and shadows, so focus is an inset ring.
+ * Do not draw an outline/ring border on a .kf-cut element: it is lost on the diagonals.
+ */
+.kf-cut {
+  --_c: var(--kf-cut);
+  border-radius: 0;
+  clip-path: polygon(var(--_c) 0, 100% 0, 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, 0 100%, 0 var(--_c));
+}
+
+.kf-cut:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--kf-focus);
+}
+
+/* .kf-diamond: status / section marker. Colour = currentColor. data-lit adds glow, data-pulse animates. */
+.kf-diamond {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+.kf-diamond[data-lit="true"] {
+  box-shadow: 0 0 10px currentColor;
+}
+
+.kf-diamond[data-pulse="true"] {
+  animation: kf-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes kf-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* .kf-grid: faint instrument grid behind a region, fading out downwards. */
+.kf-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.kf-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(var(--kf-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--kf-grid-line) 1px, transparent 1px);
+  background-size: var(--kf-grid-size) var(--kf-grid-size);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+
+/* .kf-title: panel / section / page title. Gold-ivory, uppercase, tracked. */
+.kf-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+/* .kf-head: header strip of a panel or page section: [.kf-diamond] [.kf-title] ...actions. */
+.kf-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 var(--kf-pad);
+  border-bottom: 1px solid var(--kf-line);
+  color: var(--kf-gold);
+}
+
+.kf-head > :where(.kf-title) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .kf-strip: band between hairlines (toolbars, sub-navigation, footers). */
+.kf-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--kf-gap);
+  min-height: 40px;
+  padding: 0 var(--kf-pad);
+  background: var(--kf-surface-1);
+  border-block: 1px solid var(--kf-line);
+}
+
+/* .kf-well: inset black well with a control hairline (the face of an input). */
+.kf-well {
+  background: var(--kf-surface-0);
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+}
+
+/*
+ * .kf-item: THE active-state recipe for anything selectable (nav rows, list rows, keys,
+ * custom tabs). Active = ivory text + 12% accent tint + 2px accent bar. The bar is on the
+ * bottom edge; add data-kf-bar="left" on vertical items. Active when the element has
+ * data-active (anything but "false"), aria-selected="true" or aria-current.
+ * The accent is --kf-accent (gold unless a subtree overrides it).
+ */
+.kf-item {
+  color: var(--kf-text-dim);
+  cursor: pointer;
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+}
+
+.kf-item:hover:where(:not(:disabled, [data-disabled])) {
+  background-color: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.kf-item:where([data-active]:not([data-active="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"])),
+.kf-item:where([data-active]:not([data-active="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"])):hover {
+  background-color: color-mix(in srgb, var(--kf-accent) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--kf-accent);
+  color: var(--kf-text);
+}
+
+.kf-item:where([data-kf-bar="left"]):where([data-active]:not([data-active="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"])),
+.kf-item:where([data-kf-bar="left"]):where([data-active]:not([data-active="false"]), [aria-selected="true"], [aria-current]:not([aria-current="false"])):hover {
+  box-shadow: inset 2px 0 0 var(--kf-accent);
+}
+
+.kf-item:where(:disabled, [data-disabled]) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kf-item:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -2px;
+}
+
+/*
+ * .kf-chip: status / filter chip. Colour = --color (set by the data-stock-status,
+ * data-alert-type... bindings of global.css) or the accent. data-kf-led adds the LED
+ * square, data-active lights the chip (tint + left bar).
+ */
+.kf-chip {
+  --_chip: var(--color, var(--kf-accent));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.kf-chip:where([data-kf-led])::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--_chip);
+  box-shadow: 0 0 8px var(--_chip);
+}
+
+.kf-chip:where(button, [role="button"], a):hover {
+  background-color: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.kf-chip:where([data-active]:not([data-active="false"])),
+.kf-chip:where([data-active]:not([data-active="false"])):hover {
+  border-color: var(--_chip);
+  background-color: color-mix(in srgb, var(--_chip) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--_chip);
+  color: var(--kf-text);
+}
+
+/* .kf-tag: tiny bracket tag (version, build, state). Colour = currentColor. */
+.kf-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--kf-radius);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-family: var(--kf-font-num);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* .kf-stat: a readout. <div class="kf-stat"><span class="kf-label">..</span><span class="kf-stat-value">..</span></div> */
+.kf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kf-stat-value {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--kf-text);
+}
+
+/* .kf-kv: key / value row of a fact list (.kf-label on the left, value on the right). */
+.kf-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--kf-gap);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--kf-line-soft);
+}
+
+.kf-kv:where(:last-child) {
+  border-bottom: 0;
+}
+
+/* .kf-divider: hairline rule. */
+.kf-divider {
+  flex: none;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--kf-line);
+}
+
+/* .kf-empty: empty / placeholder state of a panel or list. */
+.kf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 120px;
+  padding: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--kf-text-mute);
+}
+
+/*
+ * .kf-primary: the gold primary action (Start, Save, Confirm). Put it on a Mantine
+ * <Button> together with .kf-cut for the chamfer. One per view.
+ */
+.kf-primary:where(:not(:disabled, [data-disabled])) {
+  border: 0;
+  background: var(--kf-gold-fill);
+  color: var(--kf-on-bright);
+}
+
+.kf-primary:where(:not(:disabled, [data-disabled])):hover {
+  color: var(--kf-on-bright);
+  filter: brightness(1.08);
+}
+
+/* Text colours. */
+.kf-text-hi {
+  color: var(--kf-gold-hi);
+}
+
+.kf-text-gold {
+  color: var(--kf-gold);
+}
+
+.kf-text-dim {
+  color: var(--kf-text-dim);
+}
+
+.kf-text-mute {
+  color: var(--kf-text-mute);
+}
+
+.kf-text-pos {
+  color: var(--kf-positive);
+}
+
+.kf-text-neg {
+  color: var(--kf-negative);
+}
+
+.kf-text-profit {
+  color: var(--kf-profit);
+}
+
+.kf-text-warn {
+  color: var(--kf-warn);
+}
+
+.kf-text-info {
+  color: var(--kf-info);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-diamond[data-pulse="true"] {
+    animation: none;
+  }
+}

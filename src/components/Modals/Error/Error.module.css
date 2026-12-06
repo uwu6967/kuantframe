@@ -1,0 +1,95 @@
+/* Application error report: danger-framed panel with the facts as a log excerpt. */
+.root {
+  --kf-frame: var(--kf-danger);
+  --kf-bracket: 14px;
+  width: 100%;
+  max-width: 780px;
+  border-color: color-mix(in srgb, var(--kf-danger) 32%, transparent);
+  box-shadow: var(--kf-shadow-panel);
+}
+
+.root::after {
+  opacity: 0.9;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--kf-danger) 24%, transparent);
+  background: color-mix(in srgb, var(--kf-danger) 9%, var(--kf-surface-0));
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--kf-danger) 55%, transparent);
+  border-radius: var(--kf-radius);
+  font-size: 14px;
+  color: var(--kf-danger);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--kf-danger) 35%, transparent);
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-danger);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+/* Version / cause / message / location: one fact per line, mono, selectable. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  max-height: 38vh;
+  overflow-y: auto;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+  box-shadow: inset 2px 0 0 var(--kf-danger);
+  user-select: text;
+}
+
+/* TextTranslate paints with inline colours, hence the !important. */
+.facts > :global(.mantine-Text-root) {
+  padding: 8px 12px 8px 14px;
+  border-bottom: 1px solid var(--kf-line-soft);
+  font-family: var(--kf-font-num);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--kf-text) !important;
+  overflow-wrap: anywhere;
+}
+
+.facts > :global(.mantine-Text-root):last-child {
+  border-bottom: 0;
+}
+
+.footer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+  color: var(--kf-text-dim);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

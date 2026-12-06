@@ -1,11 +1,15 @@
+/* Paged pick list: the table takes a fixed share of the viewport and scrolls inside. */
 .datatable {
   height: 60vh;
-  background: blue;
-  /* transition: height 200ms ease-out;
-  overflow: hidden; */
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
 
   &[data-filter="true"] {
     height: 42.6vh;
-    /* transition: height 50ms ease-in; */
+  }
+
+  /* Rows add / remove the item on click. */
+  & :global(.mantine-Table-tbody) :global(.mantine-Table-tr) {
+    cursor: pointer;
   }
 }

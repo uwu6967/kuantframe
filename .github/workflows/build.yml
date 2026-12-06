@@ -32,29 +32,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Use the pushed git tag (v1.6.28.5), not Cargo/npm's 1.6.28+5 SemVer.
+          # Use the pushed git tag (v1.6.28.6), not Cargo/npm's 1.6.28+6 SemVer.
           tagName: ${{ github.ref_name }}
           releaseName: "Kuantframe ${{ github.ref_name }}"
           releaseBody: |
-            Windows installers for **Kuantframe** v1.6.28.5 (Quantframe fork).
+            Windows installers for **Kuantframe** v1.6.28.6 (Quantframe fork).
 
-            App/Cargo version is `1.6.28+5` (valid SemVer). Windows file version and this release tag are **1.6.28.5**.
+            App/Cargo version is `1.6.28+6` (valid SemVer). Windows file version and this release tag are **1.6.28.6**.
 
             ### Download
-            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+5_x64-setup.exe`
-            - **MSI** installer if you prefer: `Kuantframe_1.6.28+5_x64_en-US.msi`
+            - **NSIS** `.exe` installer (recommended): `Kuantframe_1.6.28+6_x64-setup.exe`
+            - **MSI** installer if you prefer: `Kuantframe_1.6.28+6_x64_en-US.msi`
 
             Install, then open Kuantframe from the Start Menu / Desktop shortcut.
 
             Windows SmartScreen may warn because the installer isn't signed. More info, then Run anyway, if you trust this repo.
 
             ### What's new
-            - Turning Buy off in Trade Mode now actually takes your buy orders down (wish list items stay). Turning Sell off takes sell orders down. Needs Delete conflicting orders or Auto delete ticked.
-            - Trade Mode sits next to the Start button on the Live Scraper page.
-            - Riven price model from Quantframe 1.6.31, switched back on upstream. Turn on Use Price Prediction under Live Trading, Riven.
-            - From upstream development: overfilled buy orders no longer crash trade processing (#140), Portuguese (Brazil) works (#139), and xzybus's login form fixes (PR #134, PR #136).
+            - The whole app has a new look, "Void Terminal": true black with thin gold lines, cut-corner buttons and monospace numbers.
+            - Settings uses a left-side menu instead of top tabs.
+            - Kuantframe Black is the default theme. Default and Catppuccin Mocha are still under Appearance, Theme.
+            - Live Scraper has one control bar with colour-coded Trade Mode toggles, and hovering an item shows it as a mod-style card.
 
-            Still here: Tom-Hartmann's wish-list sale fix, ponpoko094's order-card fix (upstream PR #130, still open), its own app id (`dev.kuantframe`), the updater off, and Copy Quantframe save.
+            Still here from 1.6.28.5: buy orders come down when Buy is off, the riven price model, and the upstream fixes for overfilled buy orders, Portuguese and the login form.
 
             ### Important
             Do **not** run `src-tauri\target\debug\Kuantframe.exe` from a source checkout. That debug build expects Vite on localhost and shows a blank window / `localhost refused to connect`. Use this installer (or `pnpm run tauri:dev` when developing).

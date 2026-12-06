@@ -2,7 +2,7 @@ import { TauriTypes } from "$types";
 import api, { AddMetric } from "@api/index";
 import { ThemePreview } from "@components/DataDisplay/ThemePreview";
 import { LiveThemeEditor } from "@components/ThemeEditor";
-import { catppuccinMochaTheme, defaultTheme } from "@contexts/static";
+import { catppuccinMochaTheme, defaultTheme, kuantframeBlackTheme } from "@contexts/static";
 import { useTheme } from "@contexts/theme.context";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { Box, Flex, Group, Text, Title } from "@mantine/core";
@@ -11,7 +11,7 @@ export type ThemePanelProps = {
   onSubmit: (value: TauriTypes.Settings) => void;
 };
 
-const BUNDLED_THEMES = [defaultTheme, catppuccinMochaTheme];
+const BUNDLED_THEMES = [kuantframeBlackTheme, defaultTheme, catppuccinMochaTheme];
 
 export const ThemePanel = ({}: ThemePanelProps) => {
   const { switchTheme } = useTheme();

@@ -1,6 +1,6 @@
-import { Button, Text, Container, Group, Stack, Title, Badge, Card, Divider, ThemeIcon } from "@mantine/core";
+import { Button, Text, Title } from "@mantine/core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUpRightFromSquare, faHeart, faCrown, faRocket, faStar } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faHeart, faCrown, faStar } from "@fortawesome/free-solid-svg-icons";
 import { open } from "@tauri-apps/plugin-shell";
 import { useTranslateModals } from "@hooks/useTranslate.hook";
 import classes from "./PatreonModal.module.css";
@@ -35,78 +35,64 @@ export function PatreonModal({ innerProps: { user, is_dev } }: ContextModalProps
     );
   };
 
+  // "A | B | C" in the translation: one chip per premium feature.
+  const perks = useTranslate("premium_content")
+    .split("|")
+    .map((perk) => perk.trim())
+    .filter(Boolean);
+
   return (
-    <Container fluid>
-      <Stack align="center" justify="center" gap="xl" className={classes.contentStack}>
-        {/* Header Section */}
-        <Group gap="md" className={classes.headerGroup}>
-          <ThemeIcon size={60} radius="xl" className={classes.patreonIcon} variant="gradient" gradient={{ from: "#ff424d", to: "#ff7b54", deg: 45 }}>
-            <FontAwesomeIcon icon={faHeart} size="lg" />
-          </ThemeIcon>
-          <Stack gap={4} align="center">
-            <Title order={1} className={classes.mainTitle}>
-              {useTranslate("title")}
-            </Title>
-            <Badge variant="gradient" gradient={{ from: "#ff424d", to: "#ff7b54", deg: 45 }} size="lg" className={classes.premiumBadge}>
-              <FontAwesomeIcon icon={faCrown} style={{ marginRight: 8 }} />
-              {useTranslate("premium_content")}
-            </Badge>
-          </Stack>
-        </Group>
+    <div className={classes.root}>
+      {/* Header Section */}
+      <header className={classes.header}>
+        <span className={classes.emblem} aria-hidden>
+          <FontAwesomeIcon icon={faHeart} />
+        </span>
+        <Title order={1} className={classes.title}>
+          {useTranslate("title")}
+        </Title>
+        <Text className={classes.description}>{useTranslate("description")}</Text>
+      </header>
 
-        {/* Description Card */}
-        <Card shadow="xl" radius="lg" padding="xl" className={classes.descriptionCard} withBorder>
-          <Stack gap="md" align="center">
-            <Text size="lg" ta="center" className={classes.description}>
-              {useTranslate("description")}
-            </Text>
+      {/* Premium features */}
+      <ul className={classes.perks}>
+        {perks.map((perk) => (
+          <li key={perk} className={`kf-chip ${classes.perk}`} data-kf-led>
+            {perk}
+          </li>
+        ))}
+      </ul>
 
-            <Divider w="60%" className={classes.gradientDivider} />
+      <div className={classes.rule} aria-hidden>
+        <FontAwesomeIcon icon={faStar} />
+      </div>
 
-            <Group gap="xs" justify="center">
-              <ThemeIcon size="sm" color="orange" variant="light">
-                <FontAwesomeIcon icon={faStar} />
-              </ThemeIcon>
-              <Text size="sm" c="dimmed">
-                {useTranslate("join_the_community")}
-              </Text>
-              <ThemeIcon size="sm" color="orange" variant="light">
-                <FontAwesomeIcon icon={faStar} />
-              </ThemeIcon>
-            </Group>
-          </Stack>
-        </Card>
+      <Text className={classes.community}>{useTranslate("join_the_community")}</Text>
 
-        {/* Action Buttons */}
-        <Stack gap="md" w="100%">
-          <Group justify="center" gap="lg">
-            <Button
-              size="lg"
-              className={classes.primaryButton}
-              onClick={() => open(PatreonCreatorLink)}
-              leftSection={<FontAwesomeIcon icon={faRocket} />}
-              rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
-            >
-              {useTranslateButtons("info")}
-            </Button>
-          </Group>
+      {/* Action Buttons */}
+      <div className={classes.actions}>
+        <Button
+          className={`kf-primary kf-cut ${classes.primaryButton}`}
+          onClick={() => open(PatreonCreatorLink)}
+          leftSection={<FontAwesomeIcon icon={faCrown} />}
+          rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
+        >
+          {useTranslateButtons("info")}
+        </Button>
 
-          <Group justify="center" gap="md">
-            <Text size="sm" c="dimmed" className={classes.linkText}>
-              {useTranslate("link_your_account")}
-            </Text>
-            <Button
-              variant="subtle"
-              size="sm"
-              onClick={() => OpenPatreonLink()}
-              rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
-              className={classes.secondaryButton}
-            >
-              {useTranslateButtons("link")}
-            </Button>
-          </Group>
-        </Stack>
-      </Stack>
-    </Container>
+        <div className={classes.link}>
+          <Text className={classes.linkText}>{useTranslate("link_your_account")}</Text>
+          <Button
+            variant="subtle"
+            size="xs"
+            onClick={() => OpenPatreonLink()}
+            rightSection={<FontAwesomeIcon icon={faArrowUpRightFromSquare} />}
+            className={classes.secondaryButton}
+          >
+            {useTranslateButtons("link")}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

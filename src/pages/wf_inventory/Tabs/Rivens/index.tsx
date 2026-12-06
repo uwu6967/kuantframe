@@ -1,4 +1,4 @@
-import { Box, Center, Divider, Group, Image, ScrollArea, SimpleGrid, Text } from "@mantine/core";
+import { Box, Group, Image, ScrollArea, SimpleGrid, Text } from "@mantine/core";
 import { PaginationFooter } from "@components/Shared/PaginationFooter";
 import { useQueries } from "./queries";
 import { useMutations } from "./mutations";
@@ -18,6 +18,8 @@ import { RivenAttribute } from "@components/DataDisplay/RivenAttribute";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { RivenGrade } from "@components/DataDisplay/RivenGrade";
 import { DisplayPlatinum } from "@components/DataDisplay/DisplayPlatinum";
+import { Loading } from "@components/Shared/Loading";
+import { TextTranslate } from "@components/Shared/TextTranslate";
 import { useState } from "react";
 import api from "@api/index";
 
@@ -36,8 +38,9 @@ interface ExpandableButtonExtProps {
 const ExpandableButtonExt: React.FC<ExpandableButtonExtProps> = ({ img, text, currentTypes, types, onClick }) => (
   <ExpandableButton
     p={3}
-    collapsedWidth={35}
-    icon={<Image src={img} w="25px" fit="contain" left={4} />}
+    h={32}
+    collapsedWidth={34}
+    icon={<Image src={img} w="24px" fit="contain" left={4} />}
     selected={types.length == 0 ? true : types.some((type) => currentTypes?.includes(type))}
     onClick={onClick(types.length == 0 ? undefined : types)}
   >
@@ -84,7 +87,7 @@ const RivenPriceButton: React.FC<RivenPriceButtonProps> = ({ riven }) => {
   };
 
   return (
-    <Group gap={4}>
+    <Group gap={6} wrap="nowrap" className={classes.estimate}>
       <ActionWithTooltip
         icon={faCoins}
         color={price !== null ? "var(--mantine-color-yellow-6)" : "var(--mantine-color-blue-6)"}
@@ -147,172 +150,198 @@ export const RivenPanel = ({ isActive }: RivenPanelProps) => {
     }
   };
 
+  const hasAlert = useHasAlert();
+  const rivens = veiledRivensQuery.data?.results || [];
+  const stockTooltips = {
+    found: useTranslate("riven_card.stock_status.found"),
+    not_found: useTranslate("riven_card.stock_status.not_found"),
+  };
+
   return (
-    <Box p={"md"}>
-      <SearchField value={queryData.query || ""} onChange={(text) => setQueryData((prev) => ({ ...prev, query: text }))} />
-      <Group mt={"md"} justify="space-between">
-        <Group gap={3}>
-          <ExpandableButton
-            p={3}
-            collapsedWidth={32}
-            icon={<FontAwesomeIcon icon={faInfinity} size="xl" />}
-            selected={queryData.item_types === undefined}
-            onClick={() => setQueryData((prev) => ({ ...prev, item_types: undefined }))}
-          >
-            <Text>{useTranslate("filters.all")}</Text>
-          </ExpandableButton>
-          <ExpandableButtonExt
-            img="/imgs/categories/category_rifle.png"
-            text={useTranslate("filters.rifle")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawRifleRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+    <Box className={classes.panel}>
+      <Box className={`kf-panel ${classes.toolbar}`}>
+        <Box className={classes.toolbarRow}>
+          <Box className={classes.search}>
+            <SearchField value={queryData.query || ""} onChange={(text) => setQueryData((prev) => ({ ...prev, query: text }))} />
+          </Box>
+          <CompactSortSelect
+            className={classes.sort}
+            value={queryData.sort_by || "platinum"}
+            direction={queryData.sort_direction === "asc" ? "asc" : "desc"}
+            onChange={(value) => setQueryData((prev) => ({ ...prev, sort_by: value }))}
+            onDirectionChange={(direction) => setQueryData((prev) => ({ ...prev, sort_direction: direction }))}
+            data={["disposition", "endo", "riven_grade"].map((key) => ({ label: useTranslateCommon(`sort_by.${key}`), value: key }))}
           />
-          <ExpandableButtonExt
-            img="/imgs/categories/category_shotgun.png"
-            text={useTranslate("filters.shotgun")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusShotgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawShotgunRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
-          />
-          <ExpandableButtonExt
-            img="/imgs/categories/category_pistol.png"
-            text={useTranslate("filters.pistol")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusPistolRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawPistolRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
-          />
-          <ExpandableButtonExt
-            img="/imgs/categories/category_melee.png"
-            text={useTranslate("filters.melee")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusMeleeRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawMeleeRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
-          />
-          <ExpandableButtonExt
-            img="/imgs/categories/category_modular.png"
-            text={useTranslate("filters.zaw")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusZawRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawZawRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
-          />
-          <ExpandableButtonExt
-            img="/imgs/categories/category_archwing.png"
-            text={useTranslate("filters.arch")}
-            currentTypes={queryData.item_types || []}
-            types={["/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawArchgunRandomMod"]}
-            onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
-          />
-        </Group>
-        <Group gap={3}>
-          <ExpandableButton
-            p={3}
-            collapsedWidth={32}
-            icon={<FontAwesomeIcon icon={faEyeSlash} size="xl" />}
-            selected={queryData.properties?.riven_type === "veiled" || queryData.properties?.riven_type === undefined}
-            onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "veiled" } }))}
-          >
-            <Text>{useTranslate("filters.veiled")}</Text>
-          </ExpandableButton>
-          <ExpandableButton
-            p={3}
-            collapsedWidth={32}
-            icon={<FontAwesomeIcon icon={faEye} size="xl" />}
-            selected={queryData.properties?.riven_type === "unveiled"}
-            onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "unveiled" } }))}
-          >
-            <Text>{useTranslate("filters.unveiled")}</Text>
-          </ExpandableButton>
-        </Group>
-        <CompactSortSelect
-          value={queryData.sort_by || "platinum"}
-          direction={queryData.sort_direction === "asc" ? "asc" : "desc"}
-          onChange={(value) => setQueryData((prev) => ({ ...prev, sort_by: value }))}
-          onDirectionChange={(direction) => setQueryData((prev) => ({ ...prev, sort_direction: direction }))}
-          data={["disposition", "endo", "riven_grade"].map((key) => ({ label: useTranslateCommon(`sort_by.${key}`), value: key }))}
-        />
-      </Group>
-      <ScrollArea mt={"md"} className={classes.veiledRivens} data-has-alert={useHasAlert()}>
-        <SimpleGrid cols={{ base: 4 }} spacing="sm">
-          {veiledRivensQuery.data?.results?.map((riven, i) => (
-            <PreviewCard
-              key={i}
-              pos={"relative"}
-              value={riven}
-              headerLeft={{
-                hide: riven.properties?.price === undefined,
-                fz: "lg",
-                i18nKey: `components.riven_preview.types.${riven.riven_type}.header_left`,
-                values: {
-                  price: riven.properties?.price || 0,
-                },
-              }}
-              headerCenter={{
-                fz: "lg",
-                i18nKey: "components.riven_preview.riven_name",
-                values: { name: riven.name, mod_name: upperFirst(riven.mod_name) },
-              }}
-              headerRight={
-                <>
-                  {riven.riven_type == "veiled" && <RivenGrade value={riven.properties.grade || "unknown"} pos={"absolute"} right={10} size={35} />}
-                </>
-              }
-              renderBody={() => (
-                <>
-                  {riven.riven_type == "veiled" &&
-                    riven.attributes.map((attr) => (
-                      <RivenAttribute key={attr.url_name} i18nKey="full" groupProps={{ p: 1 }} value={attr} hideDetails centered hideGrade />
-                    ))}
-                  {riven.riven_type != "veiled" && (
-                    <Center h={"100%"}>
-                      <Text>{riven.properties.challenge_description_with_complication}</Text>
-                    </Center>
-                  )}
-                </>
-              )}
-              footerLeft={{
-                fz: "lg",
-                i18nKey: `components.riven_preview.types.${riven.riven_type}.footer_left`,
-                values: {
-                  quantity: riven.quantity || 1,
-                  rank: riven.sub_type?.rank || 0,
-                  required: riven.properties?.required || 0,
-                  progress: riven.properties?.progress || 0,
-                },
-              }}
-              footerCenter={
-                <Group gap={3}>
-                  {riven.riven_type === "veiled" && (
-                    <ActionWithTooltip
-                      icon={faAdd}
-                      color={riven.properties?.is_in_stock ? "var(--mantine-color-green-6)" : "var(--mantine-color-red-6)"}
-                      actionProps={{ size: "sm" }}
-                      iconProps={{ size: "xs" }}
-                      tooltip={useTranslate(`riven_card.stock_status.${riven.properties?.is_in_stock ? "found" : "not_found"}`)}
-                      onClick={async () => await HandleAddRiven(riven)}
-                    />
-                  )}
-                  {riven.riven_type === "veiled" && <RivenPriceButton riven={riven} />}
-                </Group>
-              }
-              footerRight={{
-                hide: riven.riven_type != "veiled",
-                fz: "lg",
-                i18nKey: `components.riven_preview.types.${riven.riven_type}.footer_right`,
-                values: { mastery: riven.mastery_rank },
-              }}
+        </Box>
+        <Box className={classes.filters}>
+          <Group gap={4} wrap="nowrap">
+            <ExpandableButton
+              p={3}
+              h={32}
+              collapsedWidth={34}
+              icon={<FontAwesomeIcon icon={faInfinity} size="lg" />}
+              selected={queryData.item_types === undefined}
+              onClick={() => setQueryData((prev) => ({ ...prev, item_types: undefined }))}
+            >
+              <Text>{useTranslate("filters.all")}</Text>
+            </ExpandableButton>
+            <ExpandableButtonExt
+              img="/imgs/categories/category_rifle.png"
+              text={useTranslate("filters.rifle")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusRifleRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawRifleRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
             />
-          ))}
-        </SimpleGrid>
-      </ScrollArea>
-      <Divider mt={"md"} />
-      <PaginationFooter
-        page={queryData.page}
-        limit={queryData.limit || 50}
-        total={veiledRivensQuery.data?.total || 0}
-        onPageChange={(page) => setQueryData((prev) => ({ ...prev, page }))}
-        onLimitChange={(limit) => setQueryData((prev) => ({ ...prev, page: 1, limit }))}
-      />
+            <ExpandableButtonExt
+              img="/imgs/categories/category_shotgun.png"
+              text={useTranslate("filters.shotgun")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusShotgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawShotgunRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+            />
+            <ExpandableButtonExt
+              img="/imgs/categories/category_pistol.png"
+              text={useTranslate("filters.pistol")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusPistolRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawPistolRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+            />
+            <ExpandableButtonExt
+              img="/imgs/categories/category_melee.png"
+              text={useTranslate("filters.melee")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusMeleeRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawMeleeRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+            />
+            <ExpandableButtonExt
+              img="/imgs/categories/category_modular.png"
+              text={useTranslate("filters.zaw")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusZawRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawZawRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+            />
+            <ExpandableButtonExt
+              img="/imgs/categories/category_archwing.png"
+              text={useTranslate("filters.arch")}
+              currentTypes={queryData.item_types || []}
+              types={["/Lotus/Upgrades/Mods/Randomized/LotusArchgunRandomModRare", "/Lotus/Upgrades/Mods/Randomized/RawArchgunRandomMod"]}
+              onClick={(types) => () => setQueryData((prev) => ({ ...prev, item_types: types }))}
+            />
+          </Group>
+          <span className={classes.filterRule} aria-hidden="true" />
+          <Group gap={4} wrap="nowrap">
+            <ExpandableButton
+              p={3}
+              h={32}
+              collapsedWidth={34}
+              icon={<FontAwesomeIcon icon={faEyeSlash} size="lg" />}
+              selected={queryData.properties?.riven_type === "veiled" || queryData.properties?.riven_type === undefined}
+              onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "veiled" } }))}
+            >
+              <Text>{useTranslate("filters.veiled")}</Text>
+            </ExpandableButton>
+            <ExpandableButton
+              p={3}
+              h={32}
+              collapsedWidth={34}
+              icon={<FontAwesomeIcon icon={faEye} size="lg" />}
+              selected={queryData.properties?.riven_type === "unveiled"}
+              onClick={() => setQueryData((prev) => ({ ...prev, properties: { ...prev.properties, riven_type: "unveiled" } }))}
+            >
+              <Text>{useTranslate("filters.unveiled")}</Text>
+            </ExpandableButton>
+          </Group>
+        </Box>
+      </Box>
+      <Box className={classes.results}>
+        <ScrollArea className={classes.veiledRivens} data-has-alert={hasAlert} scrollbarSize={8}>
+          <SimpleGrid cols={{ base: 3, lg: 4 }} spacing={10} verticalSpacing={10} className={classes.grid}>
+            {rivens.map((riven, i) => (
+              <PreviewCard
+                key={i}
+                pos={"relative"}
+                value={riven}
+                classNames={{ root: classes.card }}
+                data-riven-type={riven.riven_type}
+                headerLeft={
+                  <Box className={classes.nameWrap} title={`${riven.name} ${upperFirst(riven.mod_name)}`.trim()}>
+                    <TextTranslate
+                      className={classes.name}
+                      i18nKey="components.riven_preview.riven_name"
+                      values={{ name: riven.name, mod_name: upperFirst(riven.mod_name) }}
+                    />
+                  </Box>
+                }
+                headerRight={<>{riven.riven_type == "veiled" && <RivenGrade className={classes.grade} value={riven.properties.grade || "unknown"} size={22} />}</>}
+                renderBody={() => (
+                  <Box className={classes.cardBody}>
+                    {riven.riven_type == "veiled" &&
+                      riven.attributes.map((attr) => (
+                        <RivenAttribute key={attr.url_name} i18nKey="full" groupProps={{ p: 1 }} value={attr} hideDetails centered hideGrade />
+                      ))}
+                    {riven.riven_type != "veiled" && <Text className={classes.challenge}>{riven.properties.challenge_description_with_complication}</Text>}
+                  </Box>
+                )}
+                footerLeft={
+                  <Group gap={6} wrap="nowrap" className={classes.meta}>
+                    <TextTranslate
+                      className="kf-tag"
+                      i18nKey={`components.riven_preview.types.${riven.riven_type}.footer_left`}
+                      values={{
+                        quantity: riven.quantity || 1,
+                        rank: riven.sub_type?.rank || 0,
+                        required: riven.properties?.required || 0,
+                        progress: riven.properties?.progress || 0,
+                      }}
+                    />
+                    {riven.riven_type == "veiled" && (
+                      <TextTranslate
+                        className="kf-tag"
+                        i18nKey={`components.riven_preview.types.${riven.riven_type}.footer_right`}
+                        values={{ mastery: riven.mastery_rank }}
+                      />
+                    )}
+                  </Group>
+                }
+                footerCenter={
+                  riven.riven_type === "veiled" ? (
+                    <Group gap={4} wrap="nowrap">
+                      <ActionWithTooltip
+                        icon={faAdd}
+                        color={riven.properties?.is_in_stock ? "var(--mantine-color-green-6)" : "var(--mantine-color-red-6)"}
+                        actionProps={{ size: "sm" }}
+                        iconProps={{ size: "xs" }}
+                        tooltip={stockTooltips[riven.properties?.is_in_stock ? "found" : "not_found"]}
+                        onClick={async () => await HandleAddRiven(riven)}
+                      />
+                      <RivenPriceButton riven={riven} />
+                    </Group>
+                  ) : undefined
+                }
+                footerRight={{
+                  hide: riven.riven_type != "veiled" || riven.properties?.price === undefined,
+                  className: classes.price,
+                  i18nKey: `components.riven_preview.types.${riven.riven_type}.header_left`,
+                  values: {
+                    price: riven.properties?.price || 0,
+                  },
+                }}
+              />
+            ))}
+          </SimpleGrid>
+          {!veiledRivensQuery.isLoading && rivens.length === 0 && <Box className={`kf-empty ${classes.empty}`}>{useTranslate("empty")}</Box>}
+        </ScrollArea>
+        {veiledRivensQuery.isLoading && <Loading />}
+      </Box>
+      <Box className={classes.footer}>
+        <PaginationFooter
+          page={queryData.page}
+          limit={queryData.limit || 50}
+          total={veiledRivensQuery.data?.total || 0}
+          onPageChange={(page) => setQueryData((prev) => ({ ...prev, page }))}
+          onLimitChange={(limit) => setQueryData((prev) => ({ ...prev, page: 1, limit }))}
+        />
+      </Box>
     </Box>
   );
 };

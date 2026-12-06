@@ -1,10 +1,42 @@
+/* Patreon gate: opaque scrim (no blur) over the locked content + one framed card. */
+.patreonCard {
+  width: min(440px, calc(100% - 32px));
+  padding: 20px 22px 22px;
+  box-shadow: var(--kf-shadow-drop, 0 24px 60px -16px rgba(0, 0, 0, 0.95));
+}
+
+.title {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.note {
+  margin: 8px 0 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--kf-text-dim);
+
+  & b {
+    color: var(--kf-gold-hi);
+  }
+}
+
+/* Patreon's own coral is the one brand colour on the card; dark text on the bright fill. */
 .patreonButton {
-  background: linear-gradient(90deg, #ff424d, #ff7b54);
-  transition: transform 150ms ease, box-shadow 150ms ease;
-  box-shadow: 0 0 10px rgba(255, 66, 77, 0.6);
+  border: 0;
+  background: linear-gradient(180deg, #ff7b54, #ff424d);
+  color: var(--kf-on-bright, #08080a);
+  transition: filter var(--kf-dur-fast, 120ms) var(--kf-ease, ease);
 
   &:hover {
-    transform: scale(1.01);
-    box-shadow: 0 0 15px rgba(238, 28, 39, 0.8);
+    background: linear-gradient(180deg, #ff7b54, #ff424d);
+    filter: brightness(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patreonButton {
+    transition: none;
   }
 }

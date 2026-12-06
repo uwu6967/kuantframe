@@ -1,4 +1,4 @@
-import { Box, Group, NumberFormatter, Paper, SimpleGrid } from "@mantine/core";
+import { Box, Group, NumberFormatter } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { QuantframeApiTypes, TauriTypes } from "$types";
 import { useQueries } from "./queries";
@@ -7,7 +7,6 @@ import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook"
 import classes from "../../TradingAnalytics.module.css";
 import { DataTable } from "mantine-datatable";
 import { getSafePage } from "@utils/helper";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import dayjs from "dayjs";
 import { useForm } from "@mantine/form";
 import { DatePickerInput } from "@mantine/dates";
@@ -47,7 +46,6 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
     useTranslateTabItem(`datatable.columns.${key}`, { ...context }, i18Key);
 
   // States
-  const [filterOpened, setFilterOpened] = useState<boolean>(false);
   const [dates, setDates] = useState<[string | null, string | null]>([null, null]);
   const [canExport, setCanExport] = useState<boolean>(false);
   const [canUse, setCanUse] = useState<boolean>(false);
@@ -74,85 +72,89 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
   const IsLoading = () => (paginationQuery.isFetching || exportMutation.isPending) && isActive && canUse;
 
   return (
-    <Box p={"md"} pos={"relative"}>
+    <Box className={classes.view}>
       <PatreonOverlay permission={TauriTypes.PermissionsFlags.RIVEN_PRICES_SEARCH} tier="T2+" />
-      <SearchField
-        value={queryData.values.query || ""}
-        onSearch={() => {
-          queryData.validate();
-          if (queryData.isValid()) refetchQueries();
-        }}
-        searchDisabled={IsLoading()}
-        onChange={(text) => queryData.setFieldValue("query", text)}
-        onFilterToggle={(s) => setFilterOpened(s)}
-        rightSectionWidth={295}
-        rightSection={
-          <Group gap={3}>
-            <DatePickerInput
-              required
-              placeholder={useTranslateTabItem("date_range_placeholder")}
-              minDate={dayjs(queryData.values.to_date).subtract(90, "day").format("YYYY-MM-DD")}
-              maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
-              w={200}
-              type="range"
-              valueFormat="YYYY MMM DD"
-              value={dates}
-              onChange={setDates}
-              error={queryData.errors.from_date || queryData.errors.to_date}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslateTabItem("export_json_tooltip")}
-              icon={faDownload}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
-              onClick={() => exportMutation.mutate(queryData.values)}
-            />
-          </Group>
-        }
-        filter={
-          <Paper p={"sm"} mt={"md"}>
-            <SimpleGrid cols={3} spacing={"sm"}>
-              <MinMax
-                label={useTranslateTabItem("volume_label")}
-                value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
-                onChange={(value) => {
-                  console.log("RivenFilter volume changed", value);
-                  queryData.setFieldValue("volume_gt", value?.min);
-                  queryData.setFieldValue("volume_lt", value?.max);
-                }}
-              />
-              <MinMax
-                label={useTranslateTabItem("avg_price_label")}
-                value={{ min: queryData.values.avg_price_gt, max: queryData.values.avg_price_lt }}
-                onChange={(value) => {
-                  queryData.setFieldValue("avg_price_gt", value?.min);
-                  queryData.setFieldValue("avg_price_lt", value?.max);
-                }}
-              />
-              <MinMax
-                label={useTranslateTabItem("min_price_label")}
-                value={{ min: queryData.values.min_price_gt, max: queryData.values.min_price_lt }}
-                onChange={(value) => {
-                  queryData.setFieldValue("min_price_gt", value?.min);
-                  queryData.setFieldValue("min_price_lt", value?.max);
-                }}
-              />
-              <MinMax
-                label={useTranslateTabItem("max_price_label")}
-                value={{ min: queryData.values.max_price_gt, max: queryData.values.max_price_lt }}
-                onChange={(value) => {
-                  queryData.setFieldValue("max_price_gt", value?.min);
-                  queryData.setFieldValue("max_price_lt", value?.max);
-                }}
-              />
-            </SimpleGrid>
-          </Paper>
-        }
-      />
+      <Box className={`kf-panel ${classes.deck}`} data-kf-quiet>
+        <Box className={classes.search}>
+          <SearchField
+            value={queryData.values.query || ""}
+            onSearch={() => {
+              queryData.validate();
+              if (queryData.isValid()) refetchQueries();
+            }}
+            searchDisabled={IsLoading()}
+            onChange={(text) => queryData.setFieldValue("query", text)}
+            rightSectionWidth={315}
+            rightSection={
+              <Group gap={5} wrap="nowrap">
+                <DatePickerInput
+                  required
+                  placeholder={useTranslateTabItem("date_range_placeholder")}
+                  minDate={dayjs(queryData.values.to_date).subtract(90, "day").format("YYYY-MM-DD")}
+                  maxDate={dayjs().subtract(1, "day").format("YYYY-MM-DD")}
+                  w={216}
+                  type="range"
+                  valueFormat="YYYY MMM DD"
+                  value={dates}
+                  onChange={setDates}
+                  error={queryData.errors.from_date || queryData.errors.to_date}
+                />
+                <ActionWithTooltip
+                  tooltip={useTranslateTabItem("export_json_tooltip")}
+                  icon={faDownload}
+                  iconProps={{ size: "xs" }}
+                  actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
+                  onClick={() => exportMutation.mutate(queryData.values)}
+                />
+              </Group>
+            }
+            filter={
+              <Box className={classes.filters}>
+                <Box className={classes.filterRanges}>
+                  <MinMax
+                    label={useTranslateTabItem("volume_label")}
+                    value={{ min: queryData.values.volume_gt, max: queryData.values.volume_lt }}
+                    onChange={(value) => {
+                      console.log("RivenFilter volume changed", value);
+                      queryData.setFieldValue("volume_gt", value?.min);
+                      queryData.setFieldValue("volume_lt", value?.max);
+                    }}
+                  />
+                  <MinMax
+                    label={useTranslateTabItem("avg_price_label")}
+                    value={{ min: queryData.values.avg_price_gt, max: queryData.values.avg_price_lt }}
+                    onChange={(value) => {
+                      queryData.setFieldValue("avg_price_gt", value?.min);
+                      queryData.setFieldValue("avg_price_lt", value?.max);
+                    }}
+                  />
+                  <MinMax
+                    label={useTranslateTabItem("min_price_label")}
+                    value={{ min: queryData.values.min_price_gt, max: queryData.values.min_price_lt }}
+                    onChange={(value) => {
+                      queryData.setFieldValue("min_price_gt", value?.min);
+                      queryData.setFieldValue("min_price_lt", value?.max);
+                    }}
+                  />
+                  <MinMax
+                    label={useTranslateTabItem("max_price_label")}
+                    value={{ min: queryData.values.max_price_gt, max: queryData.values.max_price_lt }}
+                    onChange={(value) => {
+                      queryData.setFieldValue("max_price_gt", value?.min);
+                      queryData.setFieldValue("max_price_lt", value?.max);
+                    }}
+                  />
+                </Box>
+              </Box>
+            }
+          />
+        </Box>
+      </Box>
       <DataTable
-        className={`${classes.databaseItem} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
-        mt={"md"}
+        className={classes.table}
         striped
+        highlightOnHover
+        noRecordsText={queryData.values.from_date && queryData.values.to_date ? undefined : useTranslateTabItem("date_range_placeholder")}
         fetching={IsLoading()}
         records={IsLoading() ? [] : (paginationQuery.data?.results || [])}
         page={getSafePage(queryData.values.page, paginationQuery.data?.total_pages)}
@@ -183,30 +185,40 @@ export const RivenPanel = ({ isActive }: RivenPanelProps = {}) => {
           {
             accessor: "volume",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("volume"),
             render: ({ volume }) => <NumberFormatter decimalScale={2} value={volume} />,
           },
           {
             accessor: "min_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("min_price"),
             render: ({ min_price }) => <NumberFormatter decimalScale={2} value={min_price} />,
           },
           {
             accessor: "max_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("max_price"),
             render: ({ max_price }) => <NumberFormatter decimalScale={2} value={max_price} />,
           },
           {
             accessor: "avg_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("avg_price"),
             render: ({ avg_price }) => <NumberFormatter decimalScale={2} value={avg_price} />,
           },
           {
             accessor: "median_price",
             sortable: true,
+            textAlign: "right",
+            cellsClassName: classes.num,
             title: useTranslateDataGridColumns("median_price"),
             render: ({ median_price }) => <NumberFormatter decimalScale={2} value={median_price} />,
           },

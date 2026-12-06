@@ -1,9 +1,327 @@
+/*
+ * Warframe inventory (Void Terminal).
+ * The page is a fixed-height column under the 65px shell header: tab bar, toolbar panel,
+ * a card grid that takes the remaining height and scrolls on its own, pager strip.
+ * No measured offsets: the grid is the flex child, so the page itself never scrolls.
+ */
 .container {
+  --kf-accent: var(--kf-riven);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--kf-shell-header-h));
+  padding: 16px 16px 12px;
+
+  /* The alert ticker hangs 40px under the header: start below it. */
   &.alert {
-    margin-top: 30px;
+    padding-top: calc(var(--kf-shell-alert-h) + 8px);
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Book tabs (same build as the Live Scraper tab bar).                  */
+/* ------------------------------------------------------------------ */
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tabList {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--kf-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kf-text-mute);
+  clip-path: polygon(var(--kf-cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--kf-cut));
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    color: var(--kf-text);
+    background: var(--kf-surface-2);
+  }
+
+  &[data-active] {
+    color: var(--kf-text);
+    border-bottom-color: var(--kf-accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--kf-accent) 14%, transparent), transparent);
+  }
+
+  &[data-active] :global(.mantine-Tabs-tabSection) {
+    color: var(--kf-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--kf-focus);
+  }
+}
+
+.tabPanel {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar: search + sort, then the weapon class / state keys.          */
+/* ------------------------------------------------------------------ */
+.toolbar {
+  --kf-frame: var(--kf-accent);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+
+  /* The label stays for screen readers, hidden visually. */
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Input-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+
+  & :global(.mantine-Input-input):focus {
+    border-color: var(--kf-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--kf-accent) 35%, transparent);
+  }
+}
+
+.sort {
+  flex: none;
+  width: 220px;
+  min-height: var(--kf-control-h);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  overflow: hidden;
+
+  /* Filter keys: compact uppercase labels (the keys themselves are the shared ExpandableButton). */
+  & :global(.mantine-Button-label) :global(.mantine-Text-root) {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+  }
+
+  & :global(.mantine-Button-root):focus-visible {
+    outline: 1px solid var(--kf-focus);
+    outline-offset: 1px;
+  }
+}
+
+.filterRule {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--kf-line-strong);
+}
+
+/* ------------------------------------------------------------------ */
+/* Card grid.                                                           */
+/* ------------------------------------------------------------------ */
+.results {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
 .veiledRivens {
-  height: calc(100vh - 300px);
+  height: 100%;
+}
+
+.grid {
+  padding-right: 10px;
+  padding-bottom: 2px;
+}
+
+.card {
+  --kf-frame: var(--kf-accent);
+  min-height: 150px;
+  transition:
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    background-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--kf-accent) 55%, transparent);
+  }
+
+  /* Header / footer strips (PreviewCard pads them 3px inline: the content adds the rest). */
+  & > :global(.mantine-Card-section)[data-section] {
+    background: var(--kf-surface-1);
+  }
+
+  & > :global(.mantine-Card-section)[data-section="header"] {
+    min-height: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  & > :global(.mantine-Card-section)[data-section="footer"] {
+    min-height: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* Riven name: weapon in ivory, the mod name in the riven violet. */
+.nameWrap {
+  flex: 1;
+  min-width: 0;
+  padding-left: 7px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kf-text);
+
+  /* The mod name (TextTranslate colours it inline). */
+  & :global(.mantine-Text-root) {
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--kf-riven) !important;
+  }
+}
+
+/* Grade badge in the header corner. */
+.grade {
+  padding-right: 5px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 76px;
+
+  & :global(.mantine-Text-root) {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+}
+
+.challenge {
+  text-align: center;
+  color: var(--kf-text-dim);
+}
+
+/* Rank / mastery tags. */
+.meta {
+  padding-left: 5px;
+  color: var(--kf-text-dim);
+
+  & :global(.kf-tag) {
+    padding: 0 4px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--kf-text-dim);
+  }
+}
+
+/* Platinum readouts. */
+.price,
+.estimate {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--kf-text);
+}
+
+.price {
+  padding-right: 6px;
+}
+
+.price svg {
+  margin-left: 3px;
+  color: var(--kf-text-dim);
+}
+
+/* The estimate is a prediction, not a listing: it reads in gold next to its key. */
+.estimate {
+  font-size: 13px;
+  color: var(--kf-gold);
+}
+
+.empty {
+  min-height: 240px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pager strip.                                                         */
+/* ------------------------------------------------------------------ */
+.footer {
+  flex: none;
+  padding-top: 10px;
+  border-top: 1px solid var(--kf-line);
+
+  /* PaginationFooter brings its own top margin. */
+  & > :global(.mantine-Group-root) {
+    margin-top: 0;
+  }
 }

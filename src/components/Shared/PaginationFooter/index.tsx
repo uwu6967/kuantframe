@@ -23,7 +23,7 @@ export function PaginationFooter({
 
   return (
     <Group grow mt={"md"}>
-      <Text>
+      <Text className="kf-num" fz="xs" c="dimmed">
         {useTranslateCommon("pagination_total_items", {
           start,
           end,
@@ -42,7 +42,7 @@ export function PaginationFooter({
             onLimitChange(Number(value));
           }}
         />
-        <Pagination value={page} onChange={onPageChange} total={Math.ceil(total / limit)} />
+        <Pagination size="sm" value={page} onChange={onPageChange} total={Math.ceil(total / limit)} />
       </Group>
     </Group>
   );

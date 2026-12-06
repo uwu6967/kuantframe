@@ -4,6 +4,7 @@ import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faBan, faPen, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
 import { Box, BoxProps, Group, MultiSelect, NumberInput } from "@mantine/core";
+import classes from "./DebuggingLiveItemEntry.module.css";
 import { useForm } from "@mantine/form";
 
 export type DebuggingLiveItemEntryFormProps = {
@@ -26,10 +27,8 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
   // Translate general
   const useTranslateForm = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
     useTranslateForms(`debugging_live_item_entry.${key}`, { ...context }, i18Key);
-  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`fields.${key}`, { ...context }, i18Key);
-  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
-    useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
+  const useTranslateFormFields = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslateForm(`fields.${key}`, { ...context }, i18Key);
+  const useTranslateButtons = (key: string, context?: { [key: string]: any }, i18Key?: boolean) => useTranslateForm(`buttons.${key}`, { ...context }, i18Key);
 
   // Form
   const form = useForm<TauriTypes.DebuggingLiveItemEntry>({
@@ -62,7 +61,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           onSubmit(data);
         })}
       >
-        <Group>
+        <Box className={classes.fields}>
           <SelectTradableItem
             value={form.values.wfm_url}
             onChange={(item) => {
@@ -73,6 +72,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           />
           {/* Stock ID */}
           <NumberInput
+            className={classes.number}
             label={useTranslateFormFields("stock_id.label")}
             placeholder={useTranslateFormFields("stock_id.placeholder")}
             value={form.values.stock_id || undefined}
@@ -83,6 +83,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           />
           {/* Wish List ID */}
           <NumberInput
+            className={classes.number}
             label={useTranslateFormFields("wish_list_id.label")}
             placeholder={useTranslateFormFields("wish_list_id.placeholder")}
             value={form.values.wish_list_id || undefined}
@@ -94,6 +95,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
           {/* Priority */}
           <NumberInput
             required
+            className={classes.number}
             label={useTranslateFormFields("priority.label")}
             placeholder={useTranslateFormFields("priority.placeholder")}
             value={form.values.priority}
@@ -102,10 +104,9 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
             radius="md"
             allowNegative={false}
           />
-        </Group>
-        <Group gap="md" align="end">
           {/* Buy Quantity */}
           <NumberInput
+            className={classes.number}
             label={useTranslateFormFields("buy_quantity.label")}
             placeholder={useTranslateFormFields("buy_quantity.placeholder")}
             value={form.values.buy_quantity}
@@ -117,6 +118,7 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
 
           {/* Sell Quantity */}
           <NumberInput
+            className={classes.number}
             label={useTranslateFormFields("sell_quantity.label")}
             placeholder={useTranslateFormFields("sell_quantity.placeholder")}
             value={form.values.sell_quantity}
@@ -126,33 +128,36 @@ export function DebuggingLiveItemEntryForm({ disabled, boxProps, onSubmit, initi
             allowNegative={false}
           />
 
-          {/* Operation */}
-          <MultiSelect
-            required
-            label={useTranslateFormFields("operation.label")}
-            placeholder={useTranslateFormFields("operation.placeholder")}
-            data={OPERATION_OPTIONS}
-            value={form.values.operations}
-            onChange={(value) => form.setFieldValue("operations", value)}
-            error={form.errors.operations}
-            radius="md"
-          />
+          {/* Operation + submit stay together when the row wraps */}
+          <Box className={classes.submit}>
+            <MultiSelect
+              required
+              label={useTranslateFormFields("operation.label")}
+              placeholder={useTranslateFormFields("operation.placeholder")}
+              data={OPERATION_OPTIONS}
+              value={form.values.operations}
+              onChange={(value) => form.setFieldValue("operations", value)}
+              error={form.errors.operations}
+              radius="md"
+              className={classes.operations}
+            />
 
-          {/* Submit Button */}
-          <ActionWithTooltip
-            tooltip={isEditing ? useTranslateButtons("edit.tooltip") : useTranslateButtons("add.tooltip")}
-            icon={isEditing ? faPen : faPlus}
-            color={isEditing ? "blue.7" : "green.7"}
-            onClick={() => {}}
-            actionProps={{
-              type: "submit",
-              disabled: disabled || form.values.wfm_url.length <= 0,
-            }}
-          />
-          {isEditing && onCancel && (
-            <ActionWithTooltip tooltip={useTranslateButtons("cancel.tooltip")} icon={faBan} color="gray.5" onClick={onCancel} />
-          )}
-        </Group>
+            {/* Submit Button */}
+            <Group gap={6} wrap="nowrap" className={classes.actions}>
+              <ActionWithTooltip
+                tooltip={isEditing ? useTranslateButtons("edit.tooltip") : useTranslateButtons("add.tooltip")}
+                icon={isEditing ? faPen : faPlus}
+                color={isEditing ? "blue.7" : "green.7"}
+                onClick={() => {}}
+                actionProps={{
+                  type: "submit",
+                  disabled: disabled || form.values.wfm_url.length <= 0,
+                }}
+              />
+              {isEditing && onCancel && <ActionWithTooltip tooltip={useTranslateButtons("cancel.tooltip")} icon={faBan} color="gray.5" onClick={onCancel} />}
+            </Group>
+          </Box>
+        </Box>
       </form>
     </Box>
   );

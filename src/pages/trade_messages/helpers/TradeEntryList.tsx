@@ -1,4 +1,5 @@
-import { Box, Group, NumberInput, Paper, Pill, TagsInput, Text } from "@mantine/core";
+import { Box, Button, Group, NumberInput, TagsInput, Text } from "@mantine/core";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
 import { TauriTypes } from "$types";
 import { useQueries } from "./queries";
@@ -7,7 +8,6 @@ import { useTranslateCommon, useTranslatePages } from "@hooks/useTranslate.hook"
 import classes from "../TradeMessages.module.css";
 import { DataTable } from "mantine-datatable";
 import { getSafePage } from "@utils/helper";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useForm } from "@mantine/form";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
 import { faCalculator, faDownload, faEdit, faMessage, faPlus, faSearch, faTrash, faTrashCan } from "@fortawesome/free-solid-svg-icons";
@@ -66,7 +66,6 @@ export const TradeEntryList = ({
     key: `trade_messages_generated_settings_${group}`,
     defaultValue: defaultDisplaySettings,
   });
-  const [filterOpened, setFilterOpened] = useState<boolean>(false);
   const [loadingRows, setLoadingRows] = useState<string[]>([]);
   const [canExport, setCanExport] = useState<boolean>(false);
   const [selectedRecords, setSelectedRecords] = useState<TauriTypes.TradeEntry[]>([]);
@@ -107,134 +106,136 @@ export const TradeEntryList = ({
   };
 
   return (
-    <Box p={"md"}>
-      <Group mb="md" gap="md" align="flex-end">
-        {createComponent}
-        <NumberInput
-          label={useTranslateFields("price_label")}
-          placeholder={useTranslateFields("price_placeholder")}
-          value={tradeEntry.price}
-          min={1}
-          onChange={(value) => setTradeEntry({ ...tradeEntry, price: Number(value) })}
-        />
-        <TagsInput
-          label={useTranslateFields("tags_label")}
-          placeholder={useTranslateFields("tags_placeholder")}
-          value={tradeEntry.tags || []}
-          onChange={(value) => setTradeEntry({ ...tradeEntry, tags: value })}
+    <Box className={classes.panel}>
+      <Box className={`kf-panel ${classes.toolbar}`} data-kf-quiet>
+        <Box className={classes.create}>
+          {createComponent}
+          <NumberInput
+            label={useTranslateFields("price_label")}
+            placeholder={useTranslateFields("price_placeholder")}
+            value={tradeEntry.price}
+            min={1}
+            onChange={(value) => setTradeEntry({ ...tradeEntry, price: Number(value) })}
+          />
+          <TagsInput
+            label={useTranslateFields("tags_label")}
+            placeholder={useTranslateFields("tags_placeholder")}
+            value={tradeEntry.tags || []}
+            onChange={(value) => setTradeEntry({ ...tradeEntry, tags: value })}
+          />
+          <Button
+            className={`kf-primary kf-cut ${classes.add}`}
+            leftSection={<FontAwesomeIcon icon={faPlus} />}
+            disabled={tradeEntry.raw == ""}
+            onClick={() => createMutation.mutate(tradeEntry)}
+          >
+            {useTranslateButtons("add_tooltip")}
+          </Button>
+        </Box>
+      </Box>
+      <Box className={classes.search}>
+        <SearchField
+          value={queryData.values.query || ""}
+          searchDisabled={paginationQuery.isLoading}
+          onChange={(text) => queryData.setFieldValue("query", text)}
+          rightSectionWidth={GetRightSectionWidth()}
           rightSection={
-            <ActionWithTooltip
-              tooltip={useTranslateButtons("add_tooltip")}
-              color="green.7"
-              actionProps={{ disabled: tradeEntry.raw == "" }}
-              onClick={() => createMutation.mutate(tradeEntry)}
-              icon={faPlus}
-            />
+            <Group gap={3}>
+              {rightSection}
+              {onFindInteresting && (
+                <ActionWithTooltip
+                  tooltip={useTranslateButtons("find_interesting_tooltip")}
+                  icon={faSearch}
+                  iconProps={{ size: "xs" }}
+                  actionProps={{ size: "sm" }}
+                  onClick={() =>
+                    onFindInteresting({
+                      createMutation,
+                      createMultipleMutation,
+                      updateMutation,
+                      updateMultipleMutation,
+                      deleteMutation,
+                      deleteMultipleMutation,
+                      exportMutation,
+                    })
+                  }
+                />
+              )}
+              {onCalibratePrices && (
+                <ActionWithTooltip
+                  tooltip={useTranslateButtons("calibrate_prices_tooltip")}
+                  icon={faCalculator}
+                  iconProps={{ size: "xs" }}
+                  actionProps={{ size: "sm" }}
+                  onClick={() =>
+                    onCalibratePrices({
+                      createMutation,
+                      createMultipleMutation,
+                      updateMutation,
+                      updateMultipleMutation,
+                      deleteMutation,
+                      deleteMultipleMutation,
+                      exportMutation,
+                    })
+                  }
+                />
+              )}
+              <ActionWithTooltip
+                tooltip={useTranslateButtons("generate_trade_messages_tooltip", {
+                  count: selectedRecords.length > 0 ? selectedRecords.length : paginationQuery.data?.results?.length || 0,
+                })}
+                icon={faMessage}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm" }}
+                onClick={async () => {
+                  let filteredRecords = selectedRecords.length > 0 ? selectedRecords : paginationQuery.data?.results || [];
+                  OpenGenerateTradeMessageModal({
+                    ...generatedSettings,
+                    items: filteredRecords,
+                    onSave: (data: any) => setGeneratedSettings(data),
+                  });
+                }}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslateButtons("export_json_tooltip")}
+                icon={faDownload}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
+                onClick={() => exportMutation.mutate(queryData.values)}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslateButtons("update_multiple_tooltip")}
+                icon={faEdit}
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
+                onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
+              />
+              <ActionWithTooltip
+                tooltip={useTranslateButtons("delete_multiple_tooltip", { count: selectedRecords.length })}
+                icon={faTrashCan}
+                color="red.7"
+                iconProps={{ size: "xs" }}
+                actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
+                onClick={() => OpenDeleteMultipleModal(selectedRecords.map((r) => r.id))}
+              />
+            </Group>
+          }
+          filter={
+            <Box className={classes.filter}>
+              <TagsInput
+                label={useTranslateFields("tags_label")}
+                placeholder={useTranslateFields("tags_placeholder")}
+                value={queryData.values.tags || []}
+                onChange={(value) => queryData.setFieldValue("tags", value)}
+              />
+            </Box>
           }
         />
-      </Group>
-      <SearchField
-        value={queryData.values.query || ""}
-        searchDisabled={paginationQuery.isLoading}
-        onChange={(text) => queryData.setFieldValue("query", text)}
-        onFilterToggle={(s) => setFilterOpened(s)}
-        rightSectionWidth={GetRightSectionWidth()}
-        rightSection={
-          <Group gap={3}>
-            {rightSection}
-            {onFindInteresting && (
-              <ActionWithTooltip
-                tooltip={useTranslateButtons("find_interesting_tooltip")}
-                icon={faSearch}
-                iconProps={{ size: "xs" }}
-                actionProps={{ size: "sm" }}
-                onClick={() =>
-                  onFindInteresting({
-                    createMutation,
-                    createMultipleMutation,
-                    updateMutation,
-                    updateMultipleMutation,
-                    deleteMutation,
-                    deleteMultipleMutation,
-                    exportMutation,
-                  })
-                }
-              />
-            )}
-            {onCalibratePrices && (
-              <ActionWithTooltip
-                tooltip={useTranslateButtons("calibrate_prices_tooltip")}
-                icon={faCalculator}
-                iconProps={{ size: "xs" }}
-                actionProps={{ size: "sm" }}
-                onClick={() =>
-                  onCalibratePrices({
-                    createMutation,
-                    createMultipleMutation,
-                    updateMutation,
-                    updateMultipleMutation,
-                    deleteMutation,
-                    deleteMultipleMutation,
-                    exportMutation,
-                  })
-                }
-              />
-            )}
-            <ActionWithTooltip
-              tooltip={useTranslateButtons("generate_trade_messages_tooltip", {
-                count: selectedRecords.length > 0 ? selectedRecords.length : paginationQuery.data?.results?.length || 0,
-              })}
-              icon={faMessage}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm" }}
-              onClick={async () => {
-                let filteredRecords = selectedRecords.length > 0 ? selectedRecords : paginationQuery.data?.results || [];
-                OpenGenerateTradeMessageModal({
-                  ...generatedSettings,
-                  items: filteredRecords,
-                  onSave: (data: any) => setGeneratedSettings(data),
-                });
-              }}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslateButtons("export_json_tooltip")}
-              icon={faDownload}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: !canExport || IsLoading() }}
-              onClick={() => exportMutation.mutate(queryData.values)}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslateButtons("update_multiple_tooltip")}
-              icon={faEdit}
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
-              onClick={() => OpenUpdateMultipleModal(selectedRecords.map((r) => r.id))}
-            />
-            <ActionWithTooltip
-              tooltip={useTranslateButtons("delete_multiple_tooltip", { count: selectedRecords.length })}
-              icon={faTrashCan}
-              color="red.7"
-              iconProps={{ size: "xs" }}
-              actionProps={{ size: "sm", disabled: selectedRecords.length === 0 }}
-              onClick={() => OpenDeleteMultipleModal(selectedRecords.map((r) => r.id))}
-            />
-          </Group>
-        }
-        filter={
-          <Paper p={"sm"} mt={"md"}>
-            <TagsInput
-              label={useTranslateFields("tags_label")}
-              placeholder={useTranslateFields("tags_placeholder")}
-              value={queryData.values.tags || []}
-              onChange={(value) => queryData.setFieldValue("tags", value)}
-            />
-          </Paper>
-        }
-      />
+      </Box>
       <DataTable
-        className={`${classes.databaseItem} ${useHasAlert() ? classes.alert : ""} ${filterOpened ? classes.filterOpened : ""}`}
-        mt={"md"}
+        className={classes.table}
         striped
+        highlightOnHover
         customLoader={<Loading />}
         fetching={IsLoading()}
         records={IsLoading() ? [] : (paginationQuery.data?.results || [])}
@@ -261,17 +262,21 @@ export const TradeEntryList = ({
             accessor: "name",
             title: useTranslateCommon("item_name.title"),
             sortable: true,
-            width: 250,
-            render: (row) => <ItemName color="gray.4" size="md" value={row} />,
+            render: (row) => (
+              <Box className={classes.nameCell}>
+                <ItemName color="gray.4" size="md" value={row} />
+              </Box>
+            ),
           },
           {
             accessor: "price",
             title: useTranslate("datatable.columns.price"),
             sortable: true,
+            width: 276,
             render: ({ id, price }) => (
-              <Group gap={"sm"} justify="space-between">
-                <Text>{price}</Text>
-                <Group gap={"xs"}>
+              <Box className={classes.priceCell}>
+                <Text className={classes.num}>{price}</Text>
+                <Box className={classes.priceKeys}>
                   <ButtonIntervals
                     intervals={[5, 10]}
                     minimum_price={price || 0}
@@ -289,8 +294,8 @@ export const TradeEntryList = ({
                     actionProps={{ size: "sm" }}
                     iconProps={{ size: "xs" }}
                   />
-                </Group>
-              </Group>
+                </Box>
+              </Box>
             ),
           },
           {
@@ -298,34 +303,57 @@ export const TradeEntryList = ({
             hidden: hideColumns?.includes("min_price"),
             title: useTranslate("datatable.columns.min_price"),
             sortable: true,
-            render: ({ properties }) => properties?.min_price || "N/A",
+            render: ({ properties }) => (
+              <Text className={classes.num} data-tone={properties?.min_price ? undefined : "mute"}>
+                {properties?.min_price || "N/A"}
+              </Text>
+            ),
           },
           {
             accessor: "updated_at",
             hidden: hideColumns?.includes("updated_at"),
             title: useTranslate("datatable.columns.updated_at"),
             sortable: true,
-            render: (row) => <TimerStamp date={new Date(row.updated_at)} />,
+            render: (row) => (
+              <Box className={classes.updated}>
+                <TimerStamp date={new Date(row.updated_at)} />
+              </Box>
+            ),
           },
           {
             accessor: "potential_profit",
             hidden: hideColumns?.includes("potential_profit"),
             title: useTranslate("datatable.columns.potential_profit"),
             sortable: true,
-            render: ({ properties }) => properties?.potential_profit || "N/A",
+            render: ({ properties }) => (
+              <Text className={classes.num} data-tone={properties?.potential_profit ? "profit" : "mute"}>
+                {properties?.potential_profit || "N/A"}
+              </Text>
+            ),
           },
           {
             accessor: "tags",
             title: useTranslate("datatable.columns.tags"),
             sortable: true,
-            render: (row) => row.tags?.split(",").map((tag: string, index: number) => <Pill key={index}>{tag}</Pill>),
+            render: (row) => (
+              <Box className={classes.tags}>
+                {row.tags
+                  ?.split(",")
+                  .filter((tag: string) => tag.trim() !== "")
+                  .map((tag: string, index: number) => (
+                    <span key={index} className={`kf-tag ${classes.tag}`}>
+                      {tag}
+                    </span>
+                  ))}
+              </Box>
+            ),
           },
           {
             accessor: "actions",
             title: useTranslateCommon("datatable_columns.actions.title"),
-            width: 75,
+            width: 96,
             render: (row) => (
-              <Group gap={3}>
+              <Group gap={3} wrap="nowrap">
                 <ActionWithTooltip
                   tooltip={useTranslateCommon("datatable_columns.actions.buttons.edit_tooltip")}
                   icon={faEdit}
