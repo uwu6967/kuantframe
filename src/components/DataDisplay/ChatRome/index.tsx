@@ -1,7 +1,7 @@
-import { Button, Collapse, Group, Paper, ScrollArea, Stack, Text, Textarea } from "@mantine/core";
+import { Box, Button, Collapse, ScrollArea, Text, Textarea } from "@mantine/core";
 import { TauriTypes, WFMarketTypes } from "$types/index";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faEllipsis } from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faEllipsis, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "@api/index";
 import { ChatMessage } from "../ChatMessage";
@@ -10,7 +10,8 @@ import { useTranslateComponent } from "@hooks/useTranslate.hook";
 import { Loading } from "@components/Shared/Loading";
 import { useTauriEvent } from "@hooks/useTauriEvent.hook";
 import { useAuthContext } from "@contexts/auth.context";
-import { useHasAlert } from "../../../hooks/useHasAlert.hook";
+import i18next from "i18next";
+import classes from "./ChatRome.module.css";
 
 export type ChatRomeProps = {
   disableChat?: boolean;
@@ -87,30 +88,45 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
     },
   });
   useTauriEvent(TauriTypes.Events.OnChatMessage, handleOnMessage, []);
+  const other = chat.chat_with.find((u) => u.id !== user?.wfm_id) || chat.chat_with[0];
+  const statusKey = `enums.user_status.${other?.status}`;
   return (
-    <Paper mt={25}>
-      <Group justify="space-between" p={10} style={{ boxShadow: "0px 0px 10px 0px rgba(0,0,0,0.5)", position: "relative" }}>
-        <Button leftSection={<FontAwesomeIcon icon={faChevronLeft} />} onClick={goBack}>
+    <Box className={`kf-panel ${classes.root}`}>
+      <Box className={`kf-head ${classes.head}`}>
+        <Button variant="default" size="xs" className={classes.key} leftSection={<FontAwesomeIcon icon={faChevronLeft} />} onClick={goBack}>
           {useTranslateButtons("back_label")}
         </Button>
-        <Text fw={700} c={"blue.7"}>
-          {chat.chat_name}
-        </Text>
-        <Button leftSection={<FontAwesomeIcon icon={faEllipsis} />} onClick={() => setIsOptionsOpen((o) => !o)}>
+        <Box className={classes.identity}>
+          <span className="kf-diamond" />
+          <Text className={`kf-title ${classes.title}`}>{chat.chat_name}</Text>
+          {i18next.exists(statusKey) && (
+            <span className={classes.status} data-user-status={other?.status}>
+              {i18next.t(statusKey) as string}
+            </span>
+          )}
+        </Box>
+        <Button
+          variant="default"
+          size="xs"
+          className={classes.key}
+          aria-expanded={isOptionsOpen}
+          leftSection={<FontAwesomeIcon icon={faEllipsis} />}
+          onClick={() => setIsOptionsOpen((o) => !o)}
+        >
           {useTranslateButtons("options.label")}
         </Button>
-        <Collapse expanded={isOptionsOpen} style={{ position: "absolute", top: 56, right: 0, width: "100%", zIndex: 100, background: "blue" }}>
-          <Paper p={10} radius={0} style={{ background: "blue" }}>
-            <Text>{useTranslateButtons("options.delete")}</Text>
-          </Paper>
-        </Collapse>
-      </Group>
-      <Stack gap={0}>
+      </Box>
+      <Collapse expanded={isOptionsOpen} className={classes.options}>
+        <Box className={`kf-strip ${classes.optionsStrip}`}>
+          <Text inherit>{useTranslateButtons("options.delete")}</Text>
+        </Box>
+      </Collapse>
+      <Box className={classes.log}>
         {isFetching && <Loading />}
-        <ScrollArea.Autosize
-          p={10}
-          h={`calc(100vh - ${useHasAlert() ? "280px" : "260px"})`}
-          scrollbarSize={1}
+        <ScrollArea
+          className={classes.scroll}
+          scrollbarSize={6}
+          scrollbars="y"
           onBottomReached={() => setAtBottom(true)}
           onScrollPositionChange={(position) => {
             if (atBottom && position.y > 100) setAtBottom(false);
@@ -118,15 +134,22 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
           onTopReached={() => setShowCount((c) => c + defaultMsgLength)}
           viewportRef={viewport}
         >
-          <Stack gap={3}>
-            {filteredMessages.map((message) => (
-              <ChatMessage key={message.id} msg={message} user={FindUser(message.message_from)} sender={message.message_from == user?.wfm_id} />
+          <Box className={classes.messages}>
+            {filteredMessages.map((message, index) => (
+              <ChatMessage
+                key={message.id}
+                msg={message}
+                user={FindUser(message.message_from)}
+                sender={message.message_from == user?.wfm_id}
+                grouped={index > 0 && filteredMessages[index - 1].message_from == message.message_from}
+              />
             ))}
-          </Stack>
-        </ScrollArea.Autosize>
-        <Paper radius={0} display={"flex"} p={10} h={75}>
+          </Box>
+        </ScrollArea>
+      </Box>
+      <Box className={classes.composer}>
+        <Box className={classes.field}>
           <Textarea
-            w={"90%"}
             disabled={disableChat}
             value={msg}
             onChange={(e) => setMsg(e.currentTarget.value)}
@@ -140,19 +163,19 @@ export const ChatRome = ({ chat, goBack, disableChat }: ChatRomeProps) => {
             placeholder={useTranslateFields("message.placeholder")}
             maxRows={5}
           ></Textarea>
-          <Button
-            disabled={msg.length > maxMsgLength || disableChat}
-            color="blue"
-            h={"100%"}
-            ml={"md"}
-            w={"10%"}
-            onClick={() => sendMessage.mutateAsync(msg)}
-          >
-            {useTranslateButtons("send_label")}
-          </Button>
-        </Paper>
-      </Stack>
-    </Paper>
+          <span className={`kf-num ${classes.counter}`} data-over={msg.length > maxMsgLength ? true : undefined}>
+            {msg.length}/{maxMsgLength}
+          </span>
+        </Box>
+        <Button
+          className={`kf-primary kf-cut ${classes.send}`}
+          disabled={msg.length > maxMsgLength || disableChat}
+          leftSection={<FontAwesomeIcon icon={faPaperPlane} />}
+          onClick={() => sendMessage.mutateAsync(msg)}
+        >
+          {useTranslateButtons("send_label")}
+        </Button>
+      </Box>
+    </Box>
   );
 };
-

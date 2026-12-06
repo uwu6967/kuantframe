@@ -1,12 +1,14 @@
-import { Text, Group, Title } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import { useAppContext } from "@contexts/app.context";
 import classes from "./Logo.module.css";
 
 export function Logo({ color }: { color: string }) {
   const { app_info } = useAppContext();
   return (
-    <Group gap="xs">
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" fill={color} className={classes.logo} viewBox="0 0 382.36 370.14">
+    <Box className={classes.brand}>
+      {/* Emblem cell: as wide as the navigation rail below it. */}
+      <Box className={classes.emblem} style={{ color }}>
+      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className={classes.logo} aria-hidden="true" viewBox="0 0 382.36 370.14">
         <g>
           <path
             d="M192.17,3.49c1.8,2.69,3.38,5.08,4.99,7.45c6.13,9.02,11.73,18.45,18.51,26.96c14.43,18.12,34.33,29.86,52.6,43.46
@@ -77,31 +79,33 @@ export function Logo({ color }: { color: string }) {
           />
         </g>
       </svg>
-      <Title order={4} style={{ color: color }}>
-        {app_info?.name}
-      </Title>
-      <Text size={"md"} fw={500} style={{ color: color }}>
-        v{app_info?.version}
-      </Text>
-      {app_info?.is_pre_release && (
-        <Text size={"md"} fw={500} data-color="gold" data-color-mode="shine">
-          [PRE RELEASE]
+      </Box>
+      <Box className={classes.wordmark}>
+        <Text component="span" className={classes.name}>
+          {app_info?.name}
         </Text>
-      )}
-      {app_info?.is_dev && (
-        <Text size={"md"} fw={500} c="orange.7">
-          [DEV]
-        </Text>
-      )}
-      {app_info?.use_temp_db && (
-        <Text size={"md"} fw={500} data-color="gold" data-color-mode="shine">
-          [TEMP DB]
-        </Text>
-      )}
-      <Text size={"md"} fw={500} data-color="gold" data-color-mode="shine">
-        [KU]
-      </Text>
-    </Group>
+        <Box className={classes.meta}>
+          <Text component="span" className={classes.version}>
+            v{app_info?.version}
+          </Text>
+          {app_info?.is_pre_release && (
+            <span className={`kf-tag ${classes.tag}`} data-tone="warn">
+              PRE RELEASE
+            </span>
+          )}
+          {app_info?.is_dev && (
+            <span className={`kf-tag ${classes.tag}`} data-tone="dev">
+              DEV
+            </span>
+          )}
+          {app_info?.use_temp_db && (
+            <span className={`kf-tag ${classes.tag}`} data-tone="warn">
+              TEMP DB
+            </span>
+          )}
+          <span className={`kf-tag ${classes.tag}`}>KU</span>
+        </Box>
+      </Box>
+    </Box>
   );
 }
-

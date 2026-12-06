@@ -76,11 +76,11 @@ export function BarCardChart({
           [datasets],
         )}
       </Box>
-      <Title mt={5} order={4}>
+      <Title order={4} className={classes.title}>
         {title}
       </Title>
 
-      {context && <Box pt={1}>{context}</Box>}
+      {context && <Box className={classes.context}>{context}</Box>}
     </Paper>
   );
 }

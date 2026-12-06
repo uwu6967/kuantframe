@@ -1,6 +1,13 @@
+/* Header bar: brand | clock | user. Fills the 65px AppShell header exactly. */
 .header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  gap: 16px;
   height: 100%;
+  padding-right: 14px;
+}
+
+.header > :last-child {
+  justify-self: end;
 }

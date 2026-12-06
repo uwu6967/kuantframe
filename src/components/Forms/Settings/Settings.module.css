@@ -1,0 +1,451 @@
+/*
+ * Settings console shell ("Void Terminal").
+ * Rail on the left (gold = navigation), one pane on the right, and a save bar
+ * that sits in normal flow under the pane so it never covers a field.
+ * Tokens and the kf-* utilities come from src/kuantframe.css.
+ */
+
+/* Modal chrome, from the inside: the shell becomes the modal face. */
+:global(.mantine-Modal-body):has(.shell) {
+  padding: 0;
+}
+
+:global(.mantine-Modal-content):has(.shell) {
+  background: var(--kf-surface-0);
+  border-radius: var(--kf-radius);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--kf-rail-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  box-shadow: var(--kf-shadow-pop);
+  color: var(--kf-text);
+  scrollbar-width: thin;
+  scrollbar-color: var(--kf-line-strong) transparent;
+}
+
+/* The Tabs root only provides context: rail and panes are grid children of the shell. */
+.shell .tabsRoot {
+  display: contents;
+}
+
+/* ------------------------------------------------------------------ rail */
+
+.rail {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--kf-surface-1);
+  border-right: 1px solid var(--kf-line);
+}
+
+.railHead {
+  flex: none;
+  height: var(--kf-header-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--kf-line);
+  color: var(--kf-gold);
+}
+
+.shell .railTitle {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kf-gold-hi);
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 8px 0;
+  overflow-y: auto;
+  counter-reset: kf-rail;
+}
+
+.shell .railItem {
+  counter-increment: kf-rail;
+  flex: none;
+  height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: var(--kf-text-dim);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    opacity var(--kf-dur) var(--kf-ease);
+}
+
+/* Section index, always the last thing on the row. */
+.shell .railItem::after {
+  content: counter(kf-rail, decimal-leading-zero);
+  flex: none;
+  font-family: var(--kf-font-num);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--kf-text-mute);
+  transition: color var(--kf-dur-fast) var(--kf-ease);
+}
+
+/* Icon (left) and unsaved marker (right). The label takes the free space, so the
+   marker and the index stay right aligned with or without each other. */
+.shell .railIcon {
+  flex: none;
+  margin: 0;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.shell .railLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.shell .railItem:hover:not([data-disabled]):not([data-active]) {
+  background: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.shell .railItem[data-active] {
+  color: var(--kf-gold-hi);
+  border-left-color: var(--kf-gold);
+  background: linear-gradient(90deg, var(--kf-gold-tint), transparent 85%);
+}
+
+.shell .railItem[data-active] .railIcon[data-position="left"],
+.shell .railItem[data-active]::after {
+  color: var(--kf-gold);
+  opacity: 1;
+}
+
+/* Visible lock while a nested editor (blacklist, categories, sounds) is open. */
+.shell .railItem[data-disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.shell .railItem:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -2px;
+}
+
+.shell .railIcon[data-position="right"] {
+  opacity: 1;
+}
+
+.shell .railIcon .dirty {
+  width: 6px;
+  height: 6px;
+  color: var(--kf-warn);
+}
+
+/* ------------------------------------------------------------------ pane */
+
+.pane {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  animation: kf-settings-pane-in 0.16s var(--kf-ease) both;
+}
+
+.paneHead {
+  flex: none;
+  height: var(--kf-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.paneHeading {
+  min-width: 0;
+}
+
+.shell .paneTitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--kf-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell .paneDesc {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--kf-text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell .paneIndex {
+  flex: none;
+  white-space: nowrap;
+}
+
+.paneBody {
+  flex: 1;
+  min-height: 0;
+}
+
+.paneBody[data-nested="false"] {
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.paneBody[data-nested="true"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ save bar */
+
+.shell .saveBar {
+  grid-column: 2;
+  grid-row: 2;
+  height: var(--kf-bar-h);
+  padding: 0 24px;
+  border-top: 1px solid color-mix(in srgb, var(--kf-warn) 40%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kf-warn) 7%, var(--kf-surface-0)), var(--kf-surface-0) 75%);
+  color: var(--kf-warn);
+  animation: kf-settings-bar-in 0.18s var(--kf-ease) both;
+}
+
+/* The slide is on the contents so the bar itself never leaves the shell. */
+.shell .saveBar > * {
+  animation: kf-settings-bar-rise 0.18s var(--kf-ease) both;
+}
+
+.shell .saveLabel {
+  color: var(--kf-warn);
+}
+
+.shell .saveButton {
+  height: 36px;
+  min-width: 150px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--kf-live);
+  color: var(--kf-on-bright);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: filter var(--kf-dur-fast) var(--kf-ease);
+}
+
+.shell .saveButton:hover:not(:disabled) {
+  background: var(--kf-live);
+  color: var(--kf-on-bright);
+  filter: brightness(1.08);
+}
+
+@keyframes kf-settings-pane-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kf-settings-bar-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kf-settings-bar-rise {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane,
+  .shell .saveBar,
+  .shell .saveBar > * {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ control skin
+ * Scoped to the shell. Select / MultiSelect dropdowns are portalled outside of it
+ * and keep the Mantine look. Paper is left alone on purpose (theme previews, filters).
+ */
+
+/* Section cards: the Live Trading > Item accordion. */
+.shell :global(.mantine-Accordion-item) {
+  background: var(--kf-surface-0);
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  margin-bottom: 10px;
+  transition: border-color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.shell :global(.mantine-Accordion-item[data-active]) {
+  border-left: 2px solid var(--kf-gold);
+}
+
+.shell :global(.mantine-Accordion-control) {
+  min-height: 44px;
+  border-radius: var(--kf-radius);
+}
+
+.shell :global(.mantine-Accordion-control):hover {
+  background: var(--kf-surface-2);
+}
+
+.shell :global(.mantine-Accordion-control):focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: -2px;
+}
+
+.shell :global(.mantine-Accordion-label) {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-text-dim);
+}
+
+.shell :global(.mantine-Accordion-item[data-active] .mantine-Accordion-label) {
+  color: var(--kf-gold-hi);
+}
+
+.shell :global(.mantine-Accordion-item[data-active] .mantine-Accordion-chevron) {
+  color: var(--kf-gold);
+}
+
+/* Inputs: black wells with a hairline, gold on focus. Error, success and disabled states stay Mantine's. */
+.shell :global(.mantine-Input-input):where(:not([data-variant="unstyled"])) {
+  border-radius: var(--kf-radius);
+}
+
+.shell :global(.mantine-Input-input):where(:not([data-variant="unstyled"])):not([data-error]):not([data-success]) {
+  border-color: var(--kf-line-strong);
+}
+
+.shell :global(.mantine-Input-input):where(:not([data-variant="unstyled"])):not(:disabled):not([data-disabled]) {
+  background: var(--kf-surface-0);
+}
+
+.shell :global(.mantine-Input-input):where(:not([data-variant="unstyled"])):not([data-error]):not([data-success]):focus,
+.shell :global(.mantine-Input-input):where(:not([data-variant="unstyled"])):not([data-error]):not([data-success]):focus-within {
+  border-color: var(--kf-gold);
+  box-shadow: 0 0 0 1px var(--kf-gold-line);
+}
+
+.shell :global(.mantine-InputWrapper-label) {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.shell :global(.mantine-InputWrapper-description) {
+  font-size: 12px;
+  color: var(--kf-text-mute);
+}
+
+/* Checkbox: square, gold when set. */
+.shell :global(.mantine-Checkbox-input) {
+  border-radius: var(--kf-radius);
+}
+
+.shell :global(.mantine-Checkbox-input):not(:checked):not(:disabled):not([data-error]) {
+  border-color: var(--kf-line-strong);
+  background: var(--kf-surface-0);
+}
+
+.shell :global(.mantine-Checkbox-input):checked:not(:disabled) {
+  background: var(--kf-gold);
+  border-color: var(--kf-gold);
+}
+
+.shell :global(.mantine-Checkbox-input:checked:not(:disabled) + .mantine-Checkbox-icon) {
+  color: var(--kf-on-bright);
+}
+
+.shell :global(.mantine-Checkbox-input):focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+/* Switch: same recipe on the track. */
+.shell :global(.mantine-Switch-track) {
+  border-radius: var(--kf-radius);
+}
+
+.shell :global(.mantine-Switch-thumb) {
+  border-radius: 1px;
+}
+
+.shell :global(.mantine-Switch-input:not(:checked):not(:disabled) + .mantine-Switch-track) {
+  background-color: var(--kf-surface-3);
+  box-shadow: inset 0 0 0 1px var(--kf-line-strong);
+}
+
+.shell :global(.mantine-Switch-input:checked:not(:disabled) + .mantine-Switch-track) {
+  --switch-bg: var(--kf-gold);
+  --switch-text-color: var(--kf-on-bright);
+  background-color: var(--kf-gold);
+}
+
+.shell :global(.mantine-Switch-input:checked:not(:disabled) + .mantine-Switch-track .mantine-Switch-thumb) {
+  background-color: var(--kf-on-bright);
+}
+
+.shell :global(.mantine-Switch-input:focus-visible + .mantine-Switch-track) {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+.shell :global(.mantine-Divider-root) {
+  border-color: var(--kf-line);
+}
+
+/* Geometry only: button colours stay (orange import, red reset, default actions). */
+.shell :global(.mantine-Button-root) {
+  border-radius: var(--kf-radius);
+}

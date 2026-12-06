@@ -1,4 +1,4 @@
-import { Box, Grid, Group, Select, Table, Text, Title, useMantineTheme } from "@mantine/core";
+import { Box, Group, Table, Title } from "@mantine/core";
 import { TauriTypes } from "$types";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { ActionWithTooltip } from "@components/Shared/ActionWithTooltip";
@@ -8,12 +8,12 @@ import { faCoins } from "@fortawesome/free-solid-svg-icons";
 import dayjs from "dayjs";
 import { DataTableSearch } from "@components/Shared/DataTableSearch";
 import { FinancialReportCard } from "@components/Shared/FinancialReportCard";
-import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { GenerateReport, GenerateYearlyReport } from "./helper";
+import ta from "../../../../TradingAnalytics.module.css";
 import classes from "../../WFGDPR.module.css";
-import { BarCardChart } from "@components/Shared/BarCardChart";
 import i18next from "i18next";
-import { BarChartFinancialSummary } from "@components/DataDisplay/BarChartFinancialSummary";
+import { useChartPalette } from "../../../../chartTheme";
+import { resolveReportYear, YearlyChart } from "../../YearlyChart";
 
 interface PurchasePanelProps {
   value: TauriTypes.WFGDPRAccount | null;
@@ -28,7 +28,7 @@ interface QueryData {
   to_date?: string;
 }
 export const PurchasePanel = ({ value }: PurchasePanelProps) => {
-  const theme = useMantineTheme();
+  const palette = useChartPalette();
   const [queryData, setQueryData] = useState<QueryData>({
     page: 1,
     limit: 50,
@@ -67,10 +67,17 @@ export const PurchasePanel = ({ value }: PurchasePanelProps) => {
     setFinancialReportYears(GenerateYearlyReport(filteredTrades));
   }, [showReport]);
 
+  // The report opens on the most recent year until one is picked.
+  const years = Object.keys(financialReportYears);
+  const year = resolveReportYear(reportYear, years);
+  const yearly = year ? financialReportYears[year] : undefined;
+
   return (
-    <Box p={3}>
+    <Box className={`${ta.view} ${ta.search} ${classes.grid} ${showReport ? ta.scroll : ""}`} data-report={showReport}>
       <DataTableSearch
-        className={`${classes.databasePurchases} ${useHasAlert() ? classes.alert : ""} `}
+        className={ta.table}
+        striped
+        highlightOnHover
         idAccessor={"tradeTime"}
         query={queryData.query}
         hideComponents={showReport ? ["context", "table"] : []}
@@ -99,87 +106,80 @@ export const PurchasePanel = ({ value }: PurchasePanelProps) => {
             accessor: "date",
             title: useTranslateDataGridColumns("date"),
             sortable: true,
-            render: ({ date }) => {
-              return <Text>{dayjs(date).format("DD.MM.YYYY HH:mm")}</Text>;
-            },
+            cellsClassName: ta.stamp,
+            render: ({ date }) => dayjs(date).format("DD.MM.YYYY HH:mm"),
           },
           {
             accessor: "price",
             title: useTranslateDataGridColumns("price"),
             sortable: true,
+            textAlign: "right",
+            cellsClassName: ta.num,
           },
           {
             accessor: "shop_id",
             title: useTranslateDataGridColumns("shop_id"),
             sortable: true,
+            cellsClassName: ta.user,
           },
           {
             accessor: "items_received",
             title: useTranslateDataGridColumns("items_received"),
             sortable: true,
-            render: ({ items_received }) => <Text>{items_received.length}</Text>,
+            textAlign: "right",
+            cellsClassName: ta.num,
+            render: ({ items_received }) => items_received.length,
           },
         ]}
       />
       {showReport && (
-        <Box mt={"md"}>
-          <Grid>
-            <Grid.Col span={6}>
+        <Box className={classes.reportRow}>
+          <Box className={classes.reportStack}>
+            <Box className={`kf-panel ${ta.panel} ${ta.reportCard}`} data-kf-quiet>
               <FinancialReportCard
                 data={financialReport}
                 hideComponents={["total_transactions", "trade_count", "revenue", "total_profit", "highest_revenue"]}
                 hidePercentBar
               />
-              <BarCardChart
-                title={useTranslate("yearly_trade_overview.title", { year: reportYear })}
-                boxHeight={300}
-                labels={i18next.t("months", { returnObjects: true }) as string[]}
-                chartStyle={{ background: theme.colors.dark[7], height: "200px" }}
-                datasets={[
-                  {
-                    label: useTranslate("yearly_trade_overview.total_purchases"),
-                    data: financialReportYears[reportYear]?.total_purchases || [],
-                    backgroundColor: theme.other.transactionType.purchase,
-                  },
-                ]}
-                context={
-                  <Group>
-                    <Group flex={1}>
-                      <BarChartFinancialSummary statistics={financialReportYears[reportYear]?.report} />
-                    </Group>
-                    <Group flex={"1 auto"} justify={"flex-end"}>
-                      <Select w={100} data={Object.keys(financialReportYears)} value={reportYear} onChange={(value) => setReportYear(value || "")} />
-                    </Group>
-                  </Group>
-                }
-              />
-            </Grid.Col>
-            <Grid.Col span={6}>
-              <Title order={4} mb={"sm"}>
+            </Box>
+            <YearlyChart
+              title={useTranslate("yearly_trade_overview.title", { year: year ?? "" })}
+              labels={i18next.t("months", { returnObjects: true }) as string[]}
+              years={years}
+              year={year}
+              onYearChange={setReportYear}
+              statistics={yearly?.report}
+              series={[{ label: useTranslate("yearly_trade_overview.total_purchases"), data: yearly?.total_purchases || [], color: palette.purchase }]}
+            />
+          </Box>
+          <Box className={`kf-panel ${ta.panel}`} data-kf-quiet>
+            <Box className={`kf-head ${ta.panelHead}`}>
+              <span className="kf-diamond" />
+              <Title order={4} className="kf-title">
                 {useTranslate("titles.most_purchased_items")}
               </Title>
-              <Table.ScrollContainer minWidth={"50%"} maxHeight={"calc(100vh - 500px)"}>
-                <Table>
-                  <Table.Thead>
-                    <Table.Tr>
-                      <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
-                      <Table.Th>{useTranslate("table_headers.price")}</Table.Th>
-                      <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
+            </Box>
+            <Table.ScrollContainer className={`${ta.rank} ${ta.rankAuto}`} minWidth={"50%"} maxHeight={"calc(100vh - 330px)"}>
+              <Table>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{useTranslate("table_headers.item_name")}</Table.Th>
+                    <Table.Th>{useTranslate("table_headers.price")}</Table.Th>
+                    <Table.Th>{useTranslate("table_headers.quantity")}</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {financialReport?.properties?.most_purchased_items.map((item: { name: string; price: number; quantity: number }) => (
+                    <Table.Tr key={item.name}>
+                      <Table.Td>{item.name}</Table.Td>
+                      <Table.Td>{item.price.toFixed(2)}</Table.Td>
+                      <Table.Td>{item.quantity}</Table.Td>
                     </Table.Tr>
-                  </Table.Thead>
-                  <Table.Tbody>
-                    {financialReport?.properties?.most_purchased_items.map((item: { name: string; price: number; quantity: number }) => (
-                      <Table.Tr key={item.name}>
-                        <Table.Td>{item.name}</Table.Td>
-                        <Table.Td>{item.price.toFixed(2)}</Table.Td>
-                        <Table.Td>{item.quantity}</Table.Td>
-                      </Table.Tr>
-                    )) || null}
-                  </Table.Tbody>
-                </Table>
-              </Table.ScrollContainer>
-            </Grid.Col>
-          </Grid>
+                  )) || null}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          </Box>
         </Box>
       )}
     </Box>

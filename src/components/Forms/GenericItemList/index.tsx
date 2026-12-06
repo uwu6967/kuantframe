@@ -76,7 +76,7 @@ export function GenericItemList<T>({
   }, [filteredItems, page, pageSize, sortStatus]);
 
   return (
-    <Stack>
+    <Stack gap="sm">
       {searchable && (
         <SearchField
           value={searchValue ?? ""}
@@ -109,6 +109,8 @@ export function GenericItemList<T>({
           totalRecords={filteredItems.length}
           withTableBorder
           withColumnBorders
+          striped
+          highlightOnHover
           page={page}
           recordsPerPage={pageSize}
           idAccessor={idAccessor as any}

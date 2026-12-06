@@ -1,10 +1,21 @@
+/* Expanding filter key: icon-only until hovered / selected. Selected = the one active recipe. */
 .root {
   width: var(--erb-collapsed-width, 44px);
   min-width: var(--erb-collapsed-width, 44px);
   padding-inline: 10px;
-  transition: width var(--erb-transition-ms, 220ms) ease;
+  transition:
+    width var(--erb-transition-ms, 220ms) ease,
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease);
   overflow: hidden;
-  border-radius: 25px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+  color: var(--kf-text-dim);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .root :global(.mantine-Button-inner) {
@@ -19,6 +30,19 @@
 .root:hover,
 .root[data-selected="true"] {
   width: var(--erb-expanded-width, 220px);
+}
+
+.root:hover {
+  background: var(--kf-surface-2);
+  color: var(--kf-text);
+}
+
+.root[data-selected="true"],
+.root[data-selected="true"]:hover {
+  border-color: color-mix(in srgb, var(--kf-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--kf-accent) 12%, var(--kf-surface-1));
+  box-shadow: inset 0 -2px 0 var(--kf-accent);
+  color: var(--kf-text);
 }
 
 .content {
@@ -38,4 +62,11 @@
 .root[data-selected="true"] .content {
   max-width: calc(var(--erb-expanded-width, 220px) - var(--erb-collapsed-width, 44px));
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .content {
+    transition: none;
+  }
 }

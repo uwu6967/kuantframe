@@ -1,3 +1,18 @@
 .main {
-  background-color: var(--mantine-color-dark-8);
+  background-color: var(--kf-page);
+}
+
+/* Bottom hairline drawn as a background so the 65px box keeps its full content height. */
+.header {
+  background-color: var(--kf-surface-0);
+  background-image:
+    linear-gradient(90deg, transparent, var(--kf-gold-line-strong) 30%, var(--kf-gold-line-strong) 70%, transparent),
+    linear-gradient(var(--kf-line), var(--kf-line));
+  background-position:
+    bottom center,
+    bottom left;
+  background-size:
+    46% 1px,
+    100% 1px;
+  background-repeat: no-repeat;
 }

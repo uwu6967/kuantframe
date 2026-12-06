@@ -15,8 +15,12 @@ export function ColorInfo({ active, onClick, text, tooltip, infoProps }: ColorIn
     <Tooltip disabled={!!text} label={tooltip} position="top">
       <UnstyledButton disabled={!onClick} className={classes.button} onClick={onClick}>
         <Group gap={5}>
-          <Box w={16} h={16} className={classes.box} {...infoProps} />
-          {typeof text === "string" && <Text td={active ? "line-through" : ""}>{text}</Text>}
+          <Box w={10} h={10} className={classes.box} {...infoProps} />
+          {typeof text === "string" && (
+            <Text className={classes.label} td={active ? "line-through" : ""}>
+              {text}
+            </Text>
+          )}
           {typeof text !== "string" && text}
         </Group>
       </UnstyledButton>

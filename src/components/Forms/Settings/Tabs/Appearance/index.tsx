@@ -1,8 +1,9 @@
 import { TauriTypes } from "$types";
 import { useTranslateForms } from "@hooks/useTranslate.hook";
-import { Tabs } from "@mantine/core";
+import { Box, Tabs } from "@mantine/core";
 import { UseFormReturnType } from "@mantine/form";
 import { useState } from "react";
+import sub from "../../SettingsSub.module.css";
 import { DashboardPanel } from "./Tabs/Dashboard";
 import { ThemePanel } from "./Tabs/Theme";
 
@@ -33,7 +34,12 @@ export const AppearancePanel = ({ form, onHideButtons }: AppearancePanelProps) =
   const [activeTab, setActiveTab] = useState<string>(tabs[0].id);
 
   return (
-    <Tabs h={"82vh"} orientation="vertical" value={activeTab} onChange={(value) => setActiveTab(value || tabs[0].id)}>
+    <Tabs
+      variant="unstyled"
+      classNames={{ root: sub.root, list: sub.list, tab: sub.tab, panel: sub.panel }}
+      value={activeTab}
+      onChange={(value) => setActiveTab(value || tabs[0].id)}
+    >
       <Tabs.List display={hideTab ? "none" : ""}>
         {tabs.map((tab) => (
           <Tabs.Tab value={tab.id} key={tab.id}>
@@ -43,7 +49,9 @@ export const AppearancePanel = ({ form, onHideButtons }: AppearancePanelProps) =
       </Tabs.List>
       {tabs.map((tab) => (
         <Tabs.Panel value={tab.id} key={tab.id}>
-          {tab.component}
+          <Box className={`kf-panel ${sub.card}`} data-kf-quiet>
+            {tab.component}
+          </Box>
         </Tabs.Panel>
       ))}
     </Tabs>

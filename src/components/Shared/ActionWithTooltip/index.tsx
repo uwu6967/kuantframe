@@ -12,10 +12,13 @@ export type ActionWithTooltipProps = {
   onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 };
 
+// Row actions keep the neutral "info" blue when no colour is given: gold is reserved for structure and the primary action.
+const DEFAULT_COLOR: MantineColor = "blue";
+
 export function ActionWithTooltip({ width, loading, iconProps, actionProps, tooltip, icon, color, onClick }: ActionWithTooltipProps) {
   return (
     <Tooltip label={tooltip} disabled={!tooltip}>
-      <ActionIcon w={width} loading={loading} {...actionProps} color={color} variant="filled" onClick={async (e) => onClick(e)}>
+      <ActionIcon w={width} loading={loading} {...actionProps} color={color ?? DEFAULT_COLOR} variant="filled" onClick={async (e) => onClick(e)}>
         <FontAwesomeIcon {...iconProps} icon={icon} />
       </ActionIcon>
     </Tooltip>

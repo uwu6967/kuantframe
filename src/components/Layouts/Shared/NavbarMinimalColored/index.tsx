@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Tooltip, UnstyledButton, Stack } from "@mantine/core";
 import classes from "./NavbarMinimalColored.module.css";
 
@@ -18,8 +18,10 @@ export type NavbarLinkProps = {
 function NavbarLink(props: NavbarLinkProps) {
   const { icon: Icon, label, active, onClick, onPrefetch } = props;
   return (
-    <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
+    <Tooltip label={label} position="right" offset={8} transitionProps={{ duration: 0 }}>
       <UnstyledButton
+        aria-label={label}
+        aria-current={active ? "page" : undefined}
         onClick={() => {
           onClick && onClick(props);
         }}
@@ -41,10 +43,16 @@ function NavbarLink(props: NavbarLinkProps) {
 
 export interface NavbarMinimalColoredProps {
   links: NavbarLinkProps[];
+  /** Id of the link for the current route. When given, the highlight follows it. */
+  activeId?: string;
 }
 
-export function NavbarMinimalColored({ links }: NavbarMinimalColoredProps) {
-  const [active, setActive] = useState("home");
+export function NavbarMinimalColored({ links, activeId }: NavbarMinimalColoredProps) {
+  const [active, setActive] = useState(activeId || "home");
+
+  useEffect(() => {
+    if (activeId) setActive(activeId);
+  }, [activeId]);
 
   const GetActiveLinkByAlign = (align: "top" | "bottom") => {
     if (!links) return <></>;
@@ -67,12 +75,12 @@ export function NavbarMinimalColored({ links }: NavbarMinimalColoredProps) {
   return (
     <nav className={classes.navbar}>
       <div className={classes.navbarMain}>
-        <Stack justify="center" gap={3}>
+        <Stack justify="center" gap={2}>
           {GetActiveLinkByAlign("top")}
         </Stack>
       </div>
 
-      <Stack justify="center" gap={0}>
+      <Stack justify="center" gap={2} className={classes.navbarFoot}>
         {GetActiveLinkByAlign("bottom")}
       </Stack>
     </nav>

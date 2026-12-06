@@ -25,7 +25,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
         {
           label: useTranslate("labels.total_transactions"),
           count: data?.total_transactions || 0,
-          color: "orange",
+          color: "var(--kf-warn)",
           tooltip: useTranslate("tooltips.total_credits"),
           part: data?.properties?.total_credits || 0,
           hideInProgress: true,
@@ -42,7 +42,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
         {
           label: useTranslate("labels.revenue"),
           count: data?.sale_count || 0,
-          color: "green",
+          color: "var(--kf-positive)",
           part: data?.revenue || 0,
           usePartForPercentage: true,
           tooltip: useTranslate("tooltips.total_revenue"),
@@ -52,7 +52,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
         {
           label: useTranslate("labels.expenses"),
           count: data?.purchases_count || 0,
-          color: "red",
+          color: "var(--kf-negative)",
           part: data?.expenses || 0,
           usePartForPercentage: true,
           tooltip: useTranslate("tooltips.total_expenses"),
@@ -62,7 +62,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
         {
           label: useTranslate("labels.total_profit"),
           count: data?.total_profit || 0,
-          color: "teal",
+          color: "var(--kf-profit)",
           hideInProgress: true,
           tooltip: useTranslate("tooltips.average_profit"),
           part: data?.average_profit || 0,
@@ -81,7 +81,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
               {
                 label: useTranslate("labels.highest_revenue"),
                 count: data?.highest_revenue || 0,
-                color: "green",
+                color: "var(--kf-positive)",
                 tooltip: useTranslate("tooltips.lowest_revenue"),
                 part: data?.lowest_revenue || 0,
                 decimalScale: 2,
@@ -90,7 +90,7 @@ export const FinancialReportCard = ({ data, hideComponents, hideTradeCount, hide
               {
                 label: useTranslate("labels.highest_expense"),
                 count: data?.highest_expense || 0,
-                color: "red",
+                color: "var(--kf-negative)",
                 tooltip: useTranslate("tooltips.lowest_expense"),
                 part: data?.lowest_expense || 0,
                 decimalScale: 2,

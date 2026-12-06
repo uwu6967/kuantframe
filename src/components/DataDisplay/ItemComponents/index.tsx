@@ -1,4 +1,4 @@
-import { Group, Title } from "@mantine/core";
+import { Group, Text } from "@mantine/core";
 import { TauriTypes } from "$types";
 import { useTranslateComponent } from "@hooks/useTranslate.hook";
 import { ItemComponent } from "../ItemComponent";
@@ -6,10 +6,10 @@ import { ItemComponent } from "../ItemComponent";
 export function ItemComponents({ components }: { components: TauriTypes.ItemComponent[] }) {
   return (
     <>
-      <Title order={3} mt={"md"}>
+      <Text className="kf-label" mt={"md"} mb={8}>
         {useTranslateComponent("item_components")}
-      </Title>
-      <Group align="center">
+      </Text>
+      <Group align="center" gap={6}>
         {components
           .filter((x) => x.tradable)
           .map((component, index) => (
@@ -19,4 +19,3 @@ export function ItemComponents({ components }: { components: TauriTypes.ItemComp
     </>
   );
 }
-

@@ -1,4 +1,4 @@
-import { Alert, Avatar, Collapse, Group, Stack, Text, Tooltip } from "@mantine/core";
+import { Avatar, Collapse, Text, Tooltip } from "@mantine/core";
 import { WFMarketTypes } from "$types/index";
 import { WFMThumbnail } from "@api/index";
 import classes from "./ChatMessage.module.css";
@@ -12,9 +12,11 @@ export type ChatMessageProps = {
   user: WFMarketTypes.User | undefined;
   sender: boolean;
   msg: WFMarketTypes.ChatMessage;
+  /** Follow-up message from the same sender as the one above: the avatar is not repeated. */
+  grouped?: boolean;
 };
 
-export const ChatMessage = ({ user, msg, sender }: ChatMessageProps) => {
+export const ChatMessage = ({ user, msg, sender, grouped }: ChatMessageProps) => {
   const position = sender ? "right" : "left";
   const [msgDate, setMsgDate] = useState("");
   const [opened, setOpen] = useState(false);
@@ -27,34 +29,37 @@ export const ChatMessage = ({ user, msg, sender }: ChatMessageProps) => {
     return () => {};
   }, [msg.send_date]);
   return (
-    <Group align="flex-end" style={{ width: "100%" }} data-position={position} className={classes.chatMessage}>
-      <Stack p={0} gap={2} style={{ maxWidth: "80%" }} align={position === "right" ? "flex-end" : "flex-start"}>
-        <Group data-position={position} align="flex-end" gap="xs">
+    <div data-position={position} data-grouped={grouped ? true : undefined} className={classes.chatMessage}>
+      {position === "left" &&
+        (grouped ? (
+          <span className={classes.avatarSlot} />
+        ) : (
           <Tooltip label={user?.ingame_name} position="right">
-            <Avatar src={WFMThumbnail(user?.avatar || "")} radius="xl" hidden={position === "right" ? true : false} />
+            <Avatar className={classes.avatar} src={WFMThumbnail(user?.avatar || "")} />
           </Tooltip>
-
-          <Stack p={0} gap={0} m={0}>
-            <Group data-position={position} gap={3} align="center">
-              <Alert
-                radius="lg"
-                py={8}
-                onClick={() => {
-                  setOpen((o) => !o);
-                }}
-              >
-                {decodeHtmlEntities(msg.raw_message)}
-              </Alert>
-            </Group>
-          </Stack>
-        </Group>
-        <Collapse expanded={opened} px="xs">
-          <Text size="xs" c="dimmed">
-            {msgDate}
-          </Text>
+        ))}
+      <div className={classes.stack} data-position={position}>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={opened}
+          className={classes.bubble}
+          data-position={position}
+          onClick={() => {
+            setOpen((o) => !o);
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            setOpen((o) => !o);
+          }}
+        >
+          {decodeHtmlEntities(msg.raw_message)}
+        </div>
+        <Collapse expanded={opened}>
+          <Text className={classes.date}>{msgDate}</Text>
         </Collapse>
-      </Stack>
-    </Group>
+      </div>
+    </div>
   );
 };
-

@@ -375,13 +375,13 @@ export function DynamicForm<TField extends Record<string, any>, TCustom extends 
         {(onCancel || onSubmit) && (
           <Group justify="flex-end" mt="xl">
             {onCancel && (
-              <Button color="red" onClick={onCancel} radius="xl" disabled={disabled}>
+              <Button variant="default" onClick={onCancel} disabled={disabled}>
                 {cancelLabel}
               </Button>
             )}
 
             {onSubmit && (
-              <Button type="submit" color="green" radius="xl" loading={loading} disabled={disabled}>
+              <Button type="submit" className="kf-primary kf-cut" loading={loading} disabled={disabled}>
                 {confirmLabel}
               </Button>
             )}

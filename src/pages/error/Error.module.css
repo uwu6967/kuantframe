@@ -1,0 +1,10 @@
+/* Fatal error screen: the report panel centred on the terminal grid. */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(100dvh - var(--kf-shell-header-h));
+  padding: 24px;
+  background: radial-gradient(ellipse 44% 46% at 50% 50%, color-mix(in srgb, var(--kf-danger) 9%, transparent), transparent 72%);
+}

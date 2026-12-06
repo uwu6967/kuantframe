@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { Container, Tabs } from "@mantine/core";
+import { faGavel, faReceipt } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { OrderPanel } from "./Tabs/Orders";
 import classes from "./WarframeMarket.module.css";
@@ -17,26 +19,38 @@ export default function WarframeMarketPage() {
     {
       label: useTranslateTabs("orders.title"),
       component: (isActive: boolean) => <OrderPanel isActive={isActive} />,
+      icon: faReceipt,
       id: "orders",
     },
-    { label: useTranslateTabs("auctions.title"), component: (isActive: boolean) => <AuctionPanel isActive={isActive} />, id: "auctions" },
+    {
+      label: useTranslateTabs("auctions.title"),
+      component: (isActive: boolean) => <AuctionPanel isActive={isActive} />,
+      icon: faGavel,
+      id: "auctions",
+    },
   ], []);
   const [activeTab, setActiveTab] = useLocalStorage<string>({
     key: "warframe_market.active_tab",
     defaultValue: tabs[0].id,
   });
   return (
-    <Container p={20} size={"100%"} data-has-alert={useHasAlert()} className={classes.root}>
-      <Tabs defaultValue={tabs[0].id} value={activeTab} onChange={(value) => setActiveTab(value || tabs[0].id)}>
+    <Container size={"100%"} data-has-alert={useHasAlert()} className={`kf-grid ${classes.root}`}>
+      <Tabs
+        defaultValue={tabs[0].id}
+        value={activeTab}
+        onChange={(value) => setActiveTab(value || tabs[0].id)}
+        variant="unstyled"
+        classNames={{ root: classes.tabs, list: classes.tabList, tab: classes.tab, panel: classes.tabPanel }}
+      >
         <Tabs.List>
           {tabs.map((tab) => (
-            <Tabs.Tab value={tab.id} key={tab.id}>
+            <Tabs.Tab value={tab.id} key={tab.id} data-tab={tab.id} leftSection={<FontAwesomeIcon icon={tab.icon} />}>
               {tab.label}
             </Tabs.Tab>
           ))}
         </Tabs.List>
         {tabs.map((tab) => (
-          <Tabs.Panel value={tab.id} key={tab.id}>
+          <Tabs.Panel value={tab.id} key={tab.id} data-tab={tab.id}>
             {activeTab === tab.id && tab.component(true)}
           </Tabs.Panel>
         ))}

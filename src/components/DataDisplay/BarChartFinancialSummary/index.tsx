@@ -1,67 +1,55 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { TauriTypes } from "$types";
 import { useTranslateComponent } from "@hooks/useTranslate.hook";
-import { Stack, Tooltip } from "@mantine/core";
+import { Tooltip } from "@mantine/core";
 import { faCartShopping, faHandHoldingDollar, faHandshake, faMoneyBillTrendUp, faSackDollar } from "@fortawesome/free-solid-svg-icons";
 import { faMoneyBillTrendDown } from "@icons";
 import { TextTranslate } from "../../Shared/TextTranslate";
+import classes from "./BarChartFinancialSummary.module.css";
 
 export const BarChartFinancialSummary = ({ statistics }: { statistics: TauriTypes.FinancialReport | undefined }) => {
   const useTranslate = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
     useTranslateComponent(`bar_chart_financial_summary.${key}`, { ...context }, i18Key);
   const useTranslateTooltips = (key: string, context?: { [key: string]: any }, i18Key?: boolean) =>
     useTranslate(`tooltips.${key}`, { ...context }, i18Key);
+  // The tooltip target must be an element that takes a ref, so each icon sits in a span.
+  const icon = (tone: string, tooltip: string, definition: IconDefinition) => (
+    <Tooltip label={tooltip}>
+      <span className={classes.icon} data-tone={tone}>
+        <FontAwesomeIcon icon={definition} />
+      </span>
+    </Tooltip>
+  );
   const ExtraComponents = {
-    expenseIco: (
-      <Tooltip label={useTranslateTooltips("expense")}>
-        <FontAwesomeIcon icon={faMoneyBillTrendDown} />
-      </Tooltip>
-    ),
-    revenueIco: (
-      <Tooltip label={useTranslateTooltips("revenue")}>
-        <FontAwesomeIcon icon={faMoneyBillTrendUp} />
-      </Tooltip>
-    ),
-    profitIco: (
-      <Tooltip label={useTranslateTooltips("profit")}>
-        <FontAwesomeIcon icon={faSackDollar} />
-      </Tooltip>
-    ),
-    tradeIco: (
-      <Tooltip label={useTranslateTooltips("trades")}>
-        <FontAwesomeIcon icon={faHandshake} />
-      </Tooltip>
-    ),
-    purchaseIco: (
-      <Tooltip label={useTranslateTooltips("purchases")}>
-        <FontAwesomeIcon icon={faCartShopping} />
-      </Tooltip>
-    ),
-    saleIco: (
-      <Tooltip label={useTranslateTooltips("sales")}>
-        <FontAwesomeIcon icon={faHandHoldingDollar} />
-      </Tooltip>
-    ),
+    expenseIco: icon("expense", useTranslateTooltips("expense"), faMoneyBillTrendDown),
+    revenueIco: icon("revenue", useTranslateTooltips("revenue"), faMoneyBillTrendUp),
+    profitIco: icon("profit", useTranslateTooltips("profit"), faSackDollar),
+    tradeIco: icon("trades", useTranslateTooltips("trades"), faHandshake),
+    purchaseIco: icon("purchases", useTranslateTooltips("purchases"), faCartShopping),
+    saleIco: icon("sales", useTranslateTooltips("sales"), faHandHoldingDollar),
   };
 
   return (
-    <Stack gap={"xs"}>
-      <TextTranslate
-        style={{ display: "flex", gap: "4px", alignItems: "center" }}
-        i18nKey={useTranslate("profit", undefined, true)}
-        values={{ expense: statistics?.expenses || 0, revenue: statistics?.revenue || 0, profit: statistics?.total_profit || 0 }}
-        components={ExtraComponents}
-      />
-      <TextTranslate
-        i18nKey={useTranslate("trades", undefined, true)}
-        values={{
-          purchases: statistics?.purchases_count || 0,
-          sales: statistics?.sale_count || 0,
-          trades: (statistics?.sale_count || 0) + (statistics?.purchases_count || 0),
-        }}
-        components={ExtraComponents}
-      />
-    </Stack>
+    <div className={classes.root}>
+      <div className={classes.line}>
+        <TextTranslate
+          i18nKey={useTranslate("profit", undefined, true)}
+          values={{ expense: statistics?.expenses || 0, revenue: statistics?.revenue || 0, profit: statistics?.total_profit || 0 }}
+          components={ExtraComponents}
+        />
+      </div>
+      <div className={classes.line}>
+        <TextTranslate
+          i18nKey={useTranslate("trades", undefined, true)}
+          values={{
+            purchases: statistics?.purchases_count || 0,
+            sales: statistics?.sale_count || 0,
+            trades: (statistics?.sale_count || 0) + (statistics?.purchases_count || 0),
+          }}
+          components={ExtraComponents}
+        />
+      </div>
+    </div>
   );
 };
-

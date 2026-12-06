@@ -1,0 +1,91 @@
+/* Suspension notice: danger-framed panel(s) centred on the terminal grid. */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: calc(100dvh - var(--kf-shell-header-h));
+  padding: 24px;
+  background: radial-gradient(ellipse 44% 46% at 50% 50%, color-mix(in srgb, var(--kf-danger) 9%, transparent), transparent 72%);
+}
+
+.notice {
+  --kf-frame: var(--kf-danger);
+  --kf-bracket: 14px;
+  width: 100%;
+  max-width: 620px;
+  border-color: color-mix(in srgb, var(--kf-danger) 32%, transparent);
+  box-shadow: var(--kf-shadow-panel);
+}
+
+.notice::after {
+  opacity: 0.9;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--kf-danger) 24%, transparent);
+  background: color-mix(in srgb, var(--kf-danger) 9%, var(--kf-surface-0));
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--kf-danger) 55%, transparent);
+  border-radius: var(--kf-radius);
+  font-size: 14px;
+  color: var(--kf-danger);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--kf-danger) 35%, transparent);
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kf-danger);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.reason {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--kf-text);
+  overflow-wrap: anywhere;
+}
+
+/* "Until:" + countdown readout. */
+.until {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+}
+
+.until :global(.mantine-Text-root) {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--kf-text);
+}

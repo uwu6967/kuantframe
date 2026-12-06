@@ -1,45 +1,111 @@
+/*
+ * Boot screen: emblem in a gold reticle on the instrument grid, a scan bar and a
+ * terminal status line. When loading ends the reticle opens up and the screen fades.
+ */
 .splashScreen {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 1000;
-
-  background-color: var(--mantine-color-dark-7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background-color: var(--kf-surface-0);
+  background-image: linear-gradient(var(--kf-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--kf-grid-line) 1px, transparent 1px);
+  background-size: var(--kf-grid-size) var(--kf-grid-size);
+  background-position: center;
 
   &[data-show] {
-    animation: fadeOut 4.5s forwards;
+    animation: fadeOut 1.6s var(--kf-ease) forwards;
+  }
+}
+
+/* Vignette: the grid fades towards the edges. */
+.splashScreen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 0, var(--kf-surface-0) 62%);
+}
+
+/* Four gold corner brackets around the emblem. */
+.reticle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 168px;
+  height: 168px;
+  background:
+    linear-gradient(var(--kf-gold), var(--kf-gold)) top left / 18px 1px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) top left / 1px 18px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) top right / 18px 1px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) top right / 1px 18px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) bottom left / 18px 1px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) bottom left / 1px 18px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) bottom right / 18px 1px no-repeat,
+    linear-gradient(var(--kf-gold), var(--kf-gold)) bottom right / 1px 18px no-repeat;
+  animation: breathe 2.4s ease-in-out infinite;
+
+  &[data-opened] {
+    animation: open 1.6s var(--kf-ease) forwards;
   }
 }
 
 .icon {
-  --size: 100px;
-  position: absolute;
-  width: var(--size);
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, currentColor 55%, transparent));
+}
 
-  &[data-opened] {
-    animation: zoomIn 2.0s forwards;
-    animation-delay: 2.0s;
+/* Scan bar: a gold segment sweeping a hairline track. */
+.track {
+  position: relative;
+  width: 168px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--kf-line-strong);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--kf-gold), transparent) no-repeat;
+    background-size: 45% 100%;
+    animation: sweep 1.4s linear infinite;
   }
 
+  /* Loaded: the track fills solid. */
+  &[data-done]::before {
+    animation: none;
+    background: var(--kf-gold);
+  }
 }
 
 .text {
-  position: absolute;
-  top: calc(50% + 50px);
-  font-size: 2rem;
+  position: relative;
+  min-height: 16px;
+  max-width: 80vw;
+  font-family: var(--kf-font-num);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-align: center;
+  color: var(--kf-text-dim);
 
-  &[data-show] {
-    animation: fadeOut 3.5s forwards;
+  &:not(:empty)::before {
+    content: "> ";
+    color: var(--kf-gold);
   }
 }
 
 @keyframes fadeOut {
-
   0%,
-  85% {
+  60% {
     opacity: 1;
   }
 
@@ -48,16 +114,53 @@
   }
 }
 
-@keyframes zoomIn {
-  50% {
-    width: var(--size);
+@keyframes open {
+  0% {
+    transform: scale(1);
   }
 
-  60% {
-    width: calc(var(--size) * 0.9);
+  25% {
+    transform: scale(0.94);
   }
 
   100% {
-    width: 250%;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: -80% 0;
+  }
+
+  to {
+    background-position: 180% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splashScreen[data-show] {
+    animation: fadeOut 0.4s linear forwards;
+  }
+
+  .reticle,
+  .reticle[data-opened] {
+    animation: none;
+  }
+
+  .track::before {
+    animation: none;
+    background: var(--kf-gold-line-strong);
   }
 }

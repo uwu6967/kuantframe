@@ -1,0 +1,543 @@
+/*
+ * Item / riven details modals (Void Terminal). Shared by ItemDetails and RivenDetails.
+ * The modal chrome (black body, gold brackets) is the global skin; this file lays out
+ * what is inside: an identity header, then framed sections with a title strip.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loading {
+  position: relative;
+  height: 50vh;
+}
+
+/* ------------------------------------------------------------------ */
+/* Identity header: thumbnail, status key, name, fact list, grade.      */
+/* ------------------------------------------------------------------ */
+.overview {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--kf-line);
+}
+
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--kf-grid-line) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, var(--kf-grid-line) 1px, transparent 1px) 0 0 / 12px 12px,
+    var(--kf-surface-1);
+}
+
+.thumbImage {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  transition: transform var(--kf-dur-slow) var(--kf-ease);
+}
+
+.thumb:hover .thumbImage {
+  transform: scale(1.12);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 36px;
+}
+
+/* Warframe Market status key: the icon carries the stock status colour and the price history popover. */
+.status {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--kf-line-strong);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+
+  & svg {
+    margin: 0 !important;
+    cursor: help;
+  }
+}
+
+.itemName {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+/* Fact list: "Label: value" cells on soft hairlines. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0 18px;
+  max-width: 1080px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  border-bottom: 1px solid var(--kf-line-soft);
+  white-space: nowrap;
+
+  & > :global(.mantine-Text-root) {
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    color: var(--kf-text-dim);
+  }
+
+  /* TimerStamp and friends size themselves inline: bring them onto the fact line. */
+  & :global(.mantine-Text-root) :global(.mantine-Text-root) {
+    font-size: inherit !important;
+    font-weight: 600;
+    color: var(--kf-text);
+  }
+
+  & svg {
+    margin-left: 2px;
+    color: var(--kf-text-mute);
+  }
+}
+
+.value {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+.flagOn {
+  color: var(--kf-positive) !important;
+}
+
+.flagOff {
+  color: var(--kf-negative) !important;
+}
+
+/* Riven grade: a badge well mirroring the thumbnail on the other side of the header. */
+.grade {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  background: var(--kf-surface-1);
+}
+
+@media (max-width: 760px) {
+  .grade {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sections.                                                            */
+/* ------------------------------------------------------------------ */
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sectionHead {
+  flex: none;
+  min-height: 40px;
+  gap: 10px;
+}
+
+.sectionBody {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 14px;
+}
+
+/* Two sections side by side (stacked on a narrow window). */
+.split {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.42fr) minmax(0, 1fr);
+  gap: 12px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Controls in a section title strip: inline caption + compact select, legend chips, counters. */
+.headControls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+
+  & :global(.kf-chip)[data-roll="mandatory"] {
+    --color: var(--kf-riven);
+  }
+
+  & :global(.kf-chip)[data-roll="optional"] {
+    --color: var(--kf-text-mute);
+  }
+}
+
+.headControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  & :global(.mantine-Select-input) {
+    min-height: 28px;
+    height: 28px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.count {
+  flex: none;
+  color: var(--kf-text-dim);
+}
+
+/* A list section whose height follows its neighbour: the list scrolls inside. */
+.listBody {
+  position: relative;
+  min-height: 280px;
+  padding: 0;
+}
+
+.listScroll {
+  position: absolute;
+  inset: 0;
+  padding: 10px;
+}
+
+.listEmpty {
+  min-height: 240px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Market section.                                                      */
+/* ------------------------------------------------------------------ */
+.stats {
+  & :global(.mantine-SimpleGrid-root) > div {
+    padding-bottom: 6px;
+  }
+
+  & :global(.mantine-SimpleGrid-root) > div > :last-child :global(.mantine-Text-root),
+  & :global(.mantine-SimpleGrid-root) > div > :last-child span {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ordersLabel {
+  margin: 14px 0 8px;
+}
+
+.orders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 180px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+  box-shadow: inset 2px 0 0 var(--kf-sell);
+}
+
+.orderUser {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+.orderPrice {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kf-text);
+}
+
+/* ------------------------------------------------------------------ */
+/* Edit section: uppercase field captions, mono numerals, one gold key. */
+/* ------------------------------------------------------------------ */
+.form {
+  & :global(.mantine-InputWrapper-label) {
+    margin-bottom: 5px;
+    font-size: var(--kf-label-size);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--kf-label-track);
+    text-transform: uppercase;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-InputWrapper-description) {
+    margin-bottom: 6px;
+  }
+
+  & :global(.mantine-NumberInput-input) {
+    font-family: var(--kf-font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :global(.mantine-NumberInput-input)::placeholder {
+    font-family: var(--mantine-font-family);
+    font-size: 12px;
+  }
+
+  /* DynamicForm brings its own side padding (inline); the section body already has it. */
+  & form > :global(.mantine-Box-root),
+  & form > div {
+    padding-inline: 0 !important;
+  }
+
+  /* Field rows: hidden fields must not reserve a share, the visible ones split the row. */
+  & :global(.mantine-Group-root)[data-grow] > * {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  /* The action row of DynamicForm: a footer strip. */
+  & form > div > :global(.mantine-Group-root):last-child:not([data-grow]) {
+    margin-top: 16px !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--kf-line);
+  }
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 14px;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kf-line);
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: modifier meters.                                              */
+/* ------------------------------------------------------------------ */
+.modifiers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: similar auctions on Warframe Market.                          */
+/* ------------------------------------------------------------------ */
+.auctionsBody {
+  padding: 10px 6px 10px 10px;
+}
+
+.auctions {
+  padding-right: 10px;
+}
+
+.auction {
+  min-height: 132px;
+  transition: border-color var(--kf-dur-fast) var(--kf-ease);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--kf-riven) 55%, transparent);
+  }
+
+  & > :global(.mantine-Card-section)[data-section="header"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 32px;
+    background: var(--kf-surface-1);
+  }
+}
+
+/* Similarity score and asking price: mono readouts in the card header. */
+.similarity,
+.auctionPrice {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* TextTranslate sets its colour inline. */
+.similarity {
+  padding-left: 7px;
+  color: var(--kf-riven) !important;
+}
+
+.auctionPrice {
+  padding-right: 6px;
+  color: var(--kf-text) !important;
+
+  & svg {
+    margin-left: 3px;
+    color: var(--kf-text-dim);
+  }
+}
+
+.auctionBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 100%;
+  min-height: 84px;
+  padding-block: 4px;
+
+  & :global(.mantine-Text-root) {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Attributes the stock riven does not share are struck through: dim them as well. */
+  & :global(.mantine-Text-root)[style*="line-through"] {
+    opacity: 0.6;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Riven: roll evaluation. Roll sets on the left, tolerated negatives   */
+/* on the right. A lit marker = the riven has that attribute.           */
+/* ------------------------------------------------------------------ */
+.rollLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 280px);
+  gap: 12px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rolls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.roll,
+.rollNegatives {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--kf-line);
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-1);
+}
+
+.rollIndex {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--kf-text-mute);
+}
+
+.rollNegativesTitle {
+  color: var(--kf-negative);
+}
+
+.rollBlock {
+  --_roll: var(--kf-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: var(--kf-radius);
+  background: var(--kf-surface-0);
+  box-shadow: inset 2px 0 0 var(--_roll);
+
+  &[data-roll="mandatory"] {
+    --_roll: var(--kf-riven);
+    background: color-mix(in srgb, var(--kf-riven) 12%, var(--kf-surface-0));
+  }
+
+  &[data-roll="negative"] {
+    --_roll: var(--kf-negative);
+    background: color-mix(in srgb, var(--kf-negative) 10%, var(--kf-surface-0));
+  }
+}
+
+.rollAttr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 24px;
+}
+
+.rollMark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--kf-text-mute);
+}
+
+.rollAttr[data-match="true"] .rollMark {
+  border-color: var(--kf-positive);
+  background: var(--kf-positive);
+  box-shadow: 0 0 8px var(--kf-positive);
+}
+
+.rollText {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--kf-text-dim);
+
+  &[data-match="true"] {
+    font-weight: 700;
+    color: var(--kf-text);
+  }
+}

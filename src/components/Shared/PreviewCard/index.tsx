@@ -1,7 +1,8 @@
 import { TextTranslate, TextTranslateProps } from "@components/Shared/TextTranslate";
-import { alpha, Card, CardProps, Collapse } from "@mantine/core";
+import { Card, CardProps, Collapse } from "@mantine/core";
 import { useHover } from "@mantine/hooks";
 import { isValidElement, memo } from "react";
+import classes from "./PreviewCard.module.css";
 type SlotKey = "headerLeft" | "headerCenter" | "headerRight" | "footerLeft" | "footerCenter" | "footerRight";
 
 interface TextTranslatePropsExtended extends TextTranslateProps {
@@ -176,7 +177,8 @@ export const PreviewCard = memo(function PreviewCard<T>({
         left={0}
         right={0}
         p={3}
-        bg={alpha("var(--mantine-color-dark-7)", 0.5)}
+        className={classes.hoverStrip}
+        data-section={section}
       >
         {renderSection(section)}
       </Collapse>
@@ -193,10 +195,18 @@ export const PreviewCard = memo(function PreviewCard<T>({
   };
 
   return (
-    <Card radius="md" ref={ref} pos="relative" style={{ display: "flex", flexDirection: "column", ...style }} {...cardProps} onClick={onClick}>
+    <Card
+      ref={ref}
+      pos="relative"
+      className={classes.card}
+      data-clickable={onClick ? true : undefined}
+      style={{ display: "flex", flexDirection: "column", ...style }}
+      {...cardProps}
+      onClick={onClick}
+    >
       {/* Header */}
       {hasRenderableSlots("header") && !headerShowOnHover ? (
-        <Card.Section bg={alpha("var(--mantine-color-dark-7)", 0.7)} p={3}>
+        <Card.Section className={classes.strip} data-section="header" p={3}>
           {renderSection("header")}
         </Card.Section>
       ) : null}
@@ -210,7 +220,7 @@ export const PreviewCard = memo(function PreviewCard<T>({
 
       {/* Footer */}
       {hasRenderableSlots("footer") && !footerShowOnHover ? (
-        <Card.Section bg={alpha("var(--mantine-color-dark-7)", 0.7)} p={3}>
+        <Card.Section className={classes.strip} data-section="footer" p={3}>
           {renderSection("footer")}
         </Card.Section>
       ) : null}

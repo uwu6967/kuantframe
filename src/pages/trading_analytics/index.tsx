@@ -1,6 +1,8 @@
+import { faBoxesStacked, faCrown, faDice, faFileShield, faHandshake, faRightLeft, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useHasAlert } from "@hooks/useHasAlert.hook";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
-import { Tabs } from "@mantine/core";
+import { Box, Tabs } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { useMemo } from "react";
 import { ItemPanel, RivenPanel, SyndicatePanel, TransactionPanel, UserPanel, WarframeGDPRParser } from "./Tabs";
@@ -18,34 +20,40 @@ export default function TradingAnalyticsPage() {
       {
         label: useTranslateTabs("transaction.title"),
         component: (isActive: boolean) => <TransactionPanel isActive={isActive} />,
+        icon: faRightLeft,
         id: "transaction",
       },
       {
         label: useTranslateTabs("item.title"),
         component: (isActive: boolean) => <ItemPanel isActive={isActive} />,
+        icon: faBoxesStacked,
         id: "item",
       },
       {
         label: useTranslateTabs("syndicate.title"),
         component: (isActive: boolean) => <SyndicatePanel isActive={isActive} />,
+        icon: faHandshake,
         id: "syndicate",
         isPremium: true,
       },
       {
         label: useTranslateTabs("riven.title"),
         component: (isActive: boolean) => <RivenPanel isActive={isActive} />,
+        icon: faDice,
         id: "riven",
         isPremium: true,
       },
       {
         label: useTranslateTabs("user.title"),
         component: (isActive: boolean) => <UserPanel isActive={isActive} />,
+        icon: faUsers,
         id: "user",
         isPremium: true,
       },
       {
         label: useTranslateTabs("wfgdpr.title"),
         component: () => <WarframeGDPRParser />,
+        icon: faFileShield,
         id: "wfgdpr",
         isPremium: false,
       },
@@ -59,19 +67,32 @@ export default function TradingAnalyticsPage() {
   });
 
   return (
-    <Tabs value={activeTab} onChange={(value) => setActiveTab(value || tabs[0].id)} data-has-alert={useHasAlert()} className={classes.tabs}>
-      <Tabs.List>
+    <Box className={`kf-grid ${classes.page}`} data-has-alert={useHasAlert()}>
+      <Tabs
+        value={activeTab}
+        onChange={(value) => setActiveTab(value || tabs[0].id)}
+        variant="unstyled"
+        classNames={{ root: classes.tabs, list: classes.tabList, tab: classes.tab, panel: classes.tabPanel }}
+      >
+        <Tabs.List>
+          {tabs.map((tab) => (
+            <Tabs.Tab
+              value={tab.id}
+              key={tab.id}
+              data-tab={tab.id}
+              leftSection={<FontAwesomeIcon icon={tab.icon} />}
+              rightSection={tab.isPremium ? <FontAwesomeIcon icon={faCrown} className={classes.crown} /> : undefined}
+            >
+              {tab.label}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
         {tabs.map((tab) => (
-          <Tabs.Tab value={tab.id} key={tab.id} rightSection={tab.isPremium ? "👑" : undefined}>
-            {tab.label}
-          </Tabs.Tab>
+          <Tabs.Panel value={tab.id} key={tab.id} data-tab={tab.id}>
+            {activeTab === tab.id && tab.component(true)}
+          </Tabs.Panel>
         ))}
-      </Tabs.List>
-      {tabs.map((tab) => (
-        <Tabs.Panel value={tab.id} key={tab.id}>
-          {activeTab === tab.id && tab.component(true)}
-        </Tabs.Panel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </Box>
   );
 }

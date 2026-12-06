@@ -1,9 +1,10 @@
-import { Box, Container, Divider } from "@mantine/core";
+import { Box, Container } from "@mantine/core";
 import { AnalyticsTab, EditTab, OverviewTab, WFMTab } from "./Tabs/index";
 import api from "@api/index";
 import { useQuery } from "@tanstack/react-query";
 import { Loading } from "@components/Shared/Loading";
 import { TauriTypes } from "$types";
+import classes from "./Details.module.css";
 
 export enum Operations {
   MarketInfo = "MarketInfo",
@@ -57,19 +58,16 @@ export function ItemDetailsModal({ lookup, operations, value, onSave }: ItemDeta
 
   if (!data)
     return (
-      <Box p={"lg"} h={"50vh"}>
+      <Box className={classes.loading}>
         <Loading text="Loading..." />
       </Box>
     );
 
   return (
-    <Container size={"100%"} p={0}>
+    <Container size={"100%"} p={0} className={classes.root}>
       <OverviewTab value={data as any} />
-      <Divider my="md" hidden={!operations.includes(Operations.MarketInfo)} />
       {operations.includes(Operations.MarketInfo) && <WFMTab value={data as any} />}
-      <Divider my="md" hidden={!operations.includes(Operations.TransactionInfo)} />
       {operations.includes(Operations.TransactionInfo) && <AnalyticsTab value={data as any} />}
-      <Divider my="md" hidden={!operations.includes(Operations.EditForm)} />
       {operations.includes(Operations.EditForm) && <EditTab lookup={lookup} value={data as any} onSave={onSave} />}
     </Container>
   );

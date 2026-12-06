@@ -1,4 +1,8 @@
+/* Price nudge keys: compact, mono numerals, colour comes from the Button colour prop. */
 .button {
-padding: 0px 11px 0px;
-height: 22px;
+  padding: 0px 11px 0px;
+  height: 22px;
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }

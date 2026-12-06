@@ -1,15 +1,272 @@
-.container {
+/*
+ * Chat page (Void Terminal).
+ * A flex column that fills the area under the 65px shell header; the room list and the
+ * open room are full-height panels and only their inner lists scroll. With an alert
+ * ticker (40px, hangs under the header) the content starts lower.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--kf-shell-header-h));
+  padding-top: 16px;
+  padding-bottom: 14px;
 
   &[data-has-alert="true"] {
-    margin-top: 50px;
+    padding-top: calc(var(--kf-shell-alert-h) + 9px);
   }
 }
 
-.chats {
-  --offset: 220px;
-  height: calc(100vh - var(--offset));
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
 
-  &[data-has-alert="true"] {
-    --offset: 200px;
+  &[data-open] {
+    grid-template-columns: minmax(270px, 1fr) minmax(0, 2.2fr);
+  }
+}
+
+.room {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Room list panel: search strip, rows, pager strip.                    */
+/* ------------------------------------------------------------------ */
+.rooms {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.search {
+  flex: none;
+  padding: 10px;
+  border-bottom: 1px solid var(--kf-line);
+
+  /* Label stays for screen readers, hidden visually. */
+  & :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  & :global(.mantine-Input-input) {
+    height: var(--kf-control-h);
+    min-height: var(--kf-control-h);
+  }
+}
+
+.list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  height: 100%;
+}
+
+.pager {
+  flex: none;
+  padding: 7px 12px;
+  border-top: 1px solid var(--kf-line);
+  background: var(--kf-surface-1);
+
+  /* PaginationFooter is shared: drop its top margin through Mantine's static class. */
+  & > :global(.mantine-Group-root) {
+    margin-top: 0;
+  }
+}
+
+.empty {
+  min-height: 220px;
+
+  & :global(.kf-diamond) {
+    color: var(--kf-gold);
+    opacity: 0.7;
+  }
+}
+
+/*
+ * A conversation row. .kf-item (global) gives the hover and the active recipe
+ * (tint + left accent bar); this is only its layout.
+ */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.2fr) 214px auto;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 58px;
+  padding: 9px 12px 9px 14px;
+  border-bottom: 1px solid var(--kf-line-soft);
+
+  &[data-compact] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+/* Avatars: squared, with the user status as an LED on the corner. */
+.avatars {
+  position: relative;
+  display: flex;
+  flex: none;
+
+  & :global(.mantine-Avatar-root) {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    border: 1px solid var(--kf-line-strong);
+    border-radius: var(--kf-radius);
+    background: var(--kf-surface-2);
+  }
+
+  & :global(.mantine-Avatar-placeholder) {
+    border-radius: 0;
+    background: transparent;
+    color: var(--kf-text-mute);
+  }
+
+  & :global(.mantine-Avatar-image) {
+    border-radius: 0;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--kf-surface-0);
+    background: var(--color, var(--kf-text-mute));
+    box-sizing: content-box;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kf-text);
+}
+
+.row[data-unread] .name {
+  color: var(--kf-gold-hi);
+}
+
+.status {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color, var(--kf-text-mute));
+}
+
+/* Last message: sender, then one line of text. */
+.last {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lastFrom {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+}
+
+.lastText {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--kf-text-dim);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.time {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TimerStamp is shared and sets its size inline. */
+.time :global(.mantine-Text-root) {
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px !important;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+}
+
+/* Unread counter: the one bright fill on a row, dark numerals. */
+.unread {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--kf-radius);
+  background: var(--kf-gold);
+  box-shadow: var(--kf-glow-gold);
+  font-family: var(--kf-font-num);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kf-on-bright);
+}
+
+/* Row delete: ghost key (the fill colour Mantine exposes as --ai-bg becomes the outline). */
+.rowActions {
+  display: flex;
+  flex: none;
+
+  & :global(.mantine-ActionIcon-root) {
+    border: 1px solid color-mix(in srgb, var(--ai-bg) 38%, transparent);
+    background-color: transparent;
+    color: var(--ai-bg);
+  }
+
+  & :global(.mantine-ActionIcon-root):hover {
+    border-color: var(--ai-bg);
+    background-color: color-mix(in srgb, var(--ai-bg) 18%, transparent);
   }
 }

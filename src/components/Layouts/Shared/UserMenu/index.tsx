@@ -6,7 +6,7 @@ import { useAuthContext } from "@contexts/auth.context";
 import { faGear, faRightFromBracket } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslateCommon, useTranslateComponent, useTranslateEnums } from "@hooks/useTranslate.hook";
-import { Avatar, Button, Group, Indicator, Menu, Text } from "@mantine/core";
+import { Avatar, Box, Indicator, Menu, Text, UnstyledButton } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
@@ -74,118 +74,112 @@ export function UserMenu() {
     return true;
   };
 
+  const connected = IsConnected();
+  const status = user?.wfm_status || UserStatus.Invisible;
+  const username = user?.wfm_username || "Unknown";
+  const avatarSrc = user?.wfm_avatar && user?.wfm_avatar != "" ? WFMThumbnail(user?.wfm_avatar) : "/default_avatar.png";
+
+  // Callsign over a status line. Shared by the header chip and the dropdown card.
+  const identity = (
+    <Box className={classes.identity}>
+      <Text component="span" className={classes.name}>
+        {username}
+      </Text>
+      <Text component="span" className={classes.status} data-error={!connected} data-color-mode="text" data-user-status={status}>
+        <span className={`kf-diamond ${classes.led}`} data-lit="true" />
+        {connected ? useTranslateUserStatus(status) : useTranslateErrors("connection_websocket_error")}
+      </Text>
+    </Box>
+  );
+
   return (
-    <Menu shadow="md" width={200} transitionProps={{ transition: "fade-down", duration: 150 }} position="bottom-end" offset={5}>
+    <Menu shadow="md" width={248} transitionProps={{ transition: "fade-down", duration: 150 }} position="bottom-end" offset={8}>
       <Menu.Target>
-        <Group>
+        <UnstyledButton className={classes.trigger} aria-label={username}>
+          {identity}
           <Indicator
             inline
-            hidden
-            size={16}
-            offset={7}
+            size={11}
+            offset={3}
             position="bottom-start"
             withBorder
-            classNames={classes}
-            disabled={!IsConnected()}
+            classNames={{ root: classes.root, indicator: classes.indicator }}
+            disabled={!connected}
             data-color-mode="text"
-            data-user-status={user?.wfm_status || UserStatus.Invisible}
+            data-user-status={status}
           >
-            <Avatar
-              data-error={!IsConnected()}
-              className={classes.avatar}
-              variant="subtle"
-              src={user?.wfm_avatar && user?.wfm_avatar != "" ? WFMThumbnail(user?.wfm_avatar) : "/default_avatar.png"}
-              alt={user?.wfm_username}
-              radius="xl"
-              size="48px"
-            />
+            <Avatar data-error={!connected} className={classes.avatar} variant="subtle" src={avatarSrc} alt={user?.wfm_username} size="38px" />
           </Indicator>
-        </Group>
+        </UnstyledButton>
       </Menu.Target>
 
-      <Menu.Dropdown>
-        <Menu.Item
-          leftSection={
-            <Avatar
-              variant="subtle"
-              src={user?.wfm_avatar && user?.wfm_avatar != "" ? WFMThumbnail(user?.wfm_avatar) : "/default_avatar.png"}
-              alt={user?.wfm_username}
-              radius="xl"
-              size={"md"}
-            />
-          }
-        >
-          {user?.wfm_username || "Unknown"}
-        </Menu.Item>
-        <Menu.Divider />
-        {!IsConnected() && (
-          <Group mt="xs" grow>
-            <Text ta={"center"} size="lg" c="red.7" fw={700}>
-              {useTranslateErrors("connection_websocket_error")}
-            </Text>
-          </Group>
-        )}
-        {IsConnected() && (
-          <Group gap={3} mt="xs" classNames={{ root: classes.user_status }}>
-            {Object.values(UserStatus).map((status) => (
-              <Button
-                key={status}
-                disabled={user?.wfm_status == status}
-                p={3}
-                fullWidth
-                variant="subtle"
-                data-color-mode="text"
-                data-user-status={status}
-                data-active={status == user?.wfm_status}
-                onClick={() => api.user.set_status(status)}
-              >
-                <Text tt="uppercase" fw={500}>
+      <Menu.Dropdown className={classes.dropdown}>
+        <Box className={classes.card}>
+          <Avatar className={classes.avatar} variant="subtle" src={avatarSrc} alt={user?.wfm_username} size="38px" />
+          {identity}
+        </Box>
+        <Box className={classes.section}>
+          {!connected && <Text className={classes.error}>{useTranslateErrors("connection_websocket_error")}</Text>}
+          {connected && (
+            <Box className={classes.user_status}>
+              {Object.values(UserStatus).map((status) => (
+                <UnstyledButton
+                  key={status}
+                  className={classes.statusKey}
+                  disabled={user?.wfm_status == status}
+                  data-user-status={status}
+                  data-active={status == user?.wfm_status}
+                  aria-pressed={status == user?.wfm_status}
+                  onClick={() => api.user.set_status(status)}
+                >
                   {useTranslateUserStatus(status)}
-                </Text>
-              </Button>
-            ))}
-          </Group>
-        )}
-        <Menu.Divider />
-        <Menu.Label>{useTranslateUserMenu("items.app_label")}</Menu.Label>
-        <Menu.Item
-          leftSection={<FontAwesomeIcon icon={faGear} />}
-          onClick={() => {
-            if (!settings) return;
-            modals.open({
-              size: "100%",
-              withCloseButton: false,
-              children: (
-                <SettingsForm
-                  value={settings}
-                  onSubmit={async (s) => {
-                    if (s.lang != settings.lang && setLang) setLang(s.lang);
-                    await updateSettingsMutation.mutateAsync(s);
-                    SendTauriEvent(TauriTypes.Events.RefreshSettings);
-                    modals.closeAll();
-                  }}
-                />
-              ),
-            });
-          }}
-        >
-          {useTranslateUserMenu("items.settings")}
-        </Menu.Item>
-        <Menu.Item
-          disabled={!IsAuthenticated()}
-          leftSection={<FontAwesomeIcon icon={faRightFromBracket} />}
-          onClick={() => {
-            if (!IsAuthenticated()) return;
-            modals.openConfirmModal({
-              title: useTranslatePrompt("logout.title"),
-              children: <Text size="sm">{useTranslatePrompt("logout.message")}</Text>,
-              labels: { confirm: useTranslatePrompt("logout.confirm"), cancel: useTranslatePrompt("logout.cancel") },
-              onConfirm: async () => logOutMutation.mutateAsync(),
-            });
-          }}
-        >
-          {useTranslateUserMenu("items.logout")}
-        </Menu.Item>
+                </UnstyledButton>
+              ))}
+            </Box>
+          )}
+        </Box>
+        <Box className={classes.section}>
+          <Menu.Label>{useTranslateUserMenu("items.app_label")}</Menu.Label>
+          <Menu.Item
+            leftSection={<FontAwesomeIcon icon={faGear} />}
+            onClick={() => {
+              if (!settings) return;
+              modals.open({
+                size: "100%",
+                withCloseButton: false,
+                children: (
+                  <SettingsForm
+                    value={settings}
+                    onSubmit={async (s) => {
+                      if (s.lang != settings.lang && setLang) setLang(s.lang);
+                      await updateSettingsMutation.mutateAsync(s);
+                      SendTauriEvent(TauriTypes.Events.RefreshSettings);
+                      modals.closeAll();
+                    }}
+                  />
+                ),
+              });
+            }}
+          >
+            {useTranslateUserMenu("items.settings")}
+          </Menu.Item>
+          <Menu.Item
+            className={classes.logout}
+            disabled={!IsAuthenticated()}
+            leftSection={<FontAwesomeIcon icon={faRightFromBracket} />}
+            onClick={() => {
+              if (!IsAuthenticated()) return;
+              modals.openConfirmModal({
+                title: useTranslatePrompt("logout.title"),
+                children: <Text size="sm">{useTranslatePrompt("logout.message")}</Text>,
+                labels: { confirm: useTranslatePrompt("logout.confirm"), cancel: useTranslatePrompt("logout.cancel") },
+                onConfirm: async () => logOutMutation.mutateAsync(),
+              });
+            }}
+          >
+            {useTranslateUserMenu("items.logout")}
+          </Menu.Item>
+        </Box>
       </Menu.Dropdown>
     </Menu>
   );

@@ -1,6 +1,73 @@
-.root {
+/* Header chip: callsign + status line, then the avatar with its status LED. */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 6px 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--kf-radius);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+}
 
-  border: 0.2rem solid var(--mantine-color-gray);
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background-color: var(--kf-surface-2);
+  border-color: var(--kf-line);
+}
+
+.trigger:focus-visible {
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  min-width: 0;
+}
+
+.name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--kf-text);
+}
+
+/* Coloured by data-user-status (global.css sets --color). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--kf-label-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status[data-error="true"] {
+  color: var(--kf-danger);
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+}
+
+.root {
+  display: block;
+  line-height: 0;
 
   &[data-user-status="online"] .indicator {
     --indicator-color: var(--qf-user-status-online);
@@ -15,28 +82,28 @@
   }
 }
 
-.user_status {
-  button[data-active='true'] {
-    background-color: var(--mantine-color-default-hover);
-  }
+.indicator {
+  border-radius: 0;
+  border-color: var(--kf-surface-0);
+  box-shadow: 0 0 8px var(--indicator-color);
 }
 
 .avatar {
+  border: 1px solid var(--kf-gold-line-strong);
+  border-radius: var(--kf-radius);
 
   /* Red cross overlay */
   &[data-error="true"]::before,
   &[data-error="true"]::after {
-    content: '';
+    content: "";
     position: absolute;
     top: 50%;
     left: 50%;
     width: 100%;
-    height: 4px;
-    /* Thickness of the cross */
-    background-color: red;
+    height: 3px;
+    background-color: var(--kf-danger);
     transform-origin: center;
     pointer-events: none;
-    border-radius: 2px;
   }
 
   &[data-error="true"]::before {
@@ -45,5 +112,137 @@
 
   &[data-error="true"]::after {
     transform: translate(-50%, -50%) rotate(-45deg);
+  }
+}
+
+/* ------------------------------------------------------------------ dropdown */
+
+.dropdown {
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid var(--kf-line);
+  background-image: linear-gradient(180deg, var(--kf-gold-tint), transparent);
+}
+
+.card .identity {
+  align-items: flex-start;
+}
+
+.card .name {
+  max-width: 150px;
+  font-size: 14px;
+  color: var(--kf-gold-hi);
+}
+
+.section {
+  padding: 6px;
+}
+
+.section + .section {
+  border-top: 1px solid var(--kf-line);
+}
+
+.error {
+  padding: 10px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--kf-danger);
+}
+
+/* Status keys: joined, LED + label. The current status is lit in its own colour. */
+.user_status {
+  display: flex;
+  padding: 4px;
+}
+
+.statusKey {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  margin-left: -1px;
+  padding: 0 4px;
+  border: 1px solid var(--kf-line-strong);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--kf-text-mute);
+  transition:
+    background-color var(--kf-dur-fast) var(--kf-ease),
+    color var(--kf-dur-fast) var(--kf-ease),
+    border-color var(--kf-dur-fast) var(--kf-ease);
+}
+
+.statusKey:first-child {
+  margin-left: 0;
+}
+
+.statusKey::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--mantine-color-dark-4);
+  transition:
+    background var(--kf-dur-fast) var(--kf-ease),
+    box-shadow var(--kf-dur-fast) var(--kf-ease);
+}
+
+.statusKey:hover:not(:disabled) {
+  background-color: var(--kf-surface-2);
+  color: var(--color);
+}
+
+.statusKey:hover:not(:disabled)::before {
+  background: var(--color);
+}
+
+.statusKey[data-active="true"] {
+  z-index: 1;
+  cursor: default;
+  border-color: color-mix(in srgb, var(--color) 55%, transparent);
+  background-color: color-mix(in srgb, var(--color) 12%, var(--kf-surface-0));
+  box-shadow: inset 0 -2px 0 var(--color);
+  color: var(--color);
+}
+
+.statusKey[data-active="true"]::before {
+  background: var(--color);
+  box-shadow: 0 0 8px var(--color);
+}
+
+.statusKey:focus-visible {
+  z-index: 2;
+  outline: 1px solid var(--kf-focus);
+  outline-offset: 2px;
+}
+
+/* Logout turns red on hover: the one destructive row. */
+.logout:where(:hover, :focus, [data-menu-active]):where(:not(:disabled, [data-disabled])) {
+  background-color: color-mix(in srgb, var(--kf-danger) 12%, transparent);
+  color: var(--kf-danger);
+}
+
+.logout:where(:hover, :focus, [data-menu-active]):where(:not(:disabled, [data-disabled])) :global(.mantine-Menu-itemSection) {
+  color: var(--kf-danger);
+}
+
+@media (max-width: 1100px) {
+  .name {
+    max-width: 120px;
   }
 }

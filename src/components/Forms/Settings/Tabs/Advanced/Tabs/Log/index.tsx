@@ -22,7 +22,7 @@ export const LogPanel = ({ form }: LogPanelProps) => {
   return (
     <Box p={"md"}>
       <Grid>
-        <Grid.Col span={4}>
+        <Grid.Col span={12} maw={640}>
           <Group gap="xs" grow>
             <TextInput
               w={350}

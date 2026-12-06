@@ -1,0 +1,156 @@
+/*
+ * Chat room (Void Terminal): framed panel with a head strip, the message log and the
+ * composer. It fills its parent (the chat page gives it the height), only the log scrolls.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Head strip: back | room name + status | options. */
+.head {
+  flex: none;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* A user name: keep its own casing. */
+.title {
+  min-width: 0;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  --_c: var(--color, var(--kf-text-mute));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--_c);
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--_c);
+    box-shadow: 0 0 8px var(--_c);
+  }
+}
+
+.key {
+  flex: none;
+  height: 30px;
+  padding-inline: 12px;
+  border-color: var(--kf-line-strong);
+  background-color: var(--kf-surface-0);
+  color: var(--kf-text-dim);
+
+  &:hover {
+    background-color: var(--kf-surface-3);
+    color: var(--kf-text);
+  }
+
+  &[aria-expanded="true"] {
+    border-color: var(--kf-gold-line-strong);
+    background-color: var(--kf-gold-tint);
+    box-shadow: inset 0 -2px 0 var(--kf-gold);
+    color: var(--kf-gold-hi);
+  }
+}
+
+/* Options tray under the head. */
+.options {
+  flex: none;
+}
+
+.optionsStrip {
+  min-height: 36px;
+  border-top: 0;
+  font-size: 12px;
+  color: var(--kf-text-dim);
+}
+
+/* Message log. */
+.log {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  height: 100%;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+/* Composer. */
+.composer {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px;
+  border-top: 1px solid var(--kf-line);
+  background: var(--kf-surface-1);
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  & :global(.mantine-Textarea-input) {
+    height: 56px;
+    min-height: 56px;
+    padding-right: 76px;
+    line-height: 1.45;
+    resize: none;
+  }
+}
+
+/* Length counter in the corner of the field. */
+.counter {
+  position: absolute;
+  top: 37px;
+  right: 10px;
+  pointer-events: none;
+  font-family: var(--kf-font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--kf-text-mute);
+
+  &[data-over] {
+    color: var(--kf-negative);
+  }
+}
+
+.send {
+  flex: none;
+  align-self: flex-start;
+  width: 108px;
+  height: 56px;
+}

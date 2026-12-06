@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { Tabs } from "@mantine/core";
+import { Container, Tabs } from "@mantine/core";
+import { faBoxesStacked, faCrown, faDice, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useTranslatePages } from "@hooks/useTranslate.hook";
 import { ItemPanel, RivenPanel, CustomPanel } from "./Tabs";
 import { useLocalStorage } from "@mantine/hooks";
@@ -17,16 +19,19 @@ export default function TradeMessagesPage() {
     {
       label: useTranslateTabs("item.title"),
       component: (isActive: boolean) => <ItemPanel isActive={isActive} />,
+      icon: faBoxesStacked,
       id: "item",
     },
     {
       label: useTranslateTabs("custom.title"),
       component: (isActive: boolean) => <CustomPanel isActive={isActive} />,
+      icon: faPenToSquare,
       id: "custom",
     },
     {
       label: useTranslateTabs("riven.title"),
       component: (isActive: boolean) => <RivenPanel isActive={isActive} />,
+      icon: faDice,
       id: "riven",
       isPremium: true,
     },
@@ -38,19 +43,32 @@ export default function TradeMessagesPage() {
   });
 
   return (
-    <Tabs value={activeTab} onChange={(value) => setActiveTab(value || tabs[0].id)} data-has-alert={useHasAlert()} className={classes.tabs}>
-      <Tabs.List>
+    <Container size={"100%"} data-has-alert={useHasAlert()} className={`kf-grid ${classes.root}`}>
+      <Tabs
+        value={activeTab}
+        onChange={(value) => setActiveTab(value || tabs[0].id)}
+        variant="unstyled"
+        classNames={{ root: classes.tabs, list: classes.tabList, tab: classes.tab, panel: classes.tabPanel }}
+      >
+        <Tabs.List>
+          {tabs.map((tab) => (
+            <Tabs.Tab
+              value={tab.id}
+              key={tab.id}
+              data-tab={tab.id}
+              leftSection={<FontAwesomeIcon icon={tab.icon} />}
+              rightSection={tab.isPremium ? <FontAwesomeIcon icon={faCrown} className={classes.premium} /> : undefined}
+            >
+              {tab.label}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
         {tabs.map((tab) => (
-          <Tabs.Tab value={tab.id} key={tab.id} rightSection={tab.isPremium ? "👑" : undefined}>
-            {tab.label}
-          </Tabs.Tab>
+          <Tabs.Panel value={tab.id} key={tab.id} data-tab={tab.id}>
+            {activeTab === tab.id && tab.component(true)}
+          </Tabs.Panel>
         ))}
-      </Tabs.List>
-      {tabs.map((tab) => (
-        <Tabs.Panel value={tab.id} key={tab.id}>
-          {activeTab === tab.id && tab.component(true)}
-        </Tabs.Panel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </Container>
   );
 }

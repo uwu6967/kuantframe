@@ -1,10 +1,11 @@
-import { Box, Container, Divider, Group, Tabs } from "@mantine/core";
+import { Box, Container, Tabs } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import api from "@api/index";
 import { useTranslateModals } from "@hooks/useTranslate.hook";
 import { OverviewTab } from "./Tabs/index";
 import { Loading } from "@components/Shared/Loading";
 import { ItemName } from "../../DataDisplay/ItemName";
+import classes from "./WFMOrderDetails.module.css";
 
 export type WFMOrderDetailsModalProps = {
   value: string;
@@ -21,19 +22,19 @@ export function WFMOrderDetailsModal({ value }: WFMOrderDetailsModalProps) {
 
   const tabs = [{ label: useTranslateTabs("overview.title"), component: <OverviewTab value={data} />, id: "overview" }];
   return (
-    <Container size={"100%"} p={0}>
+    <Container size={"100%"} p={0} className={classes.root}>
       {!data && (
-        <Box p={"lg"} h={"50vh"}>
+        <Box className={classes.loading}>
           <Loading text="Loading..." />
         </Box>
       )}
 
       {data && (
         <>
-          <Group justify="space-between" mb={"md"}>
-            <ItemName value={data} />
-          </Group>
-          <Divider />
+          <Box className={`kf-head ${classes.head}`}>
+            <span className="kf-diamond" />
+            <ItemName color="gray.2" value={data} />
+          </Box>
           <Tabs defaultValue={tabs[0].id}>
             <Tabs.List>
               {tabs.map((tab) => (
@@ -43,7 +44,7 @@ export function WFMOrderDetailsModal({ value }: WFMOrderDetailsModalProps) {
               ))}
             </Tabs.List>
             {tabs.map((tab) => (
-              <Tabs.Panel value={tab.id} key={tab.id}>
+              <Tabs.Panel value={tab.id} key={tab.id} className={classes.overview}>
                 {tab.component}
               </Tabs.Panel>
             ))}
@@ -53,4 +54,3 @@ export function WFMOrderDetailsModal({ value }: WFMOrderDetailsModalProps) {
     </Container>
   );
 }
-
